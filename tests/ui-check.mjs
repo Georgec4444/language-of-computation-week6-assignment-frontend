@@ -525,6 +525,20 @@ try {
       const scrolling = out.filter((o) => +o.split(':')[1] > 0)
       rec('tablewidth', `${p} table fits its frame from 721px to 1366px (no form open)`, scrolling.length ? 'FAIL' : 'PASS', scrolling.length ? 'px hidden at width -> ' + scrolling.join(', ') : out.join(', '))
     }
+    // The table should switch to cards exactly when it would not fit.
+    for (const [w, want] of [[1024, 'cards'], [1280, 'table'], [850, 'table'], [760, 'cards']]) {
+      await vp(w, 800)
+      await goto('/books')
+      const disp = await ev(`return getComputedStyle(T.qa('.data-table tbody tr')[0].children[1]).display`)
+      expect('tablewidth', `/books at ${w}px is shown as ${want}`, want === 'cards' ? disp === 'flex' : disp === 'table-cell', `cell display: ${disp}`)
+      if (w === 1024) await shot('books-cards-1024')
+    }
+    await vp(375, 667)
+    for (const p of ['/books', '/members', '/loans']) {
+      await goto(p)
+      const n = await ev(`const e=T.q('.disabled-note'); if(!e) return null; const r=e.getBoundingClientRect(); return {text:e.textContent,fitsWidth:r.right<=window.innerWidth&&r.left>=0}`)
+      expect('tablewidth', `${p} at 375px: the "turned off" explanation is shown and fits the screen`, !!n && n.fitsWidth, n)
+    }
     await vp(320, 568)
     await goto('/books')
     note('tablewidth', '/books at 320px (card layout): widest element sticking out of the table frame', await ev(`const t=T.q('.table-wrap'); const r=t.getBoundingClientRect(); const worst=T.qa('.table-wrap *').map(e=>({c:String(e.className).split(' ')[0]||e.tagName,over:Math.round(e.getBoundingClientRect().right-r.right)})).sort((a,b)=>b.over-a.over)[0]; return worst`))
@@ -556,6 +570,11 @@ try {
           thScope:T.qa('th:not([scope])').length,
         }`)
       note('a11y', `structure of ${p}`, r)
+      if (['/books', '/members', '/loans'].includes(p)) {
+        expect('a11y', `${p}: no button or link name is repeated more than twice`, r.repeatedNames.length === 0, r.repeatedNames.join(', '))
+        const d = await ev(`const bs=T.qa('[aria-disabled=true]'); const ok=bs.filter(b=>{const n=document.getElementById(b.getAttribute('aria-describedby'));return n&&n.offsetParent!==null&&/backend/i.test(n.textContent)}); return {disabled:bs.length,explained:ok.length,example:bs[0]?.getAttribute('aria-label'),note:T.q('.disabled-note')?.textContent||null}`)
+        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled > 0 && d.disabled === d.explained, d)
+      }
     }
     // Colour contrast
     const pairs = {
