@@ -132,7 +132,7 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | # | What went wrong | Cause | Resolution |
 |---|---|---|---|
-| 1 | The first plan guessed at the assignment. It assumed a books-only application with invented endpoints such as `GET /books`, and suggested mock data as an option. | The Module 6 assignment brief was not in the workspace, so the plan was built on assumptions from earlier weeks. | George read the official brief and corrected the scope to books, members, and loans. He also set the rule: no invented endpoints, no mock backend. |
+| 1 | The first plan guessed at the assignment. It assumed a books-only application with invented endpoints such as `GET /books`, and suggested mock data as an option. | The Module 6 assignment brief was not in the workspace, so the plan was built on assumptions from earlier weeks. | George read the official brief and corrected the scope to books, members, and loans. George also set the rule: no invented endpoints, no mock backend. |
 | 2 | The Vite project files were created in a `library-frontend/` subfolder inside the repository instead of a temporary folder. | The temporary folder the AI intended to use did not exist, so the command ran in the repository instead. | The files were moved up to the repository root and the empty subfolder was deleted. Nothing was lost. |
 | 3 | Risk of corrupted `package.json`. | Windows PowerShell 5.1 adds a hidden byte-order mark when saving files as UTF-8, which can break JSON parsing. | Caught before it caused a failure. The mark was stripped from the three affected files before running `npm install`. |
 | 4 | The mobile menu button appeared on the desktop layout. | Two CSS rules with equal priority. The one loaded later won and overrode the rule that hides the button. | Found in the first round of screenshots. Fixed by making the hiding rule more specific. |
@@ -215,7 +215,7 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 #### Collaboration between George and Asha
 
 - **Division of work:** George owns the frontend in this repository. Asha owns the backend in a separate repository.
-- **Agreed approach:** the backend's own `openapi.json` is the contract. Once Asha shares her repository, it will be cloned into a sister folder next to this one.
+- **Agreed approach:** the backend's own `openapi.json` is the contract. Once Asha shares the backend repository, it will be cloned into a sister folder next to this one.
 - **Status on this date:** the backend repository had not yet been shared, and pull request #1 had no reviews or comments.
 - **Not recorded:** any discussion between George and Asha outside the development sessions. *(George: add notes here.)*
 
@@ -267,7 +267,7 @@ The accuracy review found three problems in the AI's first draft of this log. Al
 | # | Problem in the first draft | Correction |
 |---|---|---|
 | 1 | It said the frontend "has been blocked since November 23". That overstated it. The interface work on November 23 did not need the backend. Only the connection step is waiting. | Reworded in "Lessons learned". |
-| 2 | Two sentences could be read as criticism of Asha: one said she "had not reviewed" pull request #1, and one called a teammate dependency "a schedule risk". The record supports neither reading. The backend was always expected after the break, and no review had been requested from her on GitHub. | Both sentences were rewritten to state only the facts. |
+| 2 | Two sentences could be read as criticism of Asha: one said Asha "had not reviewed" pull request #1, and one called a teammate dependency "a schedule risk". The record supports neither reading. The backend was always expected after the break, and no review had been requested from Asha on GitHub. | Both sentences were rewritten to state only the facts. |
 | 3 | It described the lockfile as "most of" the first commit without the number. | Replaced with the exact count (1,411 of 1,646 lines). |
 
 #### Later the same day: merge, branch update, and re-verification
@@ -278,7 +278,7 @@ The accuracy review found three problems in the AI's first draft of this log. Al
 
 1. George approved pull request #2. It was merged into `main` (`68214f4`). Pull request #1 was left open.
 2. Switched back to `feature/library-ui-layout` and merged `main` into it (`0248d15`), so this log sits alongside the interface code. The merge had no conflicts and added only this file.
-3. Restarted the development server. The old one had been running since 11:18 AM, through three branch switches.
+3. Restarted the development server. The old one had been running since 11:18 AM, through four branch switches.
 4. Re-verified the Dashboard, Books, Members, and Loans pages, and re-ran lint and build.
 
 **Wins**
@@ -344,10 +344,10 @@ The accuracy review found three problems in the AI's first draft of this log. Al
 
 **Activities**
 
-1. George asked for the development server to be restarted so he could view the application. It was restarted on port 5173, and George confirmed the purple-and-gold application displayed correctly in his browser.
+1. George asked for the development server to be restarted so George could view the application. It was restarted on port 5173, and George confirmed the purple-and-gold application displayed correctly in George's browser.
 2. Ran a full interactive test of all four pages: navigation, search, filters, form panels, empty states, responsive layouts, and accessibility.
 3. Created `INTEGRATION_TESTING_CHECKLIST.md`, a checklist for testing the frontend once it is connected to the real backend. It names no endpoints or field names. Those are to be filled in from `openapi.json`.
-4. Reported the findings to George. **No application code was changed.** Fixes wait for his approval.
+4. Reported the findings to George. **No application code was changed.** Fixes wait for George's approval.
 
 **The server restart issue**
 
@@ -431,15 +431,15 @@ Today's test showed that several things in the AI's November 23 work, and in its
 | 3 | **Defects in AI-written code passed the AI's own checks.** A1, A2, A3, and B2 have been in the code since November 23. The screenshot-based checks could not detect them. | Found today by interactive testing. |
 | 4 | **The first version of today's test had the same blind spot as item 2.** It checked whether the page scrolled sideways, but not whether the table scrolled inside its frame. B3 surfaced only because a different check happened to measure the table. | A dedicated width sweep was added and the whole test was re-run. |
 | 5 | **One measurement was wrong and was thrown out.** A check reported an element sticking 264px out of the Books table at 320px. It had measured the table's header row, which is hidden on purpose at that width. | Discarded. The correct measurement for that case was 2px. |
-| 7 | **A count in this log was wrong in its first draft.** The AI wrote that 43 of 45 text colors passed the contrast check. It had not counted. | Counted from the saved results: 38 of 40. Corrected before George's review. |
-| 6 | **An accessibility figure needs a caveat.** The 2.25:1 contrast result (A4) is for disabled buttons, which the contrast guideline formally exempts. It is still reported, because those buttons carry information the user needs to read. | Stated here so the number is not over-read. |
+| 6 | **A count in this log was wrong in its first draft.** The AI wrote that 43 of 45 text colors passed the contrast check. It had not counted. | Counted from the saved results: 38 of 40. Corrected before George's review. |
+| 7 | **An accessibility figure needs a caveat.** The 2.25:1 contrast result (A4) is for disabled buttons, which the contrast guideline formally exempts. It is still reported, because those buttons carry information the user needs to read. | Stated here so the number is not over-read. |
 
 **Technical decisions and reasoning**
 
 | Decision | Reasoning |
 |---|---|
 | Test by driving a real browser, not by reading the code | The earlier checks proved that pages loaded. They could not prove that anything worked when clicked. |
-| Keep the test script outside the repository for now | George asked for findings before any changes. Adding test tooling to the project is a change that needs his approval. |
+| Keep the test script outside the repository for now | George asked for findings before any changes. Adding test tooling to the project is a change that needs George's approval. |
 | Report findings without fixing them | George's instruction. It also keeps today's results as a clean baseline to compare against after fixes. |
 | The integration checklist names no endpoints or fields | The team's rule is to build only against the real `openapi.json`. The checklist leaves blanks to fill in from it. |
 
@@ -464,7 +464,7 @@ Today's test showed that several things in the AI's November 23 work, and in its
 
 **Activities**
 
-1. George reviewed the findings and approved fixing B1, A1, A2, and B2 first. He also approved adding the test script to the repository.
+1. George reviewed the findings and approved fixing B1, A1, A2, and B2 first. George also approved adding the test script to the repository.
 2. Saved the test results from before the fixes as a baseline for comparison.
 3. Made the four fixes.
 4. Moved the test script into the project as `tests/ui-check.mjs`, with an `npm run test:ui` command, and added checks for the new behavior.
@@ -531,7 +531,7 @@ One visible difference is intended: when the phone menu opens, the current page'
 | # | What went wrong | Cause | Resolution |
 |---|---|---|---|
 | 1 | One of the new checks failed on the first run: after Escape closed the phone menu, keyboard focus was lost and did not return to the menu button. | **The development server was serving an out-of-date copy of one file.** Three edits were made to `Layout.jsx` in quick succession, and the server did not pick up the last one, which connected the code to the menu button. The code on disk was correct. | Found by tracing focus events step by step. Once the server re-read the file, the check passed. The server was then restarted and the whole suite re-run from a clean start. |
-| 2 | About five test runs were spent on item 1. | The AI first suspected its own code, then React's timing, then the test harness, before checking whether the browser was running the same code that was on disk. | See "AI mistakes" below. |
+| 2 | Four extra test runs were spent on item 1: three diagnostic runs and one repeat of the full suite. | The AI first suspected its own code, then React's timing, then the test harness, before checking whether the browser was running the same code that was on disk. | See "AI mistakes" below. |
 | 3 | A second "failed with exit code 255" notice appeared. | The same harmless cause as earlier today: the old server being stopped on purpose for the restart. | Ignored after confirming the new server was running. |
 | 4 | The test command now ends with an error status. | By design. It reports an error while any check fails, and 7 known findings still fail. | Explained in `README.md`. It will report success once B3 and A4 are fixed. |
 
@@ -680,7 +680,7 @@ The sample loans use fixed dates and fixed status labels. Two loans labeled "Due
 12. **Anything in a public repository is published.** Check documents for private details and for how they describe other people before committing them. *(Added November 30.)*
 13. **When a test fails, check the test before suspecting the application.** Four false failures came from a check that had received no data. *(Added November 30.)*
 14. **A pull request is a live view of a branch.** Anything pushed to the branch changes the pull request, so "leave it unchanged" means "do not push to it". *(Added November 30.)*
-15. **Restart long-running tools after switching branches.** The development server had been running across three branch switches. *(Added November 30.)*
+15. **Restart long-running tools after switching branches.** The development server had been running across four branch switches. *(Added November 30.)*
 16. **Loading a page is not the same as testing it.** Clicking, typing, and tabbing through the interface found two High findings that screenshots and builds had missed for a week. *(Added November 30.)*
 17. **Every fix needs a test of what it might break.** The fix for sideways scrolling created the hidden-form bug. *(Added November 30.)*
 18. **Say what was measured.** "No sideways scrolling on desktop" was true at 1280px and false at 1024px. *(Added November 30.)*
