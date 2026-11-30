@@ -21,6 +21,68 @@ Conversations between George and Asha that happened outside the recorded session
 
 ---
 
+## Stopping point: frontend checkpoint (November 30, 2026)
+
+Frontend work is paused here on purpose. Everything that can be built and verified without the backend is done. Work resumes when Asha's backend repository and its OpenAPI specification (`openapi.json`) are available.
+
+**Where things are**
+
+| | State at the checkpoint |
+|---|---|
+| Interface | Dashboard, Books, Members, and Loans pages, complete on sample data |
+| Findings from the November 30 test | 12 of 20 fixed. The 8 open ones each wait on the backend, a real device, or a decision. |
+| Test baseline | **205 results: 189 passed, 0 failed, 16 observations** |
+| Observations still to verify | 9 need the backend, 6 need a real device, 1 needs human judgment |
+| Lint and build | Both pass |
+| Backend connection | None. No API code, no endpoints, no mock backend. |
+| Code | Pull request #1, open, not merged, head commit `ad08969` |
+| Documentation | On `main` through pull requests #2, #3, and #4. This checkpoint record is in pull request #5. |
+| Uncommitted or unpushed work | None |
+
+**What "0 failed" means here.** Everything a script can judge passes. It does not mean no known issues remain. The 8 open findings are recorded in the 16 observations, which a script cannot judge.
+
+**What has not been tested at all:** any browser other than Microsoft Edge, a real phone, a screen reader, the reduced-motion setting, and Windows high-contrast mode.
+
+**Resuming: what to do, in order**
+
+The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the same list.
+
+*Priority 1. Before changing any code*
+1. Decide whether to merge pull requests #1 and #5, so `main` holds the interface and this record.
+2. Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README.
+3. Save a copy of its `openapi.json`, with the date and the backend commit it came from.
+4. Run `npm install`, `npm run dev`, and `npm run test:ui` on the frontend. Confirm the baseline is still 205 results, 189 passed, 0 failed, 16 observations. Save the results file as the "before integration" record.
+
+*Priority 2. Understand the real API before writing to it*
+5. Fill in the endpoint inventory from `openapi.json`. Add nothing that is not in the specification.
+6. Compare the real field names with the placeholder names in `src/data/sampleData.js` and list every difference.
+7. Answer the open questions about paging, search, dates, loan status, availability, error format, and validation rules.
+8. Settle the 9 "needs the backend" observations with Asha (findings B4, B5, B6, B8, and form field names).
+9. Agree how the browser reaches the backend in development, and keep the backend address in an environment variable.
+
+*Priority 3. Connect, reading first*
+10. Build the API layer to match the specification exactly. Make the "Backend not connected" indicator reflect the real connection.
+11. Show real data on Books, then Members, then Loans, then the Dashboard counts, each with loading, empty, and error states.
+
+*Priority 4. Turn on changes*
+12. Add, edit, and delete books. Add, edit, and remove members. Check out and return loans. Show the backend's validation errors in plain words.
+
+*Priority 5. Clean up and verify*
+13. Remove the sample data, the preview switch, the sample-data notices, and the switched-off states.
+14. Rewrite the checks that depend on sample records to use agreed test data. Run `npm run test:ui -- --compare` against the "before integration" record. Add automated tests for the API layer.
+15. Judge the 6 "needs a real device" observations on a phone and decide the 1 "needs human judgment" observation. Test in a second browser, with a screen reader, with reduced motion, and in high-contrast mode.
+16. Update `README.md` and this log, including what failed.
+
+**Rules that still apply when work resumes**
+
+- Use only Asha's actual backend API. No invented endpoints and no mock backend.
+- Work on a branch, not on `main`. Nothing is committed, pushed, or merged before George has reviewed it.
+- Documentation changes go in a separate pull request from code changes.
+- Refer to people by name or team role, not by pronoun.
+- Record failures and AI mistakes as carefully as successes.
+
+---
+
 ## Current status (as of November 30, 2026)
 
 **Blocker:** The frontend is waiting on Asha's backend repository. It is expected after Thanksgiving break. Until the backend exists and runs, the frontend cannot be connected to real data, because the team's rule is to build only against the backend's real API specification (`openapi.json`).
@@ -30,13 +92,13 @@ Conversations between George and Asha that happened outside the recorded session
 | Item | State |
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
-| Interface for Dashboard, Books, Members, Loans | Done, with eight fixes, in open pull request #1, not merged |
-| Development log (this file) | On `main` through pull requests #2 and #3. The latest entry is in open pull request #4. |
+| Interface for Dashboard, Books, Members, Loans | Done, with twelve fixes, in open pull request #1, not merged |
+| Development log (this file) | On `main` through pull requests #2, #3, and #4. The seventh and eighth parts of the November 30 entry, and the stopping-point summary, are in open pull request #5. |
 | Backend repository | Not yet received |
 | Connection to the real API | Not started (blocked) |
 | Automated tests | None written |
-| Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 193 results, 159 passed, 0 failed, 34 observations. Of 20 findings, 8 are fixed and 12 are open. |
-| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). Updates in open pull request #4. |
+| Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 205 results, 189 passed, 0 failed, 16 observations. Of 20 findings, 12 are fixed and 8 are open. |
+| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). Third-round updates and the resume order are in open pull request #5. |
 
 The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
 
@@ -48,7 +110,10 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
 - [x] Commit the log updates written after pull request #2 was merged. *Committed November 30 in pull request #3.*
 - [x] Review and merge pull request #3 (log updates and integration checklist). *Corrected after review and merged November 30.*
-- [ ] Review and merge pull request #4 (second-round log entry and checklist updates).
+- [x] Review and merge pull request #4 (second-round log entry and checklist updates). *Merged November 30 after a clean review.*
+- [x] Review the third round (A6, A7, A8, B9) and the converted test script, then commit them to pull request #1. *Approved by George, committed, and pushed November 30.*
+- [x] Commit the seventh part of the November 30 log entry and the checklist updates in a separate documentation pull request. *Done November 30: pull request #5.*
+- [ ] Review and merge pull request #5 (checkpoint record, stopping-point summary, and resume order).
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
 - [ ] Settle how the browser reaches the backend during development (backend CORS setting or a Vite dev proxy). This can only be decided once the backend runs.
@@ -59,14 +124,19 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Add the interface test script to the project. *Done November 30 as `npm run test:ui`, in pull request #1.*
 - [x] Commit the fixes and test script (code) separately from the log and checklist (documentation). *Done November 30: pull requests #1 and #3.*
 - [x] Fix the second four findings (B3, A3, A4, A5). *Done November 30, in pull request #1.*
-- [ ] Decide which of the 12 remaining findings to fix next. Recommended: A6, A7, A8, B9.
-- [ ] Turn the 21 observations that record open findings into pass/fail checks, so the test's failure count shows them.
+- [x] Fix the third four findings (A6, A7, A8, B9). *Done November 30, in pull request #1.*
+- [x] Turn every observation a script can judge into a pass/fail check. *Done November 30: 14 observations became 30 checks. The other 16 are tagged by what they need. In pull request #1.*
+- [ ] Settle the nine "needs the backend" observations with Asha once the API is available (findings B4, B5, B6, B8, and form field names).
+- [ ] Judge the six "needs a real device" observations on a phone (findings B7, B10, A10).
+- [ ] Decide finding A9 (extra Tab stops on member email tooltips). It needs a person's judgment.
+- [ ] Switch on reduced motion and Windows high-contrast mode and confirm the interface behaves as intended. Neither has been tested directly.
 - [ ] Look at the card layout between 901px and 1093px wide and decide whether the trade-off is acceptable.
 - [ ] Test the table layout in a browser released before 2023, or decide that such browsers are out of scope.
 - [ ] Automated tests for the API layer are still needed. The interface check does not replace them.
 - [ ] Work through `INTEGRATION_TESTING_CHECKLIST.md` once the backend is connected.
 - [ ] Test in a second browser, on a real phone, and with a screen reader. None of these has been done.
 - [ ] Confirm the official Lipscomb purple and gold color values. The current ones are approximations.
+- [ ] Review which email address Git attaches to commits. Commit author details are visible to anyone in a public repository.
 - [ ] Update the progress checklist in `README.md` as the steps above are completed.
 
 ---
@@ -92,8 +162,13 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `bb6fe43` | Nov 30, 2026 | `feature/library-ui-layout` | Fix table overflow, button names, contrast, and disabled reasons (B3, A3, A4, A5) | 7 files, 141 lines added, 50 removed |
 | `90957cd` | Nov 30, 2026 | `feature/library-ui-layout` | Add interface checks for the B3, A3, A4, and A5 fixes | 1 file, 19 lines added |
 | `8441717` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
+| `de9586a` | Nov 30, 2026 | `docs/round-two-fixes-log` | Record second round of fixes in development log and checklist | 2 files, 220 lines added, 27 removed |
+| `0201737` | Nov 30, 2026 | `main` | Merge pull request #4 (second-round log entry and checklist) | Merge commit |
+| `1a3c37d` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. Held locally at first, then pushed with the third round. |
+| `13bd019` | Nov 30, 2026 | `feature/library-ui-layout` | Fix checklist status text, headings, focus, skip link, and page titles (A6, A7, A8, B9) | 11 files, 96 lines added, 8 removed |
+| `ad08969` | Nov 30, 2026 | `feature/library-ui-layout` | Convert measurable observations to pass/fail checks and tag the rest | 1 file, 91 lines added, 34 removed |
 
-The commit that adds the sixth part of the November 30 entry is on the `docs/round-two-fixes-log` branch. A file cannot record its own commit ID, so see pull request #4 for it.
+The commit that adds the seventh and eighth parts of the November 30 entry is on the `docs/frontend-checkpoint` branch. A file cannot record its own commit ID, so see pull request #5 for it.
 
 Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm generates.
 
@@ -101,20 +176,22 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `48327ef` | Project setup, this log, and the integration checklist |
-| `feature/library-ui-layout` | `8441717` | All interface work, eight fixes, and the test script. Up to date with `main` as of `48327ef`. |
+| `main` | `0201737` | Project setup, this log, and the integration checklist |
+| `feature/library-ui-layout` | `ad08969` | All interface work, twelve fixes, and the test script. Up to date with `main` as of `0201737`. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
-| `docs/round-two-fixes-log` | *(see pull request #4)* | The sixth part of the November 30 entry and checklist updates. Created from `main`. |
+| `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
+| `docs/frontend-checkpoint` | *(see pull request #5)* | The seventh and eighth parts of the November 30 entry, the stopping-point summary, and the resume order. Created from `main`. |
 
 ### Pull requests
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated twice on Nov 30 with eight fixes and the test script: now 7 commits and 32 files. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script: now 10 commits (7 of code, 3 merges of `main`) and 33 files. |
 | [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
 | [#3](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/3) | Add integration testing checklist and update development log | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after one correction commit. Documentation only. |
-| #4 | Record second round of fixes in development log and checklist | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
+| [#4](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/4) | Record second round of fixes in development log and checklist | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after a clean review. Documentation only. |
+| #5 | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
 
 ---
 
@@ -816,16 +893,280 @@ No stale-server problem occurred this time. The server was restarted, and the se
 - Commit before changing branches. It is the safest backup Git offers.
 - When a fix passes on the first try, check that the test could have failed.
 
+#### Seventh part of the session: honest test counts, and the third round of fixes
+
+**Activities**
+
+1. George approved merging pull request #4 after a final accuracy and privacy review. The review was clean, and it was merged (`0201737`).
+2. Merged `main` into `feature/library-ui-layout` locally (`1a3c37d`) so the latest journal and checklist sit alongside the interface code. The merge changed only the two documentation files. It was not pushed, because pushing would add to pull request #1 before George's review.
+3. Converted every observation that a script can judge into a pass/fail check, and tagged the rest by what they need: the backend, a real device, or a person's judgment.
+4. Ran the converted test against the code **before** this round's fixes, to confirm the new checks fail when they should.
+5. Fixed four findings: A6, A7, A8, and B9.
+6. Ran the complete test, lint, and build again and compared the results.
+7. Updated this log and `INTEGRATION_TESTING_CHECKLIST.md`.
+
+Nothing from this round was committed or pushed. Pull request #1 was not merged, and no branch was deleted.
+
+**Accounting for all 193 earlier results**
+
+George asked that every one of the 193 results be accounted for.
+
+| What happened to it | Count |
+|---|---|
+| Pass/fail checks, kept as they were | 159 |
+| Observations converted into pass/fail checks | 14 |
+| Observations removed because a pass/fail check already measured the same thing | 5 |
+| Observation removed because its measurement was wrong | 1 |
+| Observations kept, each now tagged with what it needs | 14 |
+| **Total** | **193** |
+
+One of the 159 kept checks was adjusted. "Unknown address shows Page not found" used to look for a level-2 heading specifically. It now looks for the message whatever its heading level, because the heading level was about to change (A7).
+
+*The 14 converted observations became 30 checks:*
+
+| Was observed | Now checked | Checks |
+|---|---|---|
+| Browser tab title on each page | Each page has its own title that names the page | 1 |
+| Whether the Dashboard checklist tells a screen reader what is done | Every checklist item says in text whether it is done | 1 |
+| Message shown for an empty list with a typed search | It still says "No books to show" | 1 |
+| Touch target heights on two pages | Every touch target is at least 24px tall, the published minimum | 2 |
+| Page structure on five pages | On each page: exactly one main heading; heading levels do not skip; every control, field, and table header is named; the main and navigation regions and the page language are present | 20 |
+| Whether a skip link exists (part of page structure) | The first Tab stop is a visible "skip to main content" link that moves focus to the main content | 1 |
+| Search placeholder text color | It meets the 4.5:1 contrast guideline | 1 |
+| Focus indicator, and whether it survives high-contrast mode | It is a solid outline at least 2px wide; the outline has at least 3:1 contrast | 2 |
+| Whether the styles respect "reduce motion" | Animations are turned down when the system asks | 1 |
+
+*The 14 kept observations, plus 2 new ones, are tagged:*
+
+| Tag | Count | What they record | Open finding |
+|---|---|---|---|
+| Needs the backend | 9 | Search behavior for hyphenated ISBNs, years, dates, and words from two fields (4); a year shown two ways (1); tab counts during a search (1); checkout form rules (2); form fields that have no name attribute yet (1, new) | B4, B5, B6, B8 |
+| Needs a real device | 6 | Member emails cut off at four window widths (4); the "Returned" tab off-screen at 375px (1); touch targets shorter than 44px (1, new) | B7, B10, A10 |
+| Needs human judgment | 1 | Extra Tab stops on the member email tooltips | A9 |
+
+The two new observations hold what was left over from converted ones: field names were part of the page-structure observations, and the 44px question was part of the touch-target observations.
+
+**New total: 159 + 30 + 16 = 205 results.** The test script now refuses to record an observation unless it carries one of the three tags.
+
+**Before-and-after results**
+
+| Run | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| First run | 166 | 123 | 9 | 34 |
+| After round 1 (B1, B2, A1, A2) | 180 | 139 | 7 | 34 |
+| After round 2 (B3, A3, A4, A5) | 193 | 159 | 0 | 34 |
+| After converting observations, **before** round 3 fixes | 205 | 180 | **9** | 16 |
+| After round 3 (A6, A7, A8, B9) | 205 | 189 | **0** | 16 |
+
+- **The conversion alone moved the failure count from 0 to 9**, with no change to the application. Those nine failures were the four findings in this round. Until then they had been recorded as observations and did not count.
+- **After the fixes: 9 checks went from failing to passing, and 0 went from passing to failing.**
+- One observation changed value: Tab stops on the Members page went from 28 to 29. The extra one is the new skip link.
+- Browser console errors or warnings: 0 in every run.
+- `npm run lint`: passed. `npm run build`: passed, 46 modules (one more than before, for the new page-title file).
+- The development server was restarted, and the served files checked, before each test run.
+
+**What was changed**
+
+| Finding | Fix | Files |
+|---|---|---|
+| A6: Dashboard checklist showed status by icon and color only | Each item now carries hidden text for screen readers: "Done:" or "Not done yet:". Nothing changes visually. | `DashboardPage.jsx` |
+| A7: irregular heading levels | Member names are level-2 headings, directly under the page heading. "Page not found" is now that page's main heading. Both look the same as before. | `MembersPage.jsx`, `NotFoundPage.jsx`, `EmptyState.jsx` |
+| A8: faint focus ring, no skip link, no reduced-motion setting | The keyboard focus indicator is a solid 2px purple outline, which is still drawn in Windows high-contrast mode. A "Skip to main content" link is the first Tab stop on every page. Animations are switched off when the system asks for less motion. | `Layout.jsx`, `base.css`, `layout.css`, `tokens.css` |
+| B9: the same browser tab title on every page | Each page sets its own title, such as "Books · Library Application". | new `usePageTitle.js`, all five page files |
+
+Eleven application files changed, one of them new, plus `tests/ui-check.mjs`. No API endpoints and no mock backend were added.
+
+**Design changes**
+
+- **The keyboard focus ring is more visible.** It was a faint lavender glow. It is now a solid purple outline with a small gap. It only appears when navigating by keyboard.
+- **A purple "Skip to main content" button appears at the top left on the first press of Tab.** It is hidden otherwise.
+- **Browser tabs now name the page.**
+- Nothing else looks different. The heading and checklist changes are in the page structure, not its appearance.
+
+**Findings after three rounds**
+
+- **Fixed: 12 of 20.** B1, B2, B3, B9, and A1 to A8.
+- **Open: 8.** B4, B5, B6, B8 (need the backend); B7, B10, A10 (need a real device); A9 (needs human judgment).
+- **Every open finding is now one that the script cannot judge by itself.** Everything a script can judge passes.
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | Deciding which observations are "objectively measurable" was not always obvious. | Some can be measured but have no agreed right answer yet. For example, the script can count that a hyphenated ISBN finds 0 rows, but whether it should find the book depends on how the backend searches. | The rule used: a check needs both a measurement and an agreed right answer. If the right answer depends on the backend, a device, or a person, it stays an observation with that tag. |
+| 2 | One existing check would have broken when A7 was fixed. | The check was tied to the exact heading tag, not to what the user sees. | Adjusted before the fix, and recorded in the accounting above. |
+| 3 | A command to confirm pull request #1's state failed. | Quotation marks on the PowerShell command line, the same problem recorded on November 23. | Harmless. The state was confirmed another way. See "AI mistakes". |
+| 4 | Two more "failed with exit code 255" notices appeared. | Old servers stopped on purpose for restarts. | Ignored after confirming the new server was running the new code. |
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The AI's earlier recommendation was overstated.** It recommended turning "the 21 observations that record open findings" into pass/fail checks. Only 9 of those 21 could be judged by a script. The other 12 need the backend, a device, or a person. | Each observation was classified one at a time. The 12 stay as tagged observations. |
+| 2 | **A known lesson was not applied.** The AI again put quotation marks in a command on the PowerShell command line, and it failed. This is lesson 6, written on November 23. | No harm done. Recorded because knowing a lesson and applying it are different things. |
+| 3 | **A test was written against the page's markup, not its behavior** (challenge 2). The AI wrote that check in the first test run. | Adjusted. |
+| 4 | **The sixth part of this entry undercounted by one.** It said two "failed" notices had appeared in that part of the session. A third arrived after the entry was written. | Noted here. The sixth part is left as written, because it was accurate when written. |
+| 5 | **Two of the new checks are measured by presence, not by effect.** The reduced-motion check confirms the rule exists in the styles. It does not switch the setting on and confirm that animations stop. The high-contrast claim rests on the focus indicator being an outline; the mode itself was not switched on. | Recorded as a testing limitation below. |
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| An observation must carry a tag, or the script reports an error | It stops new measurements from being added without deciding whether a script can judge them. |
+| Run the new checks against the old code first | In round 2 the fixes passed on the first try, and the AI could only check afterward that the tests were able to fail. This time each new check was seen failing before its fix. |
+| Check 24px as pass/fail and record 44px as an observation | 24px is a published minimum that a script can judge. Whether a target is comfortable to tap is judged on a phone. |
+| One working skip-link check, not one per page | The link comes from the shared layout. One check that presses Tab and Enter proves more than five that only look for it. |
+| Use an outline for keyboard focus | High-contrast mode removes shadows and background colors but keeps outlines. |
+| The page title is set by a small shared function that each page calls | Each page states its own name in one line. A page added later for the backend does the same. |
+| The heading level of an empty-state message is a setting | The same message is a sub-heading inside a list page and the main heading on the "Page not found" page. |
+| Keep the local merge of `main` unpushed | George asked that nothing new reach pull request #1 before review. |
+
+**Testing limitations**
+
+- **One browser.** Only Microsoft Edge was used.
+- **Reduced motion and high-contrast mode were not switched on.** See AI mistake 5.
+- **No screen reader.** The "Done:" text, the heading levels, and the skip link were verified by inspecting the page.
+- **No real phone or touch screen.** Six observations are tagged as needing one.
+- **The 16 observations are still not judged.** They are now labelled, which is clearer, but not resolved.
+- **The script has only run on George's Windows computer.**
+- **Zero failures describes the checks that exist.** It does not show the interface is free of defects.
+
+**Wins**
+
+- 🏆 **The failure count now tells the truth.** Everything a script can judge is a pass/fail check, and everything else says what it is waiting for.
+- 🏆 **Twelve of the 20 findings are fixed, in three rounds, with zero regressions.**
+- Every remaining finding is waiting on something outside the frontend code: the backend, a phone, or a decision.
+- Each new check was seen to fail before its fix and pass after it.
+- A fourth documentation pull request was reviewed and merged cleanly.
+
+**Collaboration between George and Asha**
+
+- No change. The backend repository has not yet been shared. Pull request #1 has no reviews or comments.
+- Nine observations are now tagged "needs the backend". They are a ready list of questions for George and Asha to settle when the API is available.
+- *(George: add any contact with Asha today here.)*
+
+**Lessons from this part of the session** (also added to the running list)
+
+- See a new test fail before fixing what it tests.
+- Sort results by who can judge them: a script, the backend, a device, or a person.
+- A measurement is not a test until there is an agreed right answer.
+- Test what the user gets, not how the page happens to be built.
+- Check a recommendation before making it. "Convert all 21" was not possible.
+- Writing a lesson down does not mean it will be applied.
+
+#### Eighth part of the session: the frontend checkpoint
+
+**Activities**
+
+1. George reviewed and approved the third round of improvements, and asked for a stable checkpoint while the team waits for the backend.
+2. Committed the code in two commits, staged by file name: the four fixes (`13bd019`) and the converted test script (`ad08969`). The two documentation files stayed out of both.
+3. Restarted the development server and re-ran the complete test, lint, and build on commit `ad08969` before pushing.
+4. Pushed `feature/library-ui-layout`, including the local merge of `main` that had been held back, and rewrote the description of pull request #1.
+5. Wrote the stopping-point summary near the top of this log and the resume order at the top of `INTEGRATION_TESTING_CHECKLIST.md`.
+6. Committed both documents on a new branch from `main` (`docs/frontend-checkpoint`) and opened pull request #5.
+7. Verified that nothing approved was left uncommitted or unpushed.
+
+Pull request #1 was not merged. No branch was deleted. No further frontend development was started.
+
+**Baseline at the checkpoint**
+
+**205 results: 189 passed, 0 failed, 16 observations.**
+
+- Run on commit `ad08969`, the last code commit in pull request #1.
+- Compared with the run made before committing: all 205 results identical.
+- Browser console errors or warnings: 0.
+- `npm run lint`: passed. `npm run build`: passed, 46 modules.
+- The 16 observations need more verification than a script can give: 9 need the backend, 6 need a real device, and 1 needs human judgment.
+
+**The whole day in one table**
+
+| Part | What happened | Test result at the end |
+|---|---|---|
+| 1 | Log created and reviewed; pull request #2 opened | not run |
+| 2 | Pull request #2 merged; server restarted; pages re-verified | pages load |
+| 3 | First full interface test; 20 findings | 166 results: 123 passed, 9 failed |
+| 4 | Round 1 fixes (B1, B2, A1, A2); test script added to the project | 180: 139 passed, 7 failed |
+| 5 | Code and documentation committed in separate pull requests | not re-run |
+| 6 | Pull request #3 corrected and merged; round 2 fixes (B3, A3, A4, A5) | 193: 159 passed, 0 failed |
+| 7 | Pull request #4 merged; observations converted; round 3 fixes (A6, A7, A8, B9) | 205: 189 passed, 0 failed |
+| 8 | Checkpoint: everything committed, pushed, and documented | 205: 189 passed, 0 failed |
+
+**Accomplishments**
+
+- A complete, tested interface for all four pages, ready to connect.
+- 12 of 20 findings fixed in three rounds. No check that passed has ever gone on to fail.
+- A repeatable test of 189 checks that runs with one command and compares itself with an earlier run.
+- A test report that separates what a script can judge from what it cannot.
+- Four documentation pull requests reviewed for accuracy and privacy before merging.
+- A written plan for resuming, in priority order.
+
+**Failures and struggles**
+
+- A bug introduced by an earlier fix went unnoticed for a week (B1).
+- Screenshot-only checks missed every keyboard and scroll problem.
+- A stale development server caused a false test failure and cost four extra test runs.
+- "0 failed" was reported while 21 observations recorded open problems.
+- The log needed corrections after review three times: an overstated blocker, wording about a teammate, and assumed pronouns.
+- Several commands failed on PowerShell quotation marks, including after the lesson had been written down.
+- Many things remain untested: other browsers, a phone, a screen reader, reduced motion, and high-contrast mode.
+
+**AI mistakes recorded today, by part**
+
+| Part | Recorded | Examples |
+|---|---|---|
+| 1 | 3 | Overstated blocker; wording that could read as criticism of a teammate |
+| 2 | 2 | A wrong test method reported four false failures |
+| 3 | 7 | A fix that caused a new bug; a claim broader than its test |
+| 4 | 6 | Tested against a stale server; left a debugging line in application code, then removed it |
+| 5 | 2 | An out-of-date pull request description |
+| 6 | 8 | Assumed pronouns; "0 failed" reported without explaining the observations |
+| 7 | 5 | An overstated recommendation; a known lesson not applied |
+| 8 | 0 new | None found in this part. That is a statement about what was noticed, not a guarantee. |
+
+Each one is described, with its correction, in its own part above.
+
+**Design decisions**
+
+The reasoning for each is in the "Technical decisions and reasoning" table of the part where it was made. The ones that shape what comes next:
+
+- The interface says plainly what does not work yet, and one setting (`BACKEND_CONNECTED`) controls all of it.
+- Sample data lives in one labelled file, ready to delete.
+- Layout responds to the space a component has, not to the window.
+- Accessibility is built in and checked automatically: names, headings, contrast, focus, and keyboard paths.
+- A test result is a check only when there is an agreed right answer.
+- Code and documentation travel in separate pull requests.
+
+**Lessons learned**
+
+All 40 are in the "Lessons learned" list below, numbered in the order they were learned. Lessons 1 to 10 come from November 23. Lessons 11 to 40 were added today.
+
+**Testing limitations at the checkpoint**
+
+- One browser, one computer, no phone, no screen reader.
+- Reduced motion and high-contrast mode were checked by the presence of a rule, not by switching them on.
+- The 16 observations are labelled, not resolved.
+- No automated tests exist for an API layer, because there is no API layer yet.
+- Nobody other than George and the AI has reviewed the code or the documentation.
+
+**Collaboration between George and Asha**
+
+- No change. The backend repository has not yet been shared.
+- The checkpoint leaves three things ready for the first working session with Asha: the endpoint inventory to fill in, the list of questions to answer from the specification, and the nine observations that need the backend.
+- *(George: add any contact with Asha today here.)*
+
 #### Status at the end of November 30
 
 - **Blocker confirmed by George:** still waiting on Asha's backend repository after Thanksgiving break.
-- **Pull request #1** (interface, eight fixes, test script): open, updated twice today, not merged. 7 commits, 32 files.
+- **Pull request #1** (interface, twelve fixes, test script): open, not merged. 10 commits and 33 files. Head commit `ad08969`.
 - **Pull request #2** (first version of this log): merged today.
 - **Pull request #3** (log updates and the integration checklist): corrected after review and merged today.
-- **Pull request #4** (this entry and checklist updates): open, not merged.
-- **Findings: 8 fixed, 12 open** (B4 to B10, A6 to A10). The next round has not started. It waits for George's review.
-- **Test baseline: 193 results, 159 passed, 0 failed, 34 observations.** Twenty-one of the observations record open findings.
-- `main` and the feature branch hold this log as of pull request #3. This entry exists only on the `docs/round-two-fixes-log` branch until pull request #4 is merged.
+- **Pull request #4** (second-round log entry and checklist updates): merged today.
+- **Pull request #5** (checkpoint record, stopping-point summary, resume order): open, not merged.
+- **Nothing is left uncommitted or unpushed.**
+- **Frontend development is paused** until the backend repository and its `openapi.json` are available. See "Stopping point" near the top of this log.
+- Until pull request #5 is merged, this part of the log exists only on the `docs/frontend-checkpoint` branch.
+- **Findings: 12 fixed, 8 open** (B4, B5, B6, B7, B8, B10, A9, A10).
+- **Test baseline: 205 results, 189 passed, 0 failed, 16 observations** (9 need the backend, 6 need a real device, 1 needs human judgment).
 - The development server was left running at `http://localhost:5173`.
 
 #### Observation
@@ -870,6 +1211,12 @@ The sample loans use fixed dates and fixed status labels. Two loans labeled "Due
 32. **Fix the cause, not each symptom.** Two findings came from one mistake: sizing by the window when the space that mattered was smaller. *(Added November 30.)*
 33. **Commit before changing branches.** It is the safest backup Git offers. *(Added November 30.)*
 34. **When a fix passes on the first try, check that the test could have failed.** *(Added November 30.)*
+35. **See a new test fail before fixing what it tests.** It proves the test can catch the problem. *(Added November 30.)*
+36. **Sort results by who can judge them:** a script, the backend, a device, or a person. *(Added November 30.)*
+37. **A measurement is not a test until there is an agreed right answer.** *(Added November 30.)*
+38. **Test what the user gets, not how the page happens to be built.** A check tied to one heading tag had to be rewritten when the tag changed. *(Added November 30.)*
+39. **Check a recommendation before making it.** "Convert all 21 observations" turned out to be possible for only 9. *(Added November 30.)*
+40. **Writing a lesson down does not mean it will be applied.** Lesson 6 was broken again a week after it was written. *(Added November 30.)*
 
 ---
 
