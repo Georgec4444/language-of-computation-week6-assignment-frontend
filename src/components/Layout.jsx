@@ -14,6 +14,7 @@ function Layout() {
   const [navOpen, setNavOpen] = useState(false)
   const sidebarRef = useRef(null)
   const menuButtonRef = useRef(null)
+  const mainRef = useRef(null)
   const { pathname } = useLocation()
   const navigationType = useNavigationType()
 
@@ -43,6 +44,19 @@ function Layout() {
 
   return (
     <div className={`shell ${navOpen ? 'nav-open' : ''}`}>
+      {/* First Tab stop on every page. Hidden until focused. Lets keyboard
+          users jump past the navigation straight to the page content. */}
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          mainRef.current?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
+
       <aside className="sidebar" id="primary-nav" ref={sidebarRef}>
         <div className="brand">
           <div className="brand__mark" aria-hidden="true">
@@ -100,7 +114,7 @@ function Layout() {
           <BackendStatus />
         </header>
 
-        <main className="content">
+        <main className="content" id="main-content" ref={mainRef} tabIndex={-1}>
           <Outlet />
         </main>
       </div>

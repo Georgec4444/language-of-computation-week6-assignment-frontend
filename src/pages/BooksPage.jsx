@@ -9,6 +9,7 @@ import { PreviewToggle, SampleDataBanner } from '../components/PreviewControls'
 import SearchInput from '../components/SearchInput'
 import StatusBadge from '../components/StatusBadge'
 import { sampleBooks } from '../data/sampleData'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { formatYear, matchesQuery } from '../utils/format'
 
 const EMPTY_BOOK = { title: '', author: '', isbn: '', year: '' }
@@ -41,6 +42,7 @@ function BookForm({ book, onClose }) {
 }
 
 function BooksPage() {
+  usePageTitle('Books')
   const [mode, setMode] = useState('sample')
   const [query, setQuery] = useState('')
   // null = form closed, 'new' = add form, otherwise the book being edited

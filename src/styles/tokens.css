@@ -42,7 +42,6 @@
   --color-primary: var(--purple-700);
   --color-primary-hover: var(--purple-900);
   --color-accent: var(--gold-500);
-  --focus-ring: 0 0 0 3px rgba(75, 46, 131, 0.28);
 
   /* Type */
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;

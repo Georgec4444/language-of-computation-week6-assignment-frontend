@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import { BACKEND_CONNECTED } from '../config/backend'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // Live counts will come from the backend. Until then the dashboard shows
 // placeholders rather than fabricated numbers.
@@ -42,6 +43,8 @@ const PROGRESS = [
 ]
 
 function DashboardPage() {
+  usePageTitle('Dashboard')
+
   return (
     <>
       <PageHeader
@@ -95,7 +98,12 @@ function DashboardPage() {
             {PROGRESS.map((item) => (
               <li key={item.label} className={item.done ? 'is-done' : ''}>
                 <Icon name={item.done ? 'check' : 'circle'} size={16} />
-                <span>{item.label}</span>
+                {/* The icon and color show the status visually; this says it
+                    in words for screen-reader users. */}
+                <span>
+                  <span className="visually-hidden">{item.done ? 'Done: ' : 'Not done yet: '}</span>
+                  {item.label}
+                </span>
               </li>
             ))}
           </ul>

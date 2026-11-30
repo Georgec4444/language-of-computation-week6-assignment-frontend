@@ -8,6 +8,7 @@ import { PreviewToggle, SampleDataBanner } from '../components/PreviewControls'
 import SearchInput from '../components/SearchInput'
 import StatusBadge from '../components/StatusBadge'
 import { sampleMembers } from '../data/sampleData'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { formatDate, initials, matchesQuery } from '../utils/format'
 
 const EMPTY_MEMBER = { name: '', email: '' }
@@ -42,7 +43,8 @@ function MemberCard({ member, onEdit }) {
           {initials(member.name)}
         </div>
         <div className="member-card__identity">
-          <h3 className="member-card__name">{member.name}</h3>
+          {/* h2: each card sits directly under the page's h1. */}
+          <h2 className="member-card__name">{member.name}</h2>
           {/* Truncated visually; the full address is in the DOM for screen
               readers and shown in a tooltip on hover or keyboard focus. */}
           <div className="member-card__email-wrap" tabIndex={0}>
@@ -85,6 +87,7 @@ function MemberCard({ member, onEdit }) {
 }
 
 function MembersPage() {
+  usePageTitle('Members')
   const [mode, setMode] = useState('sample')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(null)

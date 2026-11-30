@@ -9,6 +9,7 @@ import { PreviewToggle, SampleDataBanner } from '../components/PreviewControls'
 import SearchInput from '../components/SearchInput'
 import StatusBadge from '../components/StatusBadge'
 import { sampleBooks, sampleLoans, sampleMembers } from '../data/sampleData'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { formatDate, matchesQuery } from '../utils/format'
 
 const STATUS = {
@@ -72,6 +73,7 @@ function CheckoutForm({ showOptions, onClose }) {
 }
 
 function LoansPage() {
+  usePageTitle('Loans')
   const [mode, setMode] = useState('sample')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')

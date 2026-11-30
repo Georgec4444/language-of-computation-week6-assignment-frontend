@@ -39,9 +39,29 @@ a {
   color: var(--color-primary);
 }
 
+/* Keyboard focus is a real outline, not a shadow: an outline is still drawn
+   in Windows high-contrast mode, where shadows and backgrounds are removed. */
 :focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* The main region only receives focus from the skip link, as a landing spot.
+   It is not a control, so it does not need a ring around the whole page. */
+.content:focus,
+.content:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+}
+
+/* Respect the system setting for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .visually-hidden {
