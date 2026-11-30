@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import DisabledAction from '../components/DisabledAction'
+import DisabledAction, { DisabledActionsNote } from '../components/DisabledAction'
 import EmptyState from '../components/EmptyState'
 import FormPanel, { FormField } from '../components/FormPanel'
 import Icon from '../components/Icon'
@@ -69,11 +69,16 @@ function MemberCard({ member, onEdit }) {
       </dl>
 
       <div className="member-card__actions">
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => onEdit(member)}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm"
+          aria-label={`Edit: ${member.name}`}
+          onClick={() => onEdit(member)}
+        >
           <Icon name="edit" size={16} />
           <span>Edit</span>
         </button>
-        <DisabledAction icon="trash" label="Remove" />
+        <DisabledAction icon="trash" label="Remove" subject={member.name} />
       </div>
     </article>
   )
@@ -133,9 +138,12 @@ function MembersPage() {
                   <MemberCard key={m.id} member={m} onEdit={setEditing} />
                 ))}
               </div>
-              <p className="table-footnote">
-                Showing {visible.length} of {members.length} sample members
-              </p>
+              <div className="list-footer">
+                <p className="table-footnote">
+                  Showing {visible.length} of {members.length} sample members
+                </p>
+                <DisabledActionsNote action="Remove" />
+              </div>
             </>
           )}
         </section>

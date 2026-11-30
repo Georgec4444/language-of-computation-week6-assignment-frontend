@@ -51,10 +51,16 @@
   background: var(--purple-50);
 }
 
-.btn:disabled,
-.btn[aria-disabled='true'] {
+.btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+/* Actions that are visible but switched off (aria-disabled). They are not
+   faded with opacity: their label still has to be readable, so they use a
+   solid muted gray that meets the 4.5:1 contrast guideline. */
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 .btn--ghost[aria-disabled='true'] {
@@ -193,7 +199,7 @@
 .stat-card__hint {
   margin-top: var(--space-1);
   font-size: var(--text-xs);
-  color: var(--gold-600);
+  color: var(--gold-700);
   font-weight: 600;
 }
 
@@ -503,14 +509,45 @@
   gap: var(--space-1);
 }
 
-.table-footnote {
+.list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
   margin-top: var(--space-3);
+}
+
+.table-footnote {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
-/* Stack table rows into cards on narrow screens. */
-@media (max-width: 720px) {
+/* Visible explanation of why some actions are switched off. Disabled
+   actions point to it with aria-describedby, so the reason does not depend
+   on a hover tooltip. */
+.disabled-note {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+}
+
+.disabled-note .icon {
+  margin-top: 1px;
+  color: var(--gray-500);
+}
+
+/* The table measures the space it actually has, not the window. This
+   matters because the sidebar and an open form both take width away. */
+.table-container {
+  container: data-table / inline-size;
+}
+
+/* Stack table rows into cards whenever the table's own frame is too narrow
+   to show every column (the widest table needs about 725px). */
+@container data-table (max-width: 739px) {
   .table-wrap {
     border: 0;
     overflow: visible;
@@ -545,9 +582,10 @@
 
   .data-table td {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
     padding: var(--space-2) var(--space-4);
     border-bottom: 0;
     text-align: right;

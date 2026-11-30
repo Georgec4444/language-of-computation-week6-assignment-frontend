@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import DataTable from '../components/DataTable'
-import DisabledAction from '../components/DisabledAction'
+import DisabledAction, { DisabledActionsNote } from '../components/DisabledAction'
 import EmptyState from '../components/EmptyState'
 import FormPanel, { FormField } from '../components/FormPanel'
 import Icon from '../components/Icon'
@@ -82,11 +82,16 @@ function BooksPage() {
       className: 'cell-actions',
       render: (b) => (
         <div className="row-actions">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(b)}>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            aria-label={`Edit: ${b.title}`}
+            onClick={() => setEditing(b)}
+          >
             <Icon name="edit" size={16} />
             <span>Edit</span>
           </button>
-          <DisabledAction icon="trash" label="Delete" />
+          <DisabledAction icon="trash" label="Delete" subject={b.title} />
         </div>
       ),
     },
@@ -134,9 +139,12 @@ function BooksPage() {
           ) : (
             <>
               <DataTable columns={columns} rows={visible} caption="Book catalog" />
-              <p className="table-footnote">
-                Showing {visible.length} of {books.length} sample books
-              </p>
+              <div className="list-footer">
+                <p className="table-footnote">
+                  Showing {visible.length} of {books.length} sample books
+                </p>
+                <DisabledActionsNote action="Delete" />
+              </div>
             </>
           )}
         </section>

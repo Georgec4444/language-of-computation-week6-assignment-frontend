@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import DataTable from '../components/DataTable'
-import DisabledAction from '../components/DisabledAction'
+import DisabledAction, { DisabledActionsNote } from '../components/DisabledAction'
 import EmptyState from '../components/EmptyState'
 import FormPanel, { FormField } from '../components/FormPanel'
 import Icon from '../components/Icon'
@@ -116,7 +116,11 @@ function LoansPage() {
         l.status === 'returned' ? (
           <span className="text-muted">—</span>
         ) : (
-          <DisabledAction icon="returnBox" label="Mark returned" />
+          <DisabledAction
+            icon="returnBox"
+            label="Mark returned"
+            subject={`${l.bookTitle}, ${l.memberName}`}
+          />
         ),
     },
   ]
@@ -178,9 +182,14 @@ function LoansPage() {
           ) : (
             <>
               <DataTable columns={columns} rows={visible} caption="Loans" />
-              <p className="table-footnote">
-                Showing {visible.length} of {loans.length} sample loans
-              </p>
+              <div className="list-footer">
+                <p className="table-footnote">
+                  Showing {visible.length} of {loans.length} sample loans
+                </p>
+                {visible.some((l) => l.status !== 'returned') && (
+                  <DisabledActionsNote action="Mark returned" />
+                )}
+              </div>
             </>
           )}
         </section>

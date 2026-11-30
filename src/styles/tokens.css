@@ -7,7 +7,8 @@
   --purple-600: #5d3d99;
   --purple-100: #ece6f5;
   --purple-50: #f6f3fb;
-  --gold-600: #a8841f;
+  --gold-700: #8a6a10; /* gold dark enough for small text on white (5:1) */
+  --gold-600: #a8841f; /* icons and accents only; too light for small text */
   --gold-500: #c9a227;
   --gold-100: #faf3dc;
   --gold-50: #fdfaf0;
