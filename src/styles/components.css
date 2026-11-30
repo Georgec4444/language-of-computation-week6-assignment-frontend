@@ -150,6 +150,8 @@
 .form-panel {
   position: sticky;
   top: calc(var(--topbar-height) + var(--space-6));
+  /* Leaves room for the sticky top bar when the panel scrolls into view. */
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
   border-top: 3px solid var(--color-accent);
 }
 

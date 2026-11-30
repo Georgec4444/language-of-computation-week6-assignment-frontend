@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import BackendStatus from './BackendStatus'
 import Icon from './Icon'
 
@@ -12,10 +12,38 @@ const NAV_ITEMS = [
 
 function Layout() {
   const [navOpen, setNavOpen] = useState(false)
+  const sidebarRef = useRef(null)
+  const menuButtonRef = useRef(null)
+  const { pathname } = useLocation()
+  const navigationType = useNavigationType()
+
+  // Start each newly opened page at the top. Back/Forward ("POP") is left
+  // alone so the browser can restore where the reader was.
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, navigationType])
+
+  // While the mobile menu is open: move keyboard focus into it, and let
+  // Escape close it and hand focus back to the menu button.
+  useEffect(() => {
+    if (!navOpen) return undefined
+    const sidebar = sidebarRef.current
+    const target = sidebar?.querySelector('.nav__link.active') ?? sidebar?.querySelector('.nav__link')
+    target?.focus()
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setNavOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [navOpen])
 
   return (
     <div className={`shell ${navOpen ? 'nav-open' : ''}`}>
-      <aside className="sidebar" id="primary-nav">
+      <aside className="sidebar" id="primary-nav" ref={sidebarRef}>
         <div className="brand">
           <div className="brand__mark" aria-hidden="true">
             <Icon name="book" size={20} />
@@ -60,6 +88,7 @@ function Layout() {
           <button
             type="button"
             className="icon-btn topbar__menu"
+            ref={menuButtonRef}
             aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={navOpen}
             aria-controls="primary-nav"

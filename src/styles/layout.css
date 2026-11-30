@@ -234,14 +234,20 @@
 }
 
 @media (max-width: 900px) {
+  /* When closed, the menu is also `visibility: hidden` so its links cannot
+     be reached with the Tab key or read by a screen reader while off-screen.
+     The visibility change waits for the slide-out to finish. */
   .sidebar {
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
     box-shadow: var(--shadow-md);
   }
 
   .nav-open .sidebar {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease, visibility 0s;
   }
 
   .nav-open .scrim {
