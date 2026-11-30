@@ -58,6 +58,31 @@ npm run dev      # start the dev server at http://localhost:5173
 | `npm run build`   | Build a production bundle into `dist/`          |
 | `npm run preview` | Serve the production build locally              |
 | `npm run lint`    | Lint the source with oxlint                     |
+| `npm run test:ui` | Run the interactive interface checks (below)    |
+
+## Interface checks
+
+`npm run test:ui` drives a real copy of Microsoft Edge or Google Chrome, with
+no visible window, through all four pages. It clicks, types, presses keys,
+hovers, and resizes the window to nine widths, then reports what passed and
+failed. It checks navigation, search, filters, forms, empty states,
+responsive layouts, keyboard behavior, and color contrast.
+
+It tests the interface only. It makes no backend requests.
+
+```bash
+npm run dev        # terminal 1: the app must be running
+npm run test:ui    # terminal 2: run the checks
+```
+
+- Results and screenshots are saved to `test-results/` (not committed).
+- To compare with an earlier run, keep a copy of its
+  `ui-check-results.json` and run
+  `npm run test:ui -- --compare path/to/that-copy.json`.
+- The command reports an error exit while any check fails. Known open
+  findings are listed in `INTEGRATION_TESTING_CHECKLIST.md`.
+- It needs Node 22 or newer and no extra packages. If the browser is not
+  found automatically, set `BROWSER_PATH` to its location.
 
 ## Project structure
 
@@ -71,6 +96,9 @@ src/
 ├── pages/                # Dashboard, Books, Members, Loans, Not Found
 ├── styles/               # tokens, base, layout, component styles
 └── utils/format.js       # date, year, and search helpers
+
+tests/
+└── ui-check.mjs          # interactive interface checks (npm run test:ui)
 ```
 
 ## Preview data and disabled actions

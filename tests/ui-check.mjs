@@ -1,0 +1,659 @@
+// Interactive interface check for the library frontend.
+//
+// Drives a real Chromium-based browser (Microsoft Edge or Google Chrome), with
+// no visible window, over the Chrome DevTools Protocol. It loads each page,
+// clicks, types, presses keys, hovers, resizes the window, and measures the
+// result. It needs no extra npm packages (Node 22+ for the built-in WebSocket).
+//
+// It tests the interface only. It makes no backend requests and contains no
+// API endpoints.
+//
+// Usage:
+//   1. Start the app in another terminal:   npm run dev
+//   2. Run the checks:                      npm run test:ui
+//   3. Compare with an earlier run:         npm run test:ui -- --compare path/to/earlier-results.json
+//
+// Results are written to test-results/ (ignored by Git).
+// Exit code: 0 = no failures, 1 = at least one FAIL or ERROR, 2 = could not run.
+//
+// Optional environment variables:
+//   BROWSER_PATH   full path to msedge / chrome if it is not found automatically
+//   UI_BASE_URL    address of the running app (default http://localhost:5173)
+//   UI_DEBUG_PORT  DevTools port to use (default 9333)
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const BASE = process.env.UI_BASE_URL || 'http://localhost:5173'
+const PORT = Number(process.env.UI_DEBUG_PORT) || 9333
+const OUT = join(process.cwd(), 'test-results')
+const compareIndex = process.argv.indexOf('--compare')
+const COMPARE = compareIndex > -1 ? process.argv[compareIndex + 1] : null
+
+function findBrowser() {
+  const env = process.env
+  const candidates = [
+    env.BROWSER_PATH,
+    env['ProgramFiles(x86)'] && join(env['ProgramFiles(x86)'], 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    env.ProgramFiles && join(env.ProgramFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    env.ProgramFiles && join(env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    env['ProgramFiles(x86)'] && join(env['ProgramFiles(x86)'], 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/microsoft-edge',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ]
+  return candidates.find((p) => p && existsSync(p))
+}
+
+const BROWSER = findBrowser()
+if (!BROWSER) {
+  console.error('Could not find Microsoft Edge or Google Chrome. Set BROWSER_PATH to the browser program and try again.')
+  process.exit(2)
+}
+try {
+  await fetch(BASE, { signal: AbortSignal.timeout(4000) })
+} catch {
+  console.error(`The app is not running at ${BASE}. Start it first in another terminal with:  npm run dev`)
+  process.exit(2)
+}
+if (COMPARE && !existsSync(COMPARE)) {
+  console.error(`Cannot find the results file to compare with: ${COMPARE}`)
+  process.exit(2)
+}
+
+mkdirSync(OUT, { recursive: true })
+const PROFILE = mkdtempSync(join(tmpdir(), 'ui-check-'))
+
+const edge = spawn(
+  BROWSER,
+  ['--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--hide-scrollbars', 'about:blank'],
+  { stdio: 'ignore' },
+)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function getJson(path, opts) {
+  for (let i = 0; i < 80; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${PORT}${path}`, opts)
+      return await r.json()
+    } catch {
+      await sleep(250)
+    }
+  }
+  throw new Error('DevTools endpoint did not come up')
+}
+
+const results = []
+const consoleMsgs = []
+const rec = (area, name, status, detail = '') => results.push({ area, name, status, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) })
+const expect = (area, name, cond, detail) => rec(area, name, cond ? 'PASS' : 'FAIL', detail)
+const note = (area, name, detail) => rec(area, name, 'NOTE', detail)
+
+try {
+  await getJson('/json/version')
+  const target = await getJson('/json/new?about:blank', { method: 'PUT' })
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((res, rej) => {
+    ws.onopen = res
+    ws.onerror = rej
+  })
+  let id = 0
+  const pending = new Map()
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data)
+    if (m.id) {
+      const p = pending.get(m.id)
+      pending.delete(m.id)
+      if (m.error) p.rej(new Error(m.error.message))
+      else p.res(m.result)
+    } else if (m.method === 'Runtime.consoleAPICalled') {
+      if (['error', 'warning'].includes(m.params.type))
+        consoleMsgs.push({ type: m.params.type, text: m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300) })
+    } else if (m.method === 'Runtime.exceptionThrown') {
+      consoleMsgs.push({ type: 'exception', text: (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300) })
+    } else if (m.method === 'Log.entryAdded') {
+      if (['error', 'warning'].includes(m.params.entry.level))
+        consoleMsgs.push({ type: 'log-' + m.params.entry.level, text: m.params.entry.text.slice(0, 300), url: m.params.entry.url })
+    }
+  }
+  const send = (method, params = {}) =>
+    new Promise((res, rej) => {
+      const i = ++id
+      pending.set(i, { res, rej })
+      ws.send(JSON.stringify({ id: i, method, params }))
+    })
+
+  async function ev(body) {
+    const r = await send('Runtime.evaluate', { expression: `(async()=>{${body}})()`, awaitPromise: true, returnByValue: true })
+    if (r.exceptionDetails) throw new Error('page error: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text) + ' <- ' + body.slice(0, 90))
+    return r.result.value
+  }
+
+  const HELPERS = `window.T={
+    set(el,v){const p=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set;p.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},
+    q:(s)=>document.querySelector(s), qa:(s)=>[...document.querySelectorAll(s)],
+    btn(t){return [...document.querySelectorAll('button,a')].find(b=>b.textContent.trim()===t)},
+    h1(){return document.querySelector('h1')?.textContent||null},
+    rows(){return document.querySelectorAll('.data-table tbody tr').length},
+    overflow(){return document.documentElement.scrollWidth-window.innerWidth},
+    inView(el){if(!el)return false;const r=el.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth},
+    topInView(el){if(!el)return false;const r=el.getBoundingClientRect();return r.top>=0&&r.top<window.innerHeight},
+    empty(){return document.querySelector('.empty-state__title')?.textContent||null},
+    foot(){return document.querySelector('.table-footnote')?.textContent||null},
+    tick:(ms=90)=>new Promise(r=>setTimeout(r,ms)),
+    ae(){const e=document.activeElement;if(!e||e===document.body)return 'body';const r=e.getBoundingClientRect();return e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0]+' "'+(e.textContent||e.id||'').trim().slice(0,22)+'" left='+Math.round(r.left)},
+    panel(){const p=document.querySelector('.form-panel');if(!p)return null;return {title:p.querySelector('.panel__title')?.textContent,sub:p.querySelector('.panel__subtitle')?.textContent,values:[...p.querySelectorAll('input,select')].map(i=>i.value),submit:p.querySelector('button[type=submit]')?.textContent.trim(),submitDisabled:p.querySelector('button[type=submit]')?.disabled,notice:!!p.querySelector('.notice--muted'),topInView:T.topInView(p),inView:T.inView(p)}},
+    contrast(el){if(!el)return null;const parse=c=>{const m=c.match(/[\\d.]+/g).map(Number);return {r:m[0],g:m[1],b:m[2],a:m[3]??1}};const stack=[];for(let e=el;e;e=e.parentElement){const c=parse(getComputedStyle(e).backgroundColor);if(c.a>0){stack.push(c);if(c.a===1)break}}let base={r:255,g:255,b:255};for(const c of stack.reverse()){base={r:c.r*c.a+base.r*(1-c.a),g:c.g*c.a+base.g*(1-c.a),b:c.b*c.a+base.b*(1-c.a)}}let op=1;for(let e=el;e;e=e.parentElement){op*=parseFloat(getComputedStyle(e).opacity)}const f=parse(getComputedStyle(el).color);const a=f.a*op;const fg={r:f.r*a+base.r*(1-a),g:f.g*a+base.g*(1-a),b:f.b*a+base.b*(1-a)};const L=c=>{const k=[c.r,c.g,c.b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*k[0]+.7152*k[1]+.0722*k[2]};const l1=L(fg),l2=L(base);const cs=getComputedStyle(el);return {ratio:+((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)).toFixed(2),px:parseFloat(cs.fontSize),weight:+cs.fontWeight}},
+  }`
+
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Log.enable')
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: HELPERS })
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+  await send('Page.bringToFront')
+
+  const vp = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+  async function goto(path) {
+    await send('Page.navigate', { url: BASE + path })
+    for (let i = 0; i < 80; i++) {
+      await sleep(100)
+      try {
+        if (await ev(`return !!(window.T && document.querySelector('.content') && document.querySelector('.content').children.length)`)) break
+      } catch {
+        /* navigating */
+      }
+    }
+    await sleep(150)
+  }
+  async function key(k, vk, text) {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: vk, ...(text ? { text } : {}) })
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: vk })
+    await sleep(120)
+  }
+  async function shot(name) {
+    const r = await send('Page.captureScreenshot', { format: 'png' })
+    writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.data, 'base64'))
+  }
+  const section = async (name, fn) => {
+    try {
+      await fn()
+    } catch (err) {
+      rec(name, 'SECTION CRASHED (test script problem, not an app result)', 'ERROR', String(err.message).slice(0, 300))
+    }
+  }
+
+  // ------------------------------------------------------------ NAVIGATION
+  await section('nav', async () => {
+    await vp(1440, 900)
+    const titles = {}
+    for (const [path, h] of [['/', 'Dashboard'], ['/books', 'Books'], ['/members', 'Members'], ['/loans', 'Loans']]) {
+      await goto(path)
+      const r = await ev(`return {h1:T.h1(),title:document.title,active:T.qa('.nav__link.active').map(a=>a.textContent.trim()).join(),current:T.qa('[aria-current=page]').map(a=>a.textContent.trim()).join(),status:T.q('.backend-status')?.textContent.trim()}`)
+      expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === 'Backend not connected', r)
+      titles[path] = r.title
+    }
+    note('nav', 'browser tab title per page', titles)
+
+    await goto('/')
+    await ev(`window.__marker=1`)
+    for (const label of ['Books', 'Members', 'Loans', 'Dashboard']) {
+      await ev(`T.btn(${JSON.stringify(label)}).click(); await T.tick()`)
+      const r = await ev(`return {h1:T.h1(),path:location.pathname,marker:window.__marker===1,focus:T.ae(),scrollY:window.scrollY}`)
+      expect('nav', `sidebar click -> ${label}`, r.h1 === label && r.marker, r)
+    }
+    await ev(`T.btn('Books').click(); await T.tick(); T.btn('Loans').click(); await T.tick(); history.back(); await T.tick(200)`)
+    expect('nav', 'browser Back returns to previous page', (await ev(`return T.h1()`)) === 'Books')
+    await ev(`history.forward(); await T.tick(200)`)
+    expect('nav', 'browser Forward works', (await ev(`return T.h1()`)) === 'Loans')
+
+    await goto('/')
+    for (const [href, h] of [['/books', 'Books'], ['/members', 'Members'], ['/loans', 'Loans']]) {
+      await ev(`T.q('.section-card[href="${href}"]').click(); await T.tick()`)
+      expect('nav', `dashboard card -> ${h}`, (await ev(`return T.h1()`)) === h)
+      await ev(`T.btn('Dashboard').click(); await T.tick()`)
+    }
+
+    await goto('/does-not-exist')
+    const nf = await ev(`return {h1:T.h1(),h2:T.q('h2')?.textContent,active:T.qa('.nav__link.active').length,status:!!T.q('.backend-status')}`)
+    expect('nav', 'unknown address shows Page not found', nf.h2 === 'Page not found' && nf.status, nf)
+    await ev(`T.btn('Back to dashboard').click(); await T.tick()`)
+    expect('nav', 'Back to dashboard link works', (await ev(`return T.h1()`)) === 'Dashboard')
+
+    // Scroll position after navigating from a scrolled page
+    await vp(1280, 600)
+    await goto('/books')
+    await ev(`window.scrollTo(0,9999); await T.tick(); T.btn('Members').click(); await T.tick(150)`)
+    const landed = await ev(`return window.scrollY`)
+    note('nav', 'scroll position after navigating from a scrolled page (0 = top)', landed)
+    expect('nav', 'a newly opened page starts at the top', landed === 0, `scrollY=${landed}`)
+    await vp(1440, 900)
+  })
+
+  // ------------------------------------------------------------ DASHBOARD
+  await section('dashboard', async () => {
+    await goto('/')
+    const d = await ev(`return {stats:T.qa('.stat-card').length,values:T.qa('.stat-card__value').map(e=>e.textContent).join(''),hints:T.qa('.stat-card__hint').length,cards:T.qa('.section-card').length,checklist:T.qa('.checklist li').map(li=>({t:li.textContent.trim(),done:li.classList.contains('is-done'),srText:li.innerText}))}`)
+    expect('dashboard', '4 stat cards show placeholders, not numbers', d.stats === 4 && d.values === '————' && d.hints === 4, d.values)
+    expect('dashboard', '3 section cards', d.cards === 3)
+    expect('dashboard', 'checklist: 2 done, 3 pending', d.checklist.filter((c) => c.done).length === 2 && d.checklist.length === 5)
+    const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
+    note('dashboard', 'checklist items that tell a screen reader whether they are done (of 5)', sr)
+  })
+
+  // ------------------------------------------------------------ BOOKS
+  const search = async (q) => {
+    await ev(`T.set(T.q('.search__input'),${JSON.stringify(q)}); await T.tick()`)
+    return ev(`return {rows:T.rows(),cards:T.qa('.member-card').length,empty:T.empty(),foot:T.foot(),msg:T.q('.empty-state__message')?.textContent||null}`)
+  }
+  await section('books', async () => {
+    await goto('/books')
+    const b0 = await ev(`return {rows:T.rows(),foot:T.foot(),banner:!!T.q('.notice--gold')}`)
+    expect('books', 'catalog shows 8 sample rows with sample-data notice', b0.rows === 8 && b0.banner, b0)
+    for (const [q, n, why] of [['austen', 1, 'author'], ['MOBY', 1, 'case-insensitive title'], ['9780142437247', 1, 'full ISBN'], ['97801414', 4, 'partial ISBN'], ['  jane  ', 2, 'extra spaces trimmed']]) {
+      const r = await search(q)
+      expect('books', `search "${q}" (${why}) -> ${n}`, r.rows === n, r.foot)
+    }
+    const z = await search('zzz')
+    expect('books', 'search with no match shows a clear message', z.rows === 0 && z.empty === 'No matching books' && z.msg.includes('zzz'), z)
+    note('books', 'search "978-0-14-143951-8" (ISBN typed with hyphens) rows found', (await search('978-0-14-143951-8')).rows)
+    note('books', 'search "1813" (publication year) rows found', (await search('1813')).rows)
+    note('books', 'search "jane austen pride" (words from two fields) rows found', (await search('jane austen pride')).rows)
+    const cleared = await search('')
+    expect('books', 'clearing search restores all rows', cleared.rows === 8)
+
+    await ev(`T.btn('Empty state').click(); await T.tick()`)
+    const e = await ev(`return {empty:T.empty(),rows:T.rows(),banner:!!T.q('.notice--gold'),pressed:T.btn('Empty state').getAttribute('aria-pressed'),searchDisabled:T.q('.search__input').disabled}`)
+    expect('books', 'Empty state toggle shows "No books to show"', e.empty === 'No books to show' && e.rows === 0 && !e.banner && e.pressed === 'true', e)
+    await shot('books-empty-1440')
+    await ev(`T.set(T.q('.search__input'),'moby'); await T.tick()`)
+    note('books', 'empty state + typed search: message shown', await ev(`return T.empty()`))
+    await ev(`T.set(T.q('.search__input'),''); T.btn('Sample data').click(); await T.tick()`)
+
+    await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    const a = await ev(`return {...T.panel(),focus:T.ae()}`)
+    expect('books', 'Add book opens an empty form', a.title === 'Add a book' && a.values.every((v) => v === ''), a)
+    expect('books', 'Add book submit is disabled with an explanation', a.submitDisabled === true && a.notice, a.submit)
+    note('books', 'keyboard focus after opening the form', a.focus)
+    expect('books', 'opening the form moves keyboard focus into it', await ev(`return T.q('.form-panel').contains(document.activeElement)`), a.focus)
+    await ev(`const i=T.q('#book-title'); i.focus(); T.set(i,'Test Title'); await T.tick()`)
+    expect('books', 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
+    await key('Enter', 13, '\r')
+    const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows()}`)
+    expect('books', 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 8, afterEnter)
+    await key('Escape', 27)
+    const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
+    note('books', 'form still open after pressing Escape', afterEsc.open)
+    expect('books', 'Escape closes the form', afterEsc.open === false)
+    expect('books', 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
+    // Re-open if Escape closed it, so Cancel can be tested the same way as before.
+    if (!afterEsc.open) await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
+    const closed = await ev(`return {panel:!!T.q('.form-panel'),focus:T.ae()}`)
+    expect('books', 'Cancel closes the form', closed.panel === false)
+    note('books', 'keyboard focus after closing the form', closed.focus)
+    expect('books', 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
+
+    await ev(`T.qa('.data-table tbody tr')[3].querySelector('button').click(); await T.tick()`)
+    const ed = await ev(`return T.panel()`)
+    expect('books', 'Edit pre-fills the form with that row', ed.title === 'Edit book' && ed.values[0] === 'The Adventures of Huckleberry Finn' && ed.values[1] === 'Mark Twain' && ed.values[2] === '9780143107323' && ed.values[3] === '1884', ed)
+    await ev(`T.qa('.data-table tbody tr')[6].querySelector('button').click(); await T.tick()`)
+    const od = await ev(`return {form:T.panel().values[3],table:T.qa('.data-table tbody tr')[6].children[2].textContent}`)
+    note('books', 'The Odyssey year: table vs edit form', od)
+    await ev(`T.q('.icon-btn[aria-label="Close form"]').click(); await T.tick()`)
+    expect('books', 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
+
+    const del = await ev(`const b=T.qa('.data-table tbody tr')[0].querySelectorAll('button')[1]; b.click(); await T.tick(); return {rows:T.rows(),aria:b.getAttribute('aria-disabled'),title:b.title,text:b.textContent.trim(),native:b.disabled}`)
+    expect('books', 'Delete is disabled and does nothing', del.rows === 8 && del.aria === 'true' && del.title.length > 0, del)
+
+    // Is the form visible when Edit is clicked far down the page?
+    for (const [w, h] of [[1280, 700], [1440, 800], [1920, 800]]) {
+      await vp(w, h)
+      await goto('/books')
+      await ev(`window.scrollTo(0,99999); await T.tick(); const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click(); await T.tick(250)`)
+      const v = await ev(`const p=T.panel(); const t=T.q('.table-wrap'); return {scrollY:Math.round(window.scrollY),panelTopInView:p.topInView,panelAnyInView:p.inView,sideBySide:T.q('.form-panel').getBoundingClientRect().left>t.getBoundingClientRect().right-5,tableHScroll:t.scrollWidth>t.clientWidth,pageOverflow:T.overflow()}`)
+      rec('books', `Edit clicked on last row while scrolled down @${w}x${h}: form visible?`, v.panelAnyInView ? 'PASS' : 'FAIL', v)
+      if (w === 1280) await shot('books-edit-lastrow-1280')
+      if (w === 1920) await shot('books-panel-1920')
+    }
+    // Same question on the other pages and on a phone: is the form's top
+    // visible, and clear of the sticky top bar?
+    for (const [w, h, path, how, label] of [
+      [1280, 700, '/books', `const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click()`, 'Books: Edit last row'],
+      [1280, 700, '/members', `const c=T.qa('.member-card'); c[c.length-1].querySelector('.member-card__actions button').click()`, 'Members: Edit last card'],
+      [1280, 700, '/loans', `T.btn('New checkout').click()`, 'Loans: New checkout'],
+      [375, 667, '/books', `const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click()`, 'Books: Edit last row'],
+      [375, 667, '/members', `const c=T.qa('.member-card'); c[c.length-1].querySelector('.member-card__actions button').click()`, 'Members: Edit last card'],
+    ]) {
+      await vp(w, h)
+      await goto(path)
+      await ev(`window.scrollTo(0,99999); await T.tick(); ${how}; await T.tick(250)`)
+      const v = await ev(`const p=T.q('.form-panel').getBoundingClientRect(); const bar=T.q('.topbar').getBoundingClientRect().bottom; return {panelTop:Math.round(p.top),topbarBottom:Math.round(bar),viewport:window.innerHeight,focusInPanel:T.q('.form-panel').contains(document.activeElement),pageOverflow:T.overflow()}`)
+      expect('books', `${label} while scrolled down @${w}x${h}: form top is visible below the top bar and focused`, v.panelTop >= v.topbarBottom && v.panelTop < v.viewport - 100 && v.focusInPanel && v.pageOverflow <= 0, v)
+      if (w === 375 && path === '/books') await shot('books-edit-lastrow-375')
+    }
+    await vp(1440, 900)
+  })
+
+  // ------------------------------------------------------------ MEMBERS
+  await section('members', async () => {
+    await goto('/members')
+    expect('members', 'directory shows 6 sample cards with notice', (await ev(`return T.qa('.member-card').length`)) === 6 && (await ev(`return !!T.q('.notice--gold')`)))
+    for (const [q, n, why] of [['priya', 1, 'name'], ['OKAFOR', 1, 'case-insensitive'], ['example.edu', 6, 'email domain'], ['hannah.lee@', 1, 'email']]) {
+      const r = await search(q)
+      expect('members', `search "${q}" (${why}) -> ${n}`, r.cards === n, r.foot)
+    }
+    const z = await search('nobody')
+    expect('members', 'search with no match shows a clear message', z.cards === 0 && z.empty === 'No matching members', z)
+    await search('')
+    await ev(`T.btn('Empty state').click(); await T.tick()`)
+    expect('members', 'Empty state toggle shows "No members to show"', (await ev(`return T.empty()`)) === 'No members to show')
+    await ev(`T.btn('Sample data').click(); await T.tick()`)
+
+    await ev(`T.btn('Add member').click(); await T.tick()`)
+    const a = await ev(`return T.panel()`)
+    expect('members', 'Add member opens an empty, disabled form', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled && a.notice, a)
+    await ev(`T.qa('.member-card')[1].querySelector('.member-card__actions button').click(); await T.tick()`)
+    const ed = await ev(`return T.panel()`)
+    expect('members', 'Edit pre-fills name and email', ed.title === 'Edit member' && ed.values[0] === 'Priya Raman' && ed.values[1] === 'priya.raman@example.edu', ed)
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
+    const rm = await ev(`const b=T.qa('.member-card')[0].querySelectorAll('.member-card__actions button')[1]; b.click(); await T.tick(); return {cards:T.qa('.member-card').length,aria:b.getAttribute('aria-disabled')}`)
+    expect('members', 'Remove is disabled and does nothing', rm.cards === 6 && rm.aria === 'true', rm)
+
+    // Real mouse hover on the email
+    const box = await ev(`const r=T.q('.member-card__email-wrap').getBoundingClientRect(); return {x:r.left+20,y:r.top+r.height/2}`)
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y })
+    await sleep(350)
+    const tip = await ev(`const t=T.q('.member-card__email-tip'); const cs=getComputedStyle(t); const r=t.getBoundingClientRect(); return {visibility:cs.visibility,opacity:cs.opacity,text:t.textContent,insideViewport:r.right<=window.innerWidth&&r.left>=0}`)
+    expect('members', 'email tooltip appears on real mouse hover', tip.visibility === 'visible' && tip.text === 'jordan.ellis@example.edu', tip)
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 })
+    for (const w of [1440, 1280, 1024, 375]) {
+      await vp(w, 900)
+      await sleep(200)
+      note('members', `emails cut off with "..." at ${w}px (of 6)`, await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`))
+    }
+    await vp(1440, 900)
+    note('members', 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`))
+  })
+
+  // ------------------------------------------------------------ LOANS
+  await section('loans', async () => {
+    await goto('/loans')
+    const tabs = async () => ev(`return T.qa('.tabs__tab').map(t=>({label:t.childNodes[0].textContent.trim(),count:+t.querySelector('.tabs__count').textContent,pressed:t.getAttribute('aria-pressed')}))`)
+    const t0 = await tabs()
+    expect('loans', 'tab counts are All 7, Checked out 5, Overdue 1, Returned 2', t0.map((t) => t.count).join() === '7,5,1,2', t0)
+    expect('loans', 'table shows 7 sample rows', (await ev(`return T.rows()`)) === 7)
+    for (const [i, n, label] of [[1, 5, 'Checked out'], [2, 1, 'Overdue'], [3, 2, 'Returned'], [0, 7, 'All']]) {
+      await ev(`T.qa('.tabs__tab')[${i}].click(); await T.tick()`)
+      const r = await ev(`return {rows:T.rows(),pressed:T.qa('.tabs__tab').map(t=>t.getAttribute('aria-pressed')).join(),statuses:[...new Set(T.qa('.data-table tbody tr td:nth-child(5)').map(td=>td.textContent))].join('/')}`)
+      expect('loans', `filter ${label} -> ${n} rows`, r.rows === n && r.pressed.split(',')[i] === 'true', r)
+    }
+    for (const [q, n, why] of [['frankenstein', 2, 'book title'], ['jordan', 2, 'member name'], ['PRIYA', 1, 'case-insensitive']]) {
+      const r = await search(q)
+      expect('loans', `search "${q}" (${why}) -> ${n}`, r.rows === n, r.foot)
+    }
+    await search('priya')
+    await ev(`T.qa('.tabs__tab')[2].click(); await T.tick()`)
+    const combo = await ev(`return {rows:T.rows(),empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join()}`)
+    expect('loans', 'search + filter with no match shows a clear message', combo.rows === 0 && combo.empty === 'No matching loans', combo)
+    note('loans', 'tab counts while a search is typed (search "priya" matches 1 loan)', combo.counts)
+    note('loans', 'search "Nov 24" (a due date) rows found', (await (async () => { await ev(`T.qa('.tabs__tab')[0].click()`); return search('Nov 24') })()).rows)
+    await search('')
+
+    const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length,overdueRed:T.qa('.data-table .text-danger').length}`)
+    expect('loans', 'Mark returned is disabled on the 5 open loans and does nothing', act.disabledActions === 5 && act.rows === 7 && act.returnedDashes === 2, act)
+    expect('loans', 'overdue due date is highlighted', act.overdueRed === 1)
+
+    await ev(`T.btn('New checkout').click(); await T.tick()`)
+    const c = await ev(`return {...T.panel(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1,dateType:T.q('#loan-due').type,dateMin:T.q('#loan-due').min}`)
+    expect('loans', 'New checkout opens a disabled form', c.title === 'New checkout' && c.submitDisabled && c.notice, c)
+    expect('loans', 'checkout lists only available books (6) and active members (5)', c.bookOptions === 6 && c.memberOptions === 5, { books: c.bookOptions, members: c.memberOptions })
+    note('loans', 'due date field: earliest allowed date set?', c.dateMin || '(none; past dates can be picked)')
+    await ev(`T.set(T.q('#loan-book'),'b1'); await T.tick()`)
+    expect('loans', 'checkout dropdown accepts a selection', (await ev(`return T.q('#loan-book').value`)) === 'b1')
+    await ev(`T.btn('Empty state').click(); await T.tick()`)
+    const em = await ev(`return {empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1}`)
+    expect('loans', 'Empty state shows "No loans to show" and zero counts', em.empty === 'No loans to show' && em.counts === '0,0,0,0', em)
+    note('loans', 'checkout form in empty state: options in book / member dropdowns', `${em.bookOptions} / ${em.memberOptions}`)
+    await shot('loans-empty-panel-1440')
+  })
+
+  // ------------------------------------------------------------ RESPONSIVE
+  await section('responsive', async () => {
+    const pages = ['/', '/books', '/members', '/loans']
+    for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [900, 800], [768, 1024], [414, 896], [375, 667], [320, 568]]) {
+      const bad = []
+      for (const p of pages) {
+        await vp(w, h)
+        await goto(p)
+        const o = await ev(`return {ov:T.overflow(),status:T.inView(T.q('.backend-status'))&&T.q('.backend-status').getBoundingClientRect().right<=window.innerWidth,statusText:T.q('.backend-status').textContent.trim()}`)
+        if (o.ov > 0 || !o.status || o.statusText !== 'Backend not connected') bad.push(`${p}:${JSON.stringify(o)}`)
+      }
+      expect('responsive', `${w}px: no sideways scrolling on any page; status label fully visible`, bad.length === 0, bad.join(' | '))
+    }
+    // Form panels open at each width
+    for (const w of [1920, 1440, 1024, 768, 375, 320]) {
+      const bad = []
+      for (const [p, b] of [['/books', 'Add book'], ['/members', 'Add member'], ['/loans', 'New checkout']]) {
+        await vp(w, 900)
+        await goto(p)
+        await ev(`T.btn(${JSON.stringify(b)}).click(); await T.tick(200)`)
+        const o = await ev(`const t=T.q('.table-wrap'); return {ov:T.overflow(),tableScroll:t?t.scrollWidth-t.clientWidth:0,panel:T.panel().inView}`)
+        if (o.ov > 0 || o.tableScroll > 0 || !o.panel) bad.push(`${p}:${JSON.stringify(o)}`)
+      }
+      expect('responsive', `${w}px with form open: nothing scrolls sideways, form visible`, bad.length === 0, bad.join(' | '))
+    }
+    // Sidebar / drawer behaviour
+    await vp(1024, 768)
+    await goto('/')
+    const desk = await ev(`return {sidebarLeft:T.q('.sidebar').getBoundingClientRect().left,menuShown:getComputedStyle(T.q('.topbar__menu')).display!=='none',visibility:getComputedStyle(T.q('.sidebar')).visibility}`)
+    expect('responsive', '1024px: sidebar visible, no menu button', desk.sidebarLeft === 0 && !desk.menuShown, desk)
+    expect('responsive', '1024px: desktop sidebar links stay reachable (not hidden)', desk.visibility === 'visible', desk.visibility)
+    await vp(375, 667)
+    await goto('/')
+    const m0 = await ev(`const s=T.q('.sidebar'); return {hidden:s.getBoundingClientRect().right<=0,menuShown:getComputedStyle(T.q('.topbar__menu')).display!=='none',expanded:T.q('.topbar__menu').getAttribute('aria-expanded'),visibility:getComputedStyle(s).visibility,inert:s.inert===true,ariaHidden:s.getAttribute('aria-hidden')}`)
+    expect('responsive', '375px: sidebar hidden, menu button shown', m0.hidden && m0.menuShown && m0.expanded === 'false', m0)
+    // Keyboard: where does the first Tab press go while the drawer is closed?
+    await ev(`document.activeElement.blur(); window.scrollTo(0,0)`)
+    const stops = []
+    for (let i = 0; i < 6; i++) {
+      await key('Tab', 9)
+      stops.push(await ev(`return T.ae()`))
+    }
+    const hiddenStops = stops.filter((s) => /left=-/.test(s)).length
+    rec('a11y', '375px, menu closed: Tab key lands on hidden off-screen menu links', hiddenStops === 0 ? 'PASS' : 'FAIL', { hiddenStops, firstSix: stops })
+    await ev(`T.q('.topbar__menu').click(); await T.tick(350)`)
+    const m1 = await ev(`return {left:T.q('.sidebar').getBoundingClientRect().left,expanded:T.q('.topbar__menu').getAttribute('aria-expanded'),label:T.q('.topbar__menu').getAttribute('aria-label'),scrim:getComputedStyle(T.q('.scrim')).display,focus:T.ae()}`)
+    expect('responsive', '375px: menu button opens the drawer', m1.left === 0 && m1.expanded === 'true' && m1.scrim === 'block', m1)
+    await shot('drawer-open-375')
+    expect('a11y', '375px: opening the menu moves keyboard focus into it', await ev(`return T.q('.sidebar').contains(document.activeElement)`), m1.focus)
+    await key('Escape', 27)
+    const esc = await ev(`await T.tick(300); return {open:T.q('.shell').classList.contains('nav-open'),focus:T.ae(),visibility:getComputedStyle(T.q('.sidebar')).visibility}`)
+    note('a11y', '375px: drawer still open after pressing Escape', esc.open)
+    expect('a11y', '375px: Escape closes the menu and returns focus to the menu button', esc.open === false && /icon-btn/.test(esc.focus), esc)
+    expect('a11y', '375px: the closed menu is hidden from keyboard and screen readers', esc.visibility === 'hidden', esc.visibility)
+    // Re-open if Escape closed it, so the remaining drawer checks run as before.
+    if (!esc.open) await ev(`T.q('.topbar__menu').click(); await T.tick(350)`)
+    const fit = await ev(`const s=T.q('.sidebar'); return {scrolls:s.scrollHeight>s.clientHeight}`)
+    expect('responsive', '375x667: drawer content fits', !fit.scrolls, fit)
+    await ev(`T.q('.scrim').click(); await T.tick(350)`)
+    expect('responsive', '375px: tapping outside closes the drawer', (await ev(`return T.q('.shell').classList.contains('nav-open')`)) === false)
+    await ev(`T.q('.topbar__menu').click(); await T.tick(300); T.btn('Loans').click(); await T.tick(350)`)
+    const m2 = await ev(`return {h1:T.h1(),open:T.q('.shell').classList.contains('nav-open')}`)
+    expect('responsive', '375px: choosing a page navigates and closes the drawer', m2.h1 === 'Loans' && !m2.open, m2)
+    // Phone on its side
+    await vp(667, 375)
+    await goto('/')
+    await ev(`T.q('.topbar__menu').click(); await T.tick(350)`)
+    const land = await ev(`const s=T.q('.sidebar'); const nav=s.querySelector('nav').getBoundingClientRect(); const f=s.querySelector('.sidebar__footer').getBoundingClientRect(); return {contentCutOff:s.scrollHeight>s.clientHeight,canScroll:getComputedStyle(s).overflowY,footerOverlapsNav:f.top<nav.bottom,footerBottom:Math.round(f.bottom),viewport:window.innerHeight}`)
+    rec('responsive', '667x375 (phone sideways): drawer content fits', !land.contentCutOff && !land.footerOverlapsNav ? 'PASS' : 'FAIL', land)
+    await shot('drawer-landscape-667x375')
+    // Tables as cards on phones
+    await vp(375, 667)
+    await goto('/loans')
+    const cards = await ev(`const td=T.qa('.data-table tbody tr')[0].children[1]; const tabs=T.q('.tabs'); return {tdDisplay:getComputedStyle(td).display,label:getComputedStyle(td,'::before').content,tabsHiddenPx:tabs.scrollWidth-tabs.clientWidth,tabsVScroll:tabs.scrollHeight>tabs.clientHeight,lastTabVisible:T.qa('.tabs__tab')[3].getBoundingClientRect().right<=window.innerWidth}`)
+    expect('responsive', '375px: table rows become labelled cards', cards.tdDisplay === 'flex' && cards.label.includes('Checked out'), cards)
+    expect('responsive', '375px: Loans tabs have no vertical scroll', !cards.tabsVScroll)
+    note('responsive', '375px: is the "Returned" tab visible without swiping?', { visible: cards.lastTabVisible, hiddenPx: cards.tabsHiddenPx })
+    await shot('loans-375')
+    await vp(320, 568)
+    await goto('/books')
+    await shot('books-320')
+    await vp(375, 667)
+    for (const p of ['/books', '/loans']) {
+      await goto(p)
+      note('a11y', `375px touch target heights on ${p} (px)`, await ev(`const h=s=>{const e=T.q(s);return e?Math.round(e.getBoundingClientRect().height):null}; return {menuButton:h('.topbar__menu'),primaryButton:h('.btn--primary'),rowAction:h('.btn--sm'),previewToggle:h('.segmented__option'),filterTab:h('.tabs__tab'),search:h('.search__input')}`))
+    }
+    await vp(1440, 900)
+  })
+
+  // ------------------------------------------------------------ TABLE WIDTH SWEEP
+  await section('tablewidth', async () => {
+    for (const p of ['/books', '/loans']) {
+      const out = []
+      for (const w of [721, 768, 820, 900, 901, 960, 1024, 1080, 1100, 1152, 1200, 1280, 1366]) {
+        await vp(w, 800)
+        await goto(p)
+        const px = await ev(`const t=T.q('.table-wrap'); return t.scrollWidth-t.clientWidth`)
+        out.push(`${w}:${px}`)
+      }
+      const scrolling = out.filter((o) => +o.split(':')[1] > 0)
+      rec('tablewidth', `${p} table fits its frame from 721px to 1366px (no form open)`, scrolling.length ? 'FAIL' : 'PASS', scrolling.length ? 'px hidden at width -> ' + scrolling.join(', ') : out.join(', '))
+    }
+    await vp(320, 568)
+    await goto('/books')
+    note('tablewidth', '/books at 320px (card layout): widest element sticking out of the table frame', await ev(`const t=T.q('.table-wrap'); const r=t.getBoundingClientRect(); const worst=T.qa('.table-wrap *').map(e=>({c:String(e.className).split(' ')[0]||e.tagName,over:Math.round(e.getBoundingClientRect().right-r.right)})).sort((a,b)=>b.over-a.over)[0]; return worst`))
+    await vp(1440, 900)
+  })
+
+  // ------------------------------------------------------------ ACCESSIBILITY
+  await section('a11y', async () => {
+    await vp(1440, 900)
+    for (const p of ['/', '/books', '/members', '/loans', '/does-not-exist']) {
+      await goto(p)
+      if (p !== '/' && p !== '/does-not-exist') await ev(`T.qa('.page-header__actions button')[0].click(); await T.tick()`)
+      const r = await ev(`
+        const name=e=>(e.getAttribute('aria-label')||e.textContent||'').trim();
+        const ctrls=T.qa('button,a[href]');
+        const names=ctrls.map(name); const dup={}; names.forEach(n=>dup[n]=(dup[n]||0)+1);
+        const fields=T.qa('input,select,textarea');
+        return {
+          headings:T.qa('h1,h2,h3,h4').map(h=>h.tagName+':'+h.textContent.trim().slice(0,24)),
+          unnamedControls:ctrls.filter(c=>!name(c)).length,
+          repeatedNames:Object.entries(dup).filter(([n,c])=>c>2).map(([n,c])=>n+' x'+c),
+          unlabeledFields:fields.filter(f=>!(f.labels&&f.labels.length)&&!f.getAttribute('aria-label')).map(f=>f.id||f.type),
+          fieldsWithoutName:fields.filter(f=>!f.name).length+'/'+fields.length,
+          landmarks:{main:T.qa('main').length,nav:T.qa('nav').length,header:T.qa('header').length,aside:T.qa('aside').length},
+          lang:document.documentElement.lang,
+          skipLink:!!T.qa('a[href^="#"]').length,
+          svgsNotHidden:T.qa('svg:not([aria-hidden=true])').length,
+          tableCaption:T.q('table caption')?.textContent||null,
+          thScope:T.qa('th:not([scope])').length,
+        }`)
+      note('a11y', `structure of ${p}`, r)
+    }
+    // Colour contrast
+    const pairs = {
+      '/': ['.stat-card__hint', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.checklist li:not(.is-done)', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
+      '/books': ['.data-table th', '.cell-primary__sub', '.table-footnote', '.badge--success', '.badge--neutral', '.btn--ghost:not([aria-disabled])', '.btn[aria-disabled=true]', '.btn--primary', '.segmented__option[aria-pressed=false]', '.notice--gold p', '.data-table td.mono'],
+      '/members': ['.member-card__email', '.member-card__meta dt'],
+      '/loans': ['.badge--danger', '.badge--warning', '.badge--brand', '.text-danger', '.tabs__tab[aria-pressed=false]', '.tabs__tab[aria-pressed=true]', '.tabs__count'],
+    }
+    const contrast = []
+    for (const [p, sels] of Object.entries(pairs)) {
+      await goto(p)
+      for (const s of sels) {
+        const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
+        if (!c) { contrast.push({ p, s, missing: true }); continue }
+        const large = c.px >= 24 || (c.px >= 18.66 && c.weight >= 700)
+        contrast.push({ p, s, ratio: c.ratio, px: c.px, need: large ? 3 : 4.5, ok: c.ratio >= (large ? 3 : 4.5) })
+      }
+    }
+    await goto('/books')
+    await ev(`T.btn('Add book').click(); await T.tick()`)
+    for (const s of ['.field__label', '.field__hint', '.notice--muted p', '.btn--primary:disabled', '.panel__subtitle', '.btn--secondary']) {
+      const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
+      if (c) contrast.push({ p: '/books form', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
+    }
+    await ev(`T.btn('Empty state').click(); await T.tick()`)
+    for (const s of ['.empty-state__message', '.empty-state__title']) {
+      const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
+      if (c) contrast.push({ p: '/books empty', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
+    }
+    const ph = await ev(`const i=T.q('.search__input'); return getComputedStyle(i,'::placeholder').color`)
+    note('a11y', 'search placeholder text colour (on white)', ph)
+    for (const c of contrast) rec('contrast', `${c.p} ${c.s}`, c.missing ? 'ERROR' : c.ok ? 'PASS' : 'FAIL', c.missing ? 'element not found' : `${c.ratio}:1 at ${c.px}px (needs ${c.need}:1)`)
+
+    // Focus indicator
+    await goto('/books')
+    await ev(`document.activeElement.blur()`)
+    await key('Tab', 9)
+    const f = await ev(`const e=document.activeElement; const cs=getComputedStyle(e); return {on:T.ae(),outline:cs.outlineStyle+' '+cs.outlineWidth,boxShadow:cs.boxShadow.slice(0,60)}`)
+    note('a11y', 'keyboard focus indicator on the first focused element', f)
+    note('a11y', 'motion: does the CSS respect "reduce motion"?', await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('prefers-reduced-motion'))}catch{return false}})`))
+    note('a11y', 'high-contrast mode: does the CSS define a fallback focus outline?', await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('forced-colors'))}catch{return false}})`))
+  })
+
+  ws.close()
+} catch (err) {
+  rec('harness', 'test run aborted', 'ERROR', String(err.stack || err).slice(0, 500))
+} finally {
+  edge.kill()
+  await sleep(500)
+  try {
+    rmSync(PROFILE, { recursive: true, force: true })
+  } catch {
+    /* the browser may still be releasing files; the temp folder is harmless */
+  }
+}
+
+const resultsFile = join(OUT, 'ui-check-results.json')
+writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, results, consoleMsgs }, null, 2))
+const count = (s) => results.filter((r) => r.status === s).length
+console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
+console.log(`CONSOLE errors/warnings: ${consoleMsgs.length}`)
+for (const m of consoleMsgs.slice(0, 15)) console.log('  [' + m.type + '] ' + m.text)
+for (const r of results) if (r.status !== 'PASS') console.log(`${r.status} | ${r.area} | ${r.name} | ${r.detail}`)
+console.log('--- PASSED ---')
+for (const r of results) if (r.status === 'PASS') console.log(`PASS | ${r.area} | ${r.name}`)
+console.log(`\nResults saved to ${resultsFile}`)
+
+// Optional: compare with an earlier run, matching checks by area + name.
+if (COMPARE) {
+  const before = JSON.parse(readFileSync(COMPARE, 'utf8').replace(/^﻿/, '')).results
+  const keyOf = (r) => `${r.area} | ${r.name}`
+  const old = new Map(before.map((r) => [keyOf(r), r]))
+  const now = new Map(results.map((r) => [keyOf(r), r]))
+  const lines = { fixed: [], broken: [], otherStatus: [], noteChanged: [], added: [], removed: [] }
+  let same = 0
+  for (const [k, r] of now) {
+    const o = old.get(k)
+    if (!o) lines.added.push(`${r.status} | ${k}`)
+    else if (o.status !== r.status) {
+      if (r.status === 'PASS') lines.fixed.push(`${o.status} -> PASS | ${k}`)
+      else if (o.status === 'PASS') lines.broken.push(`PASS -> ${r.status} | ${k} | ${r.detail}`)
+      else lines.otherStatus.push(`${o.status} -> ${r.status} | ${k}`)
+    } else if (r.status === 'NOTE' && o.detail !== r.detail) lines.noteChanged.push(`${k}\n      before: ${o.detail}\n      after:  ${r.detail}`)
+    else same++
+  }
+  for (const [k, o] of old) if (!now.has(k)) lines.removed.push(`${o.status} | ${k}`)
+  console.log(`\n=== COMPARISON with ${COMPARE} ===`)
+  console.log(`Earlier run: ${before.length} checks. This run: ${results.length} checks. Unchanged: ${same}.`)
+  const show = (title, arr) => {
+    console.log(`\n${title}: ${arr.length}`)
+    for (const l of arr) console.log('  ' + l)
+  }
+  show('NEWLY PASSING (was failing)', lines.fixed)
+  show('NEWLY FAILING (was passing) - regressions', lines.broken)
+  show('Other status changes', lines.otherStatus)
+  show('Observations whose value changed', lines.noteChanged)
+  show('Checks added since the earlier run', lines.added)
+  show('Checks no longer present', lines.removed)
+}
+
+process.exit(count('FAIL') + count('ERROR') > 0 ? 1 : 0)

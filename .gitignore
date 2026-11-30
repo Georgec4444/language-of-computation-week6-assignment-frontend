@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Output of npm run test:ui (results and screenshots)
+test-results
