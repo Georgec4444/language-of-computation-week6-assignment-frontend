@@ -90,9 +90,30 @@ async function getJson(path, opts) {
 
 const results = []
 const consoleMsgs = []
-const rec = (area, name, status, detail = '') => results.push({ area, name, status, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) })
+const rec = (area, name, status, detail = '', needs) =>
+  results.push({ area, name, status, detail: typeof detail === 'string' ? detail : JSON.stringify(detail), ...(needs ? { needs } : {}) })
+
+// A check has a right answer the script can judge: PASS or FAIL.
 const expect = (area, name, cond, detail) => rec(area, name, cond ? 'PASS' : 'FAIL', detail)
-const note = (area, name, detail) => rec(area, name, 'NOTE', detail)
+
+// An observation (NOTE) is a measurement the script cannot judge on its own.
+// Every observation must say why, using one of these three reasons:
+//   'backend' - the right answer depends on the real backend API or on a
+//               decision to make when it is connected
+//   'device'  - it has to be judged on a real phone or touch screen
+//   'human'   - it needs a person's judgment
+// Anything that can be judged objectively belongs in expect(), not here.
+const NEEDS = { backend: 'needs the backend', device: 'needs a real device', human: 'needs human judgment' }
+const note = (area, name, detail, needs) =>
+  NEEDS[needs] ? rec(area, name, 'NOTE', detail, needs) : rec(area, name, 'ERROR', `observation recorded without a valid reason: ${needs}`)
+
+// Contrast of a CSS rgb()/rgba() color against a white background.
+const contrastOnWhite = (css) => {
+  const [r, g, b] = css.match(/[\d.]+/g).map(Number)
+  const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  return +(1.05 / (L + 0.05)).toFixed(2)
+}
 
 try {
   await getJson('/json/version')
@@ -198,7 +219,10 @@ try {
       expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === 'Backend not connected', r)
       titles[path] = r.title
     }
-    note('nav', 'browser tab title per page', titles)
+    const pageNames = { '/': 'Dashboard', '/books': 'Books', '/members': 'Members', '/loans': 'Loans' }
+    const titlesDistinct = new Set(Object.values(titles)).size === 4
+    const titlesNamed = Object.entries(pageNames).every(([p, n]) => titles[p].includes(n))
+    expect('nav', 'each page has its own browser tab title that names the page', titlesDistinct && titlesNamed, titles)
 
     await goto('/')
     await ev(`window.__marker=1`)
@@ -220,8 +244,8 @@ try {
     }
 
     await goto('/does-not-exist')
-    const nf = await ev(`return {h1:T.h1(),h2:T.q('h2')?.textContent,active:T.qa('.nav__link.active').length,status:!!T.q('.backend-status')}`)
-    expect('nav', 'unknown address shows Page not found', nf.h2 === 'Page not found' && nf.status, nf)
+    const nf = await ev(`return {heading:T.q('.empty-state__title')?.textContent,active:T.qa('.nav__link.active').length,status:!!T.q('.backend-status')}`)
+    expect('nav', 'unknown address shows Page not found', nf.heading === 'Page not found' && nf.status, nf)
     await ev(`T.btn('Back to dashboard').click(); await T.tick()`)
     expect('nav', 'Back to dashboard link works', (await ev(`return T.h1()`)) === 'Dashboard')
 
@@ -230,7 +254,6 @@ try {
     await goto('/books')
     await ev(`window.scrollTo(0,9999); await T.tick(); T.btn('Members').click(); await T.tick(150)`)
     const landed = await ev(`return window.scrollY`)
-    note('nav', 'scroll position after navigating from a scrolled page (0 = top)', landed)
     expect('nav', 'a newly opened page starts at the top', landed === 0, `scrollY=${landed}`)
     await vp(1440, 900)
   })
@@ -243,7 +266,7 @@ try {
     expect('dashboard', '3 section cards', d.cards === 3)
     expect('dashboard', 'checklist: 2 done, 3 pending', d.checklist.filter((c) => c.done).length === 2 && d.checklist.length === 5)
     const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
-    note('dashboard', 'checklist items that tell a screen reader whether they are done (of 5)', sr)
+    expect('dashboard', 'every checklist item says in text whether it is done', sr === 5, `${sr} of 5 items`)
   })
 
   // ------------------------------------------------------------ BOOKS
@@ -261,9 +284,10 @@ try {
     }
     const z = await search('zzz')
     expect('books', 'search with no match shows a clear message', z.rows === 0 && z.empty === 'No matching books' && z.msg.includes('zzz'), z)
-    note('books', 'search "978-0-14-143951-8" (ISBN typed with hyphens) rows found', (await search('978-0-14-143951-8')).rows)
-    note('books', 'search "1813" (publication year) rows found', (await search('1813')).rows)
-    note('books', 'search "jane austen pride" (words from two fields) rows found', (await search('jane austen pride')).rows)
+    // How search should behave is decided with the backend (it may search on the server).
+    note('books', 'search "978-0-14-143951-8" (ISBN typed with hyphens) rows found', (await search('978-0-14-143951-8')).rows, 'backend')
+    note('books', 'search "1813" (publication year) rows found', (await search('1813')).rows, 'backend')
+    note('books', 'search "jane austen pride" (words from two fields) rows found', (await search('jane austen pride')).rows, 'backend')
     const cleared = await search('')
     expect('books', 'clearing search restores all rows', cleared.rows === 8)
 
@@ -272,14 +296,14 @@ try {
     expect('books', 'Empty state toggle shows "No books to show"', e.empty === 'No books to show' && e.rows === 0 && !e.banner && e.pressed === 'true', e)
     await shot('books-empty-1440')
     await ev(`T.set(T.q('.search__input'),'moby'); await T.tick()`)
-    note('books', 'empty state + typed search: message shown', await ev(`return T.empty()`))
+    const emptyMsg = await ev(`return T.empty()`)
+    expect('books', 'empty state with a typed search still says "No books to show"', emptyMsg === 'No books to show', emptyMsg)
     await ev(`T.set(T.q('.search__input'),''); T.btn('Sample data').click(); await T.tick()`)
 
     await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
     const a = await ev(`return {...T.panel(),focus:T.ae()}`)
     expect('books', 'Add book opens an empty form', a.title === 'Add a book' && a.values.every((v) => v === ''), a)
     expect('books', 'Add book submit is disabled with an explanation', a.submitDisabled === true && a.notice, a.submit)
-    note('books', 'keyboard focus after opening the form', a.focus)
     expect('books', 'opening the form moves keyboard focus into it', await ev(`return T.q('.form-panel').contains(document.activeElement)`), a.focus)
     await ev(`const i=T.q('#book-title'); i.focus(); T.set(i,'Test Title'); await T.tick()`)
     expect('books', 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
@@ -288,7 +312,6 @@ try {
     expect('books', 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 8, afterEnter)
     await key('Escape', 27)
     const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
-    note('books', 'form still open after pressing Escape', afterEsc.open)
     expect('books', 'Escape closes the form', afterEsc.open === false)
     expect('books', 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
     // Re-open if Escape closed it, so Cancel can be tested the same way as before.
@@ -296,7 +319,6 @@ try {
     await ev(`T.btn('Cancel').click(); await T.tick()`)
     const closed = await ev(`return {panel:!!T.q('.form-panel'),focus:T.ae()}`)
     expect('books', 'Cancel closes the form', closed.panel === false)
-    note('books', 'keyboard focus after closing the form', closed.focus)
     expect('books', 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
 
     await ev(`T.qa('.data-table tbody tr')[3].querySelector('button').click(); await T.tick()`)
@@ -304,7 +326,7 @@ try {
     expect('books', 'Edit pre-fills the form with that row', ed.title === 'Edit book' && ed.values[0] === 'The Adventures of Huckleberry Finn' && ed.values[1] === 'Mark Twain' && ed.values[2] === '9780143107323' && ed.values[3] === '1884', ed)
     await ev(`T.qa('.data-table tbody tr')[6].querySelector('button').click(); await T.tick()`)
     const od = await ev(`return {form:T.panel().values[3],table:T.qa('.data-table tbody tr')[6].children[2].textContent}`)
-    note('books', 'The Odyssey year: table vs edit form', od)
+    note('books', 'The Odyssey year: table vs edit form', od, 'backend')
     await ev(`T.q('.icon-btn[aria-label="Close form"]').click(); await T.tick()`)
     expect('books', 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
 
@@ -375,10 +397,10 @@ try {
     for (const w of [1440, 1280, 1024, 375]) {
       await vp(w, 900)
       await sleep(200)
-      note('members', `emails cut off with "..." at ${w}px (of 6)`, await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`))
+      note('members', `emails cut off with "..." at ${w}px (of 6)`, await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`), 'device')
     }
     await vp(1440, 900)
-    note('members', 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`))
+    note('members', 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`), 'human')
   })
 
   // ------------------------------------------------------------ LOANS
@@ -401,8 +423,8 @@ try {
     await ev(`T.qa('.tabs__tab')[2].click(); await T.tick()`)
     const combo = await ev(`return {rows:T.rows(),empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join()}`)
     expect('loans', 'search + filter with no match shows a clear message', combo.rows === 0 && combo.empty === 'No matching loans', combo)
-    note('loans', 'tab counts while a search is typed (search "priya" matches 1 loan)', combo.counts)
-    note('loans', 'search "Nov 24" (a due date) rows found', (await (async () => { await ev(`T.qa('.tabs__tab')[0].click()`); return search('Nov 24') })()).rows)
+    note('loans', 'tab counts while a search is typed (search "priya" matches 1 loan)', combo.counts, 'backend')
+    note('loans', 'search "Nov 24" (a due date) rows found', (await (async () => { await ev(`T.qa('.tabs__tab')[0].click()`); return search('Nov 24') })()).rows, 'backend')
     await search('')
 
     const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length,overdueRed:T.qa('.data-table .text-danger').length}`)
@@ -413,13 +435,13 @@ try {
     const c = await ev(`return {...T.panel(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1,dateType:T.q('#loan-due').type,dateMin:T.q('#loan-due').min}`)
     expect('loans', 'New checkout opens a disabled form', c.title === 'New checkout' && c.submitDisabled && c.notice, c)
     expect('loans', 'checkout lists only available books (6) and active members (5)', c.bookOptions === 6 && c.memberOptions === 5, { books: c.bookOptions, members: c.memberOptions })
-    note('loans', 'due date field: earliest allowed date set?', c.dateMin || '(none; past dates can be picked)')
+    note('loans', 'due date field: earliest allowed date set?', c.dateMin || '(none; past dates can be picked)', 'backend')
     await ev(`T.set(T.q('#loan-book'),'b1'); await T.tick()`)
     expect('loans', 'checkout dropdown accepts a selection', (await ev(`return T.q('#loan-book').value`)) === 'b1')
     await ev(`T.btn('Empty state').click(); await T.tick()`)
     const em = await ev(`return {empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1}`)
     expect('loans', 'Empty state shows "No loans to show" and zero counts', em.empty === 'No loans to show' && em.counts === '0,0,0,0', em)
-    note('loans', 'checkout form in empty state: options in book / member dropdowns', `${em.bookOptions} / ${em.memberOptions}`)
+    note('loans', 'checkout form in empty state: options in book / member dropdowns', `${em.bookOptions} / ${em.memberOptions}`, 'backend')
     await shot('loans-empty-panel-1440')
   })
 
@@ -474,7 +496,6 @@ try {
     expect('a11y', '375px: opening the menu moves keyboard focus into it', await ev(`return T.q('.sidebar').contains(document.activeElement)`), m1.focus)
     await key('Escape', 27)
     const esc = await ev(`await T.tick(300); return {open:T.q('.shell').classList.contains('nav-open'),focus:T.ae(),visibility:getComputedStyle(T.q('.sidebar')).visibility}`)
-    note('a11y', '375px: drawer still open after pressing Escape', esc.open)
     expect('a11y', '375px: Escape closes the menu and returns focus to the menu button', esc.open === false && /icon-btn/.test(esc.focus), esc)
     expect('a11y', '375px: the closed menu is hidden from keyboard and screen readers', esc.visibility === 'hidden', esc.visibility)
     // Re-open if Escape closed it, so the remaining drawer checks run as before.
@@ -499,16 +520,24 @@ try {
     const cards = await ev(`const td=T.qa('.data-table tbody tr')[0].children[1]; const tabs=T.q('.tabs'); return {tdDisplay:getComputedStyle(td).display,label:getComputedStyle(td,'::before').content,tabsHiddenPx:tabs.scrollWidth-tabs.clientWidth,tabsVScroll:tabs.scrollHeight>tabs.clientHeight,lastTabVisible:T.qa('.tabs__tab')[3].getBoundingClientRect().right<=window.innerWidth}`)
     expect('responsive', '375px: table rows become labelled cards', cards.tdDisplay === 'flex' && cards.label.includes('Checked out'), cards)
     expect('responsive', '375px: Loans tabs have no vertical scroll', !cards.tabsVScroll)
-    note('responsive', '375px: is the "Returned" tab visible without swiping?', { visible: cards.lastTabVisible, hiddenPx: cards.tabsHiddenPx })
+    note('responsive', '375px: is the "Returned" tab visible without swiping?', { visible: cards.lastTabVisible, hiddenPx: cards.tabsHiddenPx }, 'device')
     await shot('loans-375')
     await vp(320, 568)
     await goto('/books')
     await shot('books-320')
     await vp(375, 667)
+    // 24px is the published minimum target size, which the script can judge.
+    // Whether a target is comfortable to tap (often quoted as 44px) is judged
+    // on a real phone, so anything under 44px is recorded as an observation.
+    const under44 = {}
     for (const p of ['/books', '/loans']) {
       await goto(p)
-      note('a11y', `375px touch target heights on ${p} (px)`, await ev(`const h=s=>{const e=T.q(s);return e?Math.round(e.getBoundingClientRect().height):null}; return {menuButton:h('.topbar__menu'),primaryButton:h('.btn--primary'),rowAction:h('.btn--sm'),previewToggle:h('.segmented__option'),filterTab:h('.tabs__tab'),search:h('.search__input')}`))
+      const heights = await ev(`const h=s=>{const e=T.q(s);return e?Math.round(e.getBoundingClientRect().height):null}; return {menuButton:h('.topbar__menu'),primaryButton:h('.btn--primary'),rowAction:h('.btn--sm'),previewToggle:h('.segmented__option'),filterTab:h('.tabs__tab'),search:h('.search__input')}`)
+      const present = Object.entries(heights).filter(([, v]) => v !== null)
+      expect('a11y', `${p} at 375px: every touch target is at least 24px tall`, present.length > 0 && present.every(([, v]) => v >= 24), heights)
+      for (const [k, v] of present) if (v < 44) under44[k] = v
     }
+    note('a11y', '375px: touch targets shorter than 44px (height in px)', under44, 'device')
     await vp(1440, 900)
   })
 
@@ -539,15 +568,13 @@ try {
       const n = await ev(`const e=T.q('.disabled-note'); if(!e) return null; const r=e.getBoundingClientRect(); return {text:e.textContent,fitsWidth:r.right<=window.innerWidth&&r.left>=0}`)
       expect('tablewidth', `${p} at 375px: the "turned off" explanation is shown and fits the screen`, !!n && n.fitsWidth, n)
     }
-    await vp(320, 568)
-    await goto('/books')
-    note('tablewidth', '/books at 320px (card layout): widest element sticking out of the table frame', await ev(`const t=T.q('.table-wrap'); const r=t.getBoundingClientRect(); const worst=T.qa('.table-wrap *').map(e=>({c:String(e.className).split(' ')[0]||e.tagName,over:Math.round(e.getBoundingClientRect().right-r.right)})).sort((a,b)=>b.over-a.over)[0]; return worst`))
     await vp(1440, 900)
   })
 
   // ------------------------------------------------------------ ACCESSIBILITY
   await section('a11y', async () => {
     await vp(1440, 900)
+    const fieldsNoName = {}
     for (const p of ['/', '/books', '/members', '/loans', '/does-not-exist']) {
       await goto(p)
       if (p !== '/' && p !== '/does-not-exist') await ev(`T.qa('.page-header__actions button')[0].click(); await T.tick()`)
@@ -569,13 +596,35 @@ try {
           tableCaption:T.q('table caption')?.textContent||null,
           thScope:T.qa('th:not([scope])').length,
         }`)
-      note('a11y', `structure of ${p}`, r)
+      const levels = r.headings.map((h) => +h[1])
+      const skips = levels.some((l, i) => i > 0 && l > levels[i - 1] + 1)
+      expect('a11y', `${p}: exactly one main heading`, levels.filter((l) => l === 1).length === 1, r.headings.join(' | ') || '(no headings)')
+      expect('a11y', `${p}: headings start at level 1 and do not skip a level`, levels[0] === 1 && !skips, r.headings.join(' | ') || '(no headings)')
+      expect(
+        'a11y',
+        `${p}: every button, link, field, and table header is named or labelled`,
+        r.unnamedControls === 0 && r.unlabeledFields.length === 0 && r.thScope === 0 && r.svgsNotHidden === 0,
+        { unnamedControls: r.unnamedControls, unlabeledFields: r.unlabeledFields, tableHeadersWithoutScope: r.thScope, iconsNotHidden: r.svgsNotHidden },
+      )
+      expect('a11y', `${p}: one main region, one navigation region, and the page language is set`, r.landmarks.main === 1 && r.landmarks.nav === 1 && r.lang === 'en', { ...r.landmarks, lang: r.lang })
+      if (r.fieldsWithoutName !== '0/0') fieldsNoName[p] = r.fieldsWithoutName
       if (['/books', '/members', '/loans'].includes(p)) {
         expect('a11y', `${p}: no button or link name is repeated more than twice`, r.repeatedNames.length === 0, r.repeatedNames.join(', '))
         const d = await ev(`const bs=T.qa('[aria-disabled=true]'); const ok=bs.filter(b=>{const n=document.getElementById(b.getAttribute('aria-describedby'));return n&&n.offsetParent!==null&&/backend/i.test(n.textContent)}); return {disabled:bs.length,explained:ok.length,example:bs[0]?.getAttribute('aria-label'),note:T.q('.disabled-note')?.textContent||null}`)
         expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled > 0 && d.disabled === d.explained, d)
       }
     }
+    // Field names must match the backend's specification, so they are added at integration.
+    note('a11y', 'form fields with no name attribute yet (without a name / total)', fieldsNoName, 'backend')
+
+    // Skip link: first Tab stop, visible when focused, and it moves focus to the main content.
+    await goto('/books')
+    await ev(`document.activeElement.blur(); window.scrollTo(0,0)`)
+    await key('Tab', 9)
+    const sk = await ev(`const e=document.activeElement; const r=e.getBoundingClientRect(); return {text:(e.textContent||'').trim().slice(0,30),isSkip:/skip/i.test(e.textContent||''),visible:r.top>=0&&r.left>=0&&r.width>1&&r.height>1}`)
+    await key('Enter', 13, '\r')
+    const skAfter = await ev(`await T.tick(150); const e=document.activeElement; return {focusInMain:e.tagName==='MAIN'||!!e.closest('main'),path:location.pathname}`)
+    expect('a11y', 'the first Tab stop is a visible "skip to main content" link that moves focus to the main content', sk.isSkip && sk.visible && skAfter.focusInMain && skAfter.path === '/books', { firstTabStop: sk, afterEnter: skAfter })
     // Colour contrast
     const pairs = {
       '/': ['.stat-card__hint', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.checklist li:not(.is-done)', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
@@ -605,17 +654,23 @@ try {
       if (c) contrast.push({ p: '/books empty', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
     }
     const ph = await ev(`const i=T.q('.search__input'); return getComputedStyle(i,'::placeholder').color`)
-    note('a11y', 'search placeholder text colour (on white)', ph)
+    const phRatio = contrastOnWhite(ph)
+    expect('a11y', 'search placeholder text meets the 4.5:1 contrast guideline', phRatio >= 4.5, `${phRatio}:1 (${ph})`)
     for (const c of contrast) rec('contrast', `${c.p} ${c.s}`, c.missing ? 'ERROR' : c.ok ? 'PASS' : 'FAIL', c.missing ? 'element not found' : `${c.ratio}:1 at ${c.px}px (needs ${c.need}:1)`)
 
     // Focus indicator
     await goto('/books')
     await ev(`document.activeElement.blur()`)
     await key('Tab', 9)
-    const f = await ev(`const e=document.activeElement; const cs=getComputedStyle(e); return {on:T.ae(),outline:cs.outlineStyle+' '+cs.outlineWidth,boxShadow:cs.boxShadow.slice(0,60)}`)
-    note('a11y', 'keyboard focus indicator on the first focused element', f)
-    note('a11y', 'motion: does the CSS respect "reduce motion"?', await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('prefers-reduced-motion'))}catch{return false}})`))
-    note('a11y', 'high-contrast mode: does the CSS define a fallback focus outline?', await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('forced-colors'))}catch{return false}})`))
+    await key('Tab', 9)
+    // An outline (unlike a shadow) is still drawn in Windows high-contrast mode.
+    const f = await ev(`const e=document.activeElement; const cs=getComputedStyle(e); return {on:T.ae(),style:cs.outlineStyle,width:parseFloat(cs.outlineWidth),color:cs.outlineColor}`)
+    const hasOutline = f.style !== 'none' && f.width >= 2
+    expect('a11y', 'keyboard focus indicator is a solid outline at least 2px wide', hasOutline, f)
+    const ringRatio = hasOutline ? contrastOnWhite(f.color) : 0
+    expect('a11y', 'keyboard focus outline has at least 3:1 contrast against white', ringRatio >= 3, hasOutline ? `${ringRatio}:1 (${f.color})` : 'no outline to measure')
+    const reducesMotion = await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('prefers-reduced-motion'))}catch{return false}})`)
+    expect('a11y', 'animations are turned down when the system asks for reduced motion', reducesMotion === true, `reduced-motion rule present: ${reducesMotion}`)
   })
 
   ws.close()
@@ -635,9 +690,11 @@ const resultsFile = join(OUT, 'ui-check-results.json')
 writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, results, consoleMsgs }, null, 2))
 const count = (s) => results.filter((r) => r.status === s).length
 console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
+const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs === n).length
+console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
 console.log(`CONSOLE errors/warnings: ${consoleMsgs.length}`)
 for (const m of consoleMsgs.slice(0, 15)) console.log('  [' + m.type + '] ' + m.text)
-for (const r of results) if (r.status !== 'PASS') console.log(`${r.status} | ${r.area} | ${r.name} | ${r.detail}`)
+for (const r of results) if (r.status !== 'PASS') console.log(`${r.status}${r.needs ? ' (' + NEEDS[r.needs] + ')' : ''} | ${r.area} | ${r.name} | ${r.detail}`)
 console.log('--- PASSED ---')
 for (const r of results) if (r.status === 'PASS') console.log(`PASS | ${r.area} | ${r.name}`)
 console.log(`\nResults saved to ${resultsFile}`)
