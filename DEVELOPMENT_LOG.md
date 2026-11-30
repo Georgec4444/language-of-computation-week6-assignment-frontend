@@ -10,11 +10,12 @@
 
 This is the permanent development journal for the frontend. It supports the Module 6 assignment, the Module 8 final presentation, and the future Studio course.
 
-Three rules govern what goes in it:
+Four rules govern what goes in it:
 
 1. **Only verifiable entries.** Every entry is drawn from the Git history, GitHub pull requests, or the recorded AI-assisted development sessions. Where something could not be verified, the log says so.
 2. **Negative results are recorded as carefully as positive ones.** Errors, wrong guesses, mistakes made by AI tools, and unverified work are listed alongside what went well.
 3. **It is updated at the end of every development session.** A template for new entries is at the bottom.
+4. **People are referred to by name or team role, not by pronoun.** *(Rule added November 30.)*
 
 Conversations between George and Asha that happened outside the recorded sessions (in class, by message, by phone) are not captured automatically. George adds those by hand under "Collaboration" in the relevant entry.
 
@@ -29,13 +30,13 @@ Conversations between George and Asha that happened outside the recorded session
 | Item | State |
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
-| Interface for Dashboard, Books, Members, Loans | Done, with four fixes, in open pull request #1, not merged |
-| Development log (this file) | First version merged on `main` through pull request #2. November 30 updates in open pull request #3. |
+| Interface for Dashboard, Books, Members, Loans | Done, with eight fixes, in open pull request #1, not merged |
+| Development log (this file) | On `main` through pull requests #2 and #3. The latest entry is in open pull request #4. |
 | Backend repository | Not yet received |
 | Connection to the real API | Not started (blocked) |
 | Automated tests | None written |
-| Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 180 checks, 139 passed, 7 failed. Of 20 findings, 4 are fixed and 16 are open. |
-| Integration testing checklist | Written (`INTEGRATION_TESTING_CHECKLIST.md`), in open pull request #3 |
+| Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 193 results, 159 passed, 0 failed, 34 observations. Of 20 findings, 8 are fixed and 12 are open. |
+| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). Updates in open pull request #4. |
 
 The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
 
@@ -46,7 +47,8 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Review and merge pull request #2 (this log). *Merged November 30.*
 - [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
 - [x] Commit the log updates written after pull request #2 was merged. *Committed November 30 in pull request #3.*
-- [ ] Review and merge pull request #3 (log updates and integration checklist).
+- [x] Review and merge pull request #3 (log updates and integration checklist). *Corrected after review and merged November 30.*
+- [ ] Review and merge pull request #4 (second-round log entry and checklist updates).
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
 - [ ] Settle how the browser reaches the backend during development (backend CORS setting or a Vite dev proxy). This can only be decided once the backend runs.
@@ -56,7 +58,11 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Fix the first four findings from the November 30 interface test (B1, A1, A2, B2). *Done November 30, in pull request #1.*
 - [x] Add the interface test script to the project. *Done November 30 as `npm run test:ui`, in pull request #1.*
 - [x] Commit the fixes and test script (code) separately from the log and checklist (documentation). *Done November 30: pull requests #1 and #3.*
-- [ ] Decide which of the 16 remaining findings to fix next. Recommended: B3, A3, A4, A5.
+- [x] Fix the second four findings (B3, A3, A4, A5). *Done November 30, in pull request #1.*
+- [ ] Decide which of the 12 remaining findings to fix next. Recommended: A6, A7, A8, B9.
+- [ ] Turn the 21 observations that record open findings into pass/fail checks, so the test's failure count shows them.
+- [ ] Look at the card layout between 901px and 1093px wide and decide whether the trade-off is acceptable.
+- [ ] Test the table layout in a browser released before 2023, or decide that such browsers are out of scope.
 - [ ] Automated tests for the API layer are still needed. The interface check does not replace them.
 - [ ] Work through `INTEGRATION_TESTING_CHECKLIST.md` once the backend is connected.
 - [ ] Test in a second browser, on a real phone, and with a screen reader. None of these has been done.
@@ -80,8 +86,14 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `0248d15` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Held locally at first, then pushed later the same day with George's approval. |
 | `b5dc36a` | Nov 30, 2026 | `feature/library-ui-layout` | Fix form visibility, scroll reset, and keyboard access (B1, B2, A1, A2) | 4 files, 93 lines added, 7 removed |
 | `0b53007` | Nov 30, 2026 | `feature/library-ui-layout` | Add repeatable interface checks (npm run test:ui) | 4 files, 692 lines added, 1 removed |
+| `3127432` | Nov 30, 2026 | `docs/testing-checklist-and-log` | Add integration testing checklist and update development log | 2 files, 621 lines added, 13 removed |
+| `a70d678` | Nov 30, 2026 | `docs/testing-checklist-and-log` | Correct development log after review: names for pronouns, two counts | 1 file, 12 lines changed |
+| `48327ef` | Nov 30, 2026 | `main` | Merge pull request #3 (checklist and log updates) | Merge commit |
+| `bb6fe43` | Nov 30, 2026 | `feature/library-ui-layout` | Fix table overflow, button names, contrast, and disabled reasons (B3, A3, A4, A5) | 7 files, 141 lines added, 50 removed |
+| `90957cd` | Nov 30, 2026 | `feature/library-ui-layout` | Add interface checks for the B3, A3, A4, and A5 fixes | 1 file, 19 lines added |
+| `8441717` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
 
-The commit that adds the November 30 updates to this log is on the `docs/testing-checklist-and-log` branch. A file cannot record its own commit ID, so see pull request #3 for it.
+The commit that adds the sixth part of the November 30 entry is on the `docs/round-two-fixes-log` branch. A file cannot record its own commit ID, so see pull request #4 for it.
 
 Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm generates.
 
@@ -89,18 +101,20 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `68214f4` | Project setup and this log |
-| `feature/library-ui-layout` | `0b53007` | All interface work, the four fixes, and the test script. Up to date with `main` as of `68214f4`. |
+| `main` | `48327ef` | Project setup, this log, and the integration checklist |
+| `feature/library-ui-layout` | `8441717` | All interface work, eight fixes, and the test script. Up to date with `main` as of `48327ef`. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
-| `docs/testing-checklist-and-log` | *(see pull request #3)* | The November 30 log updates and the integration checklist. Created from `main`. |
+| `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
+| `docs/round-two-fixes-log` | *(see pull request #4)* | The sixth part of the November 30 entry and checklist updates. Created from `main`. |
 
 ### Pull requests
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated Nov 30 with the four fixes and the test script: now 4 commits and 32 files. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated twice on Nov 30 with eight fixes and the test script: now 7 commits and 32 files. |
 | [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
-| #3 | Add integration testing checklist and update development log | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
+| [#3](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/3) | Add integration testing checklist and update development log | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after one correction commit. Documentation only. |
+| #4 | Record second round of fixes in development log and checklist | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
 
 ---
 
@@ -646,16 +660,172 @@ No command failed in this step. The commit messages and pull request description
 - When code and documentation changes share a working folder, stage files by name.
 - Update a pull request's description when its contents change. A description that was accurate a week ago can be wrong today.
 
+#### Sixth part of the session: review of pull request #3, and the second round of fixes
+
+**Activities**
+
+1. George asked for pull request #3 to be reviewed for accuracy and privacy before merging, and for the next four findings to be fixed: B3, A3, A4, and A5.
+2. Reviewed pull request #3. The privacy scan was clean. The accuracy check found four problems (listed under "AI mistakes" below).
+3. Implemented the four fixes and ran the full test. The results were reported to George before anything was committed.
+4. George set a documentation rule: **use names or team roles in project documentation, not pronouns.**
+5. George approved merging pull request #3 on the condition that the review was clean. It was not yet clean, so the problems were corrected on that pull request's branch first (commit `a70d678`), the review was repeated, and only then was it merged (`48327ef`).
+6. Preserved the eight modified files three ways before any branch change: two local commits, a patch file, and file copies outside the repository.
+7. Merged `main` into `feature/library-ui-layout` (`8441717`) so the journal and the checklist sit alongside the interface code. The merge changed only the two documentation files. All eight fix files matched their backups afterward.
+8. Restarted the development server, re-ran the full test, lint, and build on the exact commit to be pushed, then pushed and rewrote the description of pull request #1.
+9. Wrote this entry and updated `INTEGRATION_TESTING_CHECKLIST.md` on a new branch from `main`, in a separate pull request (#4).
+
+Pull request #1 was not merged. No branch was deleted. The next round of fixes was not started.
+
+**What was changed**
+
+| Finding | Fix | Files |
+|---|---|---|
+| B3: tables scrolled sideways inside their frame | The switch from table to stacked cards now depends on the width of the table's own frame, not the window. The window-based rule ignored the sidebar and an open form, which both take width from the table. Card cells also wrap, which removed a 2px overflow at 320px. | `DataTable.jsx`, `components.css` |
+| A3: row buttons shared one name | Each row button is named for its row, such as "Edit: Pride and Prejudice" or "Remove: Jordan Ellis". The visible text is unchanged. | `DisabledAction.jsx`, `BooksPage.jsx`, `MembersPage.jsx`, `LoansPage.jsx` |
+| A4: two text colors below the contrast guideline | "Awaiting backend" uses a new, darker gold. Switched-off row actions are no longer faded; they use a solid gray. | `tokens.css`, `components.css` |
+| A5: the reason an action is switched off was only in a hover tooltip | One visible sentence under each list, such as "Delete is turned off until the backend is connected." Every switched-off action is linked to it for screen readers. The tooltip is kept. | `DisabledAction.jsx`, the three page files, `components.css` |
+
+Seven application files changed, plus `tests/ui-check.mjs`. No API endpoints and no mock backend were added.
+
+**Before-and-after results**
+
+| | First run | After round 1 | After round 2 |
+|---|---|---|---|
+| Total results | 166 | 180 | 193 |
+| Passed | 123 | 139 | 159 |
+| Failed | 9 | 7 | **0** |
+| Observations | 34 | 34 | 34 |
+| Passed before, failing now | not applicable | 0 | 0 |
+| Browser console errors or warnings | 0 | 0 | 0 |
+| `npm run lint` and `npm run build` | passed | passed | passed |
+
+Round 2 in detail, compared with the 180-result baseline:
+
+- **7 checks went from failing to passing.** Five were B3 and two were A4.
+- **0 checks went from passing to failing.**
+- **13 checks were added**, all passing: the Books table is shown as a table at 1280px and 850px and as cards at 1024px and 760px; no button name is repeated on the three list pages; every switched-off action points to a visible explanation; the explanation fits the screen at 375px.
+- **Measured values:** "Awaiting backend" went from 3.51:1 to 5.06:1. Switched-off row actions went from 2.25:1 to 5.46:1. No table scrolled sideways at any of 13 window widths from 721px to 1366px.
+- The test command ended with a success status for the first time.
+- The test was run twice with the same result: once before committing, and once on commit `8441717`, the one that was pushed.
+
+**What the 34 observations are**
+
+George asked for this to be made clear, because "193 results, 159 passed, 0 failed" leaves 34 unexplained.
+
+An observation is a measurement the script records **without a pass or fail verdict**. It is not a skipped test and it is not a failure. It writes down what the interface did, for a person to judge.
+
+| Group | Count | Meaning |
+|---|---|---|
+| Records of open findings | 21 | Evidence for the 12 findings still open. For example: an ISBN typed with hyphens finds 0 rows (B5); the browser tab title is the same on all four pages (B9); 3 of 6 member emails are cut off at 375px (B10). |
+| Records of fixed findings | 5 | The measured value is now correct, such as "scroll position after moving to another page: 0". Each is also covered by a pass/fail check. |
+| Neutral information | 7 | Nothing is wrong. For example, the heading structure of the Dashboard. |
+| Known bad measurement | 1 | It measures a table header row that is hidden on purpose. It was identified as wrong earlier today and should be removed. |
+
+**The important consequence: "0 failed" does not mean no known issues remain.** The 12 open findings are recorded as observations, and an observation cannot fail. The pass and fail counts only cover what the script has been told to judge.
+
+**Design trade-offs**
+
+These are visible changes that George had not seen when the fixes were first reported. The purple-and-gold design is otherwise unchanged.
+
+| Change | What was gained | What it cost |
+|---|---|---|
+| Cards at mid-size windows | No table scrolls sideways at any tested width. | With the sidebar visible, windows between about 901px and 1093px wide now show Books and Loans as cards. A card list is longer and harder to scan than a table. |
+| Switched-off actions are solid gray, not faded | Their labels meet the contrast guideline. | They look less "disabled". The difference from an active button is now color, the cursor, and the note under the list. |
+| A note under each list | The reason is visible to everyone, with no hovering. | One more line of text on each page. |
+| Darker gold for "Awaiting backend" | Meets the contrast guideline. | Slightly less bright than the accent gold, which is kept for icons. |
+| Longer button names for screen readers | Rows can be told apart. | Each name is longer to listen to. |
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | Pull request #3 could not be merged as first reviewed. | The review found assumed pronouns and two wrong counts. George's approval required a clean review. | Corrected on the pull request's own branch, reviewed again, then merged. |
+| 2 | The first pronoun correction missed four places. | The first pass fixed only the lines found by the earlier review. A wider search found more. | A second pass, followed by a search that returned zero. |
+| 3 | A review command failed to run. | A syntax error in the AI's own checking script. | No file had been changed. The script was fixed and re-run. |
+| 4 | Switching branches was unsafe with eight modified files. | The documentation branch does not contain those files, so Git would refuse the switch or put the changes at risk. | The fixes were committed locally first, with a patch file and file copies as extra backups. |
+| 5 | Two more "failed with exit code 255" notices appeared. | The same harmless cause as before: an old server stopped on purpose for a restart. | Ignored after confirming the new server was running the new code. |
+
+No stale-server problem occurred this time. The server was restarted, and the served file checked, before each test run.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **Assumed pronouns for George and Asha.** The AI wrote "he", "his", "she", and "her" in nine places in this log. Nobody had stated them. Two of those lines had already been published on `main` in pull request #2. | All nine replaced with names. The team rule is now names or team roles in documentation. |
+| 2 | **A wrong count.** The log said the server had run through "three branch switches". Git's own record shows four. | Corrected in both places. |
+| 3 | **An imprecise count.** The log said "about five test runs" were spent on the stale-server problem. It was four extra runs: three diagnostic and one repeat of the full suite. | Corrected. |
+| 4 | **Two table rows were numbered out of order.** | Renumbered. |
+| 5 | **"0 failed" was reported without explaining the 34 observations.** The first report of round 2 gave the totals and moved on. George had to ask. Twenty-one of those observations record open problems, so the headline number looked better than the real state. | Explained above, in pull request #1, and in the commit message. Turning those observations into pass/fail checks is recommended below. |
+| 6 | **The AI's first reading of the merge instruction was too loose.** Its first recommendation was to merge pull request #3 with the known problems and correct them later. George's condition was a clean review. | The problems were corrected before the merge. |
+| 7 | **Three new checks are filed under the wrong heading again.** The checks for the "turned off" explanation at 375px are labelled "tablewidth" in the test output. The same kind of mislabel happened in round 1. | Not fixed. It does not affect results. Both sets of labels should be tidied together. |
+| 8 | **The fixes passed on the first run, which the AI treated with suspicion only after the fact.** A clean first run can mean the checks are too weak. | Checked by reading the measured values behind each newly passing check and by looking at five screenshots. |
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Measure the table's own frame, not the window | The window width does not say how much room the table has. The sidebar takes 248px and an open form takes more. This is the same root cause as B3 and as the hidden-form bug B1. |
+| Switch to cards below 740px of frame width | The widest table needs about 725px to show every column. |
+| Button names start with the visible word | A person using voice control says what is on the screen ("Edit"). The longer name still begins with it. |
+| A visible note, with each button linked to it | A tooltip needs a mouse. A visible sentence works for touch, keyboard, and screen-reader users alike. |
+| A new gold for small text, keeping the old one for icons | Small text needs 4.5:1. Icons need only 3:1, so the brighter gold can stay where it is. |
+| Correct pull request #3 before merging, not after | George's approval was conditional. It also keeps wording that should not be public from being published a second time. |
+| Commit the fixes locally before changing branches | A commit is the safest way to preserve work in Git. Nothing was pushed until the tests had passed again. |
+| Re-run the full test on the commit being pushed | In round 1 the test was not re-run after committing, and that was recorded as a limitation. This time it was. |
+
+**Testing limitations**
+
+- **One browser.** Only Microsoft Edge was used.
+- **Older browsers.** The table fix uses container queries, which browsers released before about 2023 do not support. In such a browser the table would stay a table and could overflow. This was not tested.
+- **No screen reader.** The button names and the link between each button and the explanation were verified by inspecting the page, not by listening to it.
+- **No real phone or touch screen.**
+- **The 34 observations are not judged**, as explained above.
+- **The script has only run on George's Windows computer.**
+- **A clean run is a statement about the checks that exist.** It does not show the interface is free of defects.
+- **Nobody other than George and the AI has reviewed the code or the documentation.**
+
+**Wins**
+
+- 🏆 **The test suite passed with zero failures for the first time.** 193 results, 159 passed.
+- 🏆 **Every one of the original 166 checks that could pass now passes.** The first run had 9 failures.
+- Eight of the 20 findings are fixed, including both rated High.
+- Two rounds of fixes with zero regressions.
+- Two documentation pull requests (#2 and #3) have been merged with no conflicts and no lost work.
+- The review of pull request #3 caught wording about real people before it was published a second time.
+
+**Collaboration between George and Asha**
+
+- No change. The backend repository has not yet been shared. Pull request #1 has no reviews or comments.
+- George restated the team rule: when the backend arrives, the frontend uses only Asha's actual API.
+- *(George: add any contact with Asha today here.)*
+
+**Recommendations made to George** (none acted on)
+
+1. **Turn the 21 observations that record open findings into pass/fail checks**, so the failure count shows the 12 open findings.
+2. **Next fixes that need no backend:** A6, A7, A8, and B9.
+3. **Decide at integration:** B4, B5, B6, and B8.
+4. **Needs a real phone:** B7, B10, A9, and A10.
+5. **Look at the mid-size card layout** in a browser between 901px and 1093px wide and decide whether the trade-off is acceptable.
+
+**Lessons from this part of the session** (also added to the running list)
+
+- Do not assume a person's pronouns. In documentation, use names or roles.
+- Report every category in a result, not only the good-looking totals. "0 failed" hid 21 records of open problems.
+- An approval with a condition is not an approval until the condition is met.
+- Fix the cause, not each symptom. B1 and B3 were the same mistake: sizing by the window when the space that mattered was smaller.
+- Commit before changing branches. It is the safest backup Git offers.
+- When a fix passes on the first try, check that the test could have failed.
+
 #### Status at the end of November 30
 
 - **Blocker confirmed by George:** still waiting on Asha's backend repository after Thanksgiving break.
-- **Pull request #1** (interface, fixes, test script): open, updated today, not merged.
+- **Pull request #1** (interface, eight fixes, test script): open, updated twice today, not merged. 7 commits, 32 files.
 - **Pull request #2** (first version of this log): merged today.
-- **Pull request #3** (this log and the integration checklist): open, not merged.
-- Nothing is left uncommitted or unpushed.
-- **Findings: 4 fixed, 16 open** (B3 to B10, A3 to A10). The next round has not started. It waits for George's review.
-- **Test baseline: 180 checks, 139 passed, 7 failed, 34 observations.**
-- Until pull request #3 is merged, the current version of this log exists only on the `docs/testing-checklist-and-log` branch. `main` and the feature branch hold the earlier version from pull request #2.
+- **Pull request #3** (log updates and the integration checklist): corrected after review and merged today.
+- **Pull request #4** (this entry and checklist updates): open, not merged.
+- **Findings: 8 fixed, 12 open** (B4 to B10, A6 to A10). The next round has not started. It waits for George's review.
+- **Test baseline: 193 results, 159 passed, 0 failed, 34 observations.** Twenty-one of the observations record open findings.
+- `main` and the feature branch hold this log as of pull request #3. This entry exists only on the `docs/round-two-fixes-log` branch until pull request #4 is merged.
 - The development server was left running at `http://localhost:5173`.
 
 #### Observation
@@ -694,6 +864,12 @@ The sample loans use fixed dates and fixed status labels. Two loans labeled "Due
 26. **Pushing a branch publishes every unpushed commit on it.** Check the list before pushing, not only the newest commits. *(Added November 30.)*
 27. **When code and documentation changes share a working folder, stage files by name.** *(Added November 30.)*
 28. **Update a pull request's description when its contents change.** A description that was accurate a week ago can be wrong today. *(Added November 30.)*
+29. **Do not assume a person's pronouns.** In documentation, use names or team roles. *(Added November 30.)*
+30. **Report every category in a result, not only the good-looking totals.** "0 failed" hid 21 records of open problems. *(Added November 30.)*
+31. **An approval with a condition is not an approval until the condition is met.** *(Added November 30.)*
+32. **Fix the cause, not each symptom.** Two findings came from one mistake: sizing by the window when the space that mattered was smaller. *(Added November 30.)*
+33. **Commit before changing branches.** It is the safest backup Git offers. *(Added November 30.)*
+34. **When a fix passes on the first try, check that the test could have failed.** *(Added November 30.)*
 
 ---
 
