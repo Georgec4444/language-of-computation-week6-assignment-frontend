@@ -2,7 +2,7 @@
 
 **Project:** Module 6 library application (books, members, loans), MSAI-5523, Lipscomb University
 **Created:** November 30, 2026
-**Status:** Not started. Waiting on the backend repository.
+**Status:** Integration not started. The frontend is at a checkpoint, waiting on the backend repository and its `openapi.json`.
 
 ## How to use this checklist
 
@@ -11,6 +11,50 @@ Work through it from top to bottom when the frontend is connected to the real ba
 This checklist names **no endpoints, field names, or status codes of its own**. Wherever a check depends on how the backend behaves, it says "per `openapi.json`". The backend's own specification is the source of truth, and the blanks get filled in from it.
 
 Record every run in `DEVELOPMENT_LOG.md`.
+
+---
+
+## Start here: the frontend checkpoint and the order of work
+
+**Checkpoint, November 30, 2026.** Frontend development is paused. Everything that can be built and verified without the backend is done.
+
+| | State at the checkpoint |
+|---|---|
+| Test baseline | **205 results: 189 passed, 0 failed, 16 observations** |
+| Observations still to verify | 9 need the backend, 6 need a real device, 1 needs human judgment |
+| Findings from the November 30 test | 12 of 20 fixed, 8 open (section 8) |
+| Code | Pull request #1, head commit `ad08969`, not merged |
+| Backend connection | None. No API code, no endpoints, no mock backend. |
+
+**The order of work when the backend arrives.** Each step points to the section that holds its detailed checks. Do not skip ahead: every later step depends on the ones before it.
+
+*Priority 1. Before changing any code*
+- [ ] **1.** Decide whether to merge the open pull requests, so `main` holds the interface and the checkpoint record.
+- [ ] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)*
+- [ ] **3.** Save a copy of `openapi.json`, with the date and the backend commit it came from. *(Section 1)*
+- [ ] **4.** On the frontend, run `npm install`, `npm run dev`, and `npm run test:ui`. Confirm the baseline above still holds. Save `test-results/ui-check-results.json` as the "before integration" record. *(Section 9)*
+
+*Priority 2. Understand the real API before writing to it*
+- [ ] **5.** Fill in the endpoint inventory from `openapi.json`. Add nothing that is not in the specification. *(Section 2)*
+- [ ] **6.** Compare the real field names with the placeholder names in `src/data/sampleData.js`. List every difference. *(Section 1)*
+- [ ] **7.** Answer the open questions about paging, search, dates, loan status, availability, error format, and validation rules. *(Section 3)*
+- [ ] **8.** Settle the 9 "needs the backend" observations with Asha: findings B4, B5, B6, B8, and form field names. *(Sections 8 and 9)*
+- [ ] **9.** Agree how the browser reaches the backend in development. Keep the backend address in an environment variable. *(Section 1)*
+
+*Priority 3. Connect, reading first*
+- [ ] **10.** Build the API layer to match the specification exactly. Make the "Backend not connected" indicator reflect the real connection. *(Section 7)*
+- [ ] **11.** Show real data on Books, then Members, then Loans, then the Dashboard counts, each with loading, empty, and error states. *(Sections 4 and 6)*
+
+*Priority 4. Turn on changes*
+- [ ] **12.** Add, edit, and delete books. Add, edit, and remove members. Check out and return loans. Show the backend's validation errors in plain words. *(Sections 5 and 6)*
+
+*Priority 5. Clean up and verify*
+- [ ] **13.** Remove the sample data, the preview switch, the sample-data notices, and the switched-off states. *(Section 7)*
+- [ ] **14.** Rewrite the checks that depend on sample records to use agreed test data. Run `npm run test:ui -- --compare` against the "before integration" record. Add automated tests for the API layer. *(Section 9)*
+- [ ] **15.** Judge the 6 "needs a real device" observations on a phone, and decide the 1 "needs human judgment" observation. Test in a second browser, with a screen reader, with reduced motion, and in high-contrast mode. *(Sections 8 and 10)*
+- [ ] **16.** Update `README.md` and `DEVELOPMENT_LOG.md`, including what failed.
+
+**Why reading comes before writing.** A list page that shows real records proves the connection, the field names, and the error handling all work. Turning on add, edit, and delete before that is proven would make any failure much harder to trace.
 
 ---
 
@@ -130,19 +174,21 @@ For each action: do it in the interface, then confirm the change in the backend'
 
 These were found in the interface test on November 30, 2026, before any backend existed. Each should be fixed and re-tested, or consciously accepted, before integration is called done. Details are in `DEVELOPMENT_LOG.md`.
 
-Eight were fixed and re-tested the same day, in two rounds: B1, B2, A1, A2, then B3, A3, A4, A5. They stay on this list, ticked, so they are re-checked after integration. Twelve remain open.
+Twelve were fixed and re-tested the same day, in three rounds: B1, B2, A1, A2, then B3, A3, A4, A5, then A6, A7, A8, B9. They stay on this list, ticked, so they are re-checked after integration.
+
+Eight remain open. None of them can be settled by a script alone, so each is marked with what it is waiting for: **the backend**, **a real device**, or **human judgment**.
 
 **Bugs and usability**
 - [x] **B1.** The add/edit form opens out of view when the screen is 1520px wide or narrower and the page is scrolled down. *Fixed November 30: the form now scrolls into view and takes keyboard focus. Re-tested on all three pages at 1280px and on two at 375px.*
 - [x] **B2.** Moving to another page keeps the previous page's scroll position. *Fixed November 30: a newly opened page starts at the top.*
 - [x] **B3.** The Books table scrolls sideways inside its frame at some tablet and small-laptop widths. The Loans table does the same in a narrower range. *Fixed November 30: tables switch to cards based on the width of the table's own frame. Re-tested at 13 window widths from 721px to 1366px. Trade-off: with the sidebar visible, windows between about 901px and 1093px wide show cards, not a table. Re-check with real data, because longer real titles or extra columns change how much width a table needs.*
-- [ ] **B4.** A book's year displays differently in the table and in the edit form for years before year 1.
-- [ ] **B5.** Search limits: an ISBN typed with hyphens finds nothing; words from two different fields cannot be combined; years and dates are not searchable.
-- [ ] **B6.** The Loans tab counts ignore the search text.
-- [ ] **B7.** On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped.
-- [ ] **B8.** The checkout form allows a due date in the past.
-- [ ] **B9.** The browser tab title is the same on every page.
-- [ ] **B10.** Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested.
+- [ ] **B4.** *(Needs the backend.)* A book's year displays differently in the table and in the edit form for years before year 1. The fix depends on how the backend stores and returns years.
+- [ ] **B5.** *(Needs the backend.)* Search limits: an ISBN typed with hyphens finds nothing; words from two different fields cannot be combined; years and dates are not searchable. The fix depends on whether the backend does the searching.
+- [ ] **B6.** *(Needs the backend.)* The Loans tab counts ignore the search text. The fix depends on where counts come from.
+- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped.
+- [ ] **B8.** *(Needs the backend.)* The checkout form allows a due date in the past. The loan rules come from the backend.
+- [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
+- [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested.
 
 **Accessibility**
 - [x] **A1.** On small screens, the Tab key reaches the menu links while the menu is closed and invisible. *Fixed November 30: the closed menu is hidden from the keyboard and from screen readers.*
@@ -150,29 +196,30 @@ Eight were fixed and re-tested the same day, in two rounds: B1, B2, A1, A2, then
 - [x] **A3.** Row buttons share one name ("Edit", "Delete", "Remove", "Mark returned"), so a screen reader cannot tell which row each belongs to. *Fixed November 30: each button is named for its row, such as "Edit: Pride and Prejudice". Verified by inspecting the page, not with a screen reader. Re-check with real data: the names are built from the book title and member name, so they depend on the real field names.*
 - [x] **A4.** Two text colors are below the 4.5:1 contrast guideline. *Fixed November 30: "Awaiting backend" now measures 5.06:1 and switched-off row actions 5.46:1.*
 - [x] **A5.** The reason an action is disabled is only shown in a hover tooltip. *Fixed November 30: a visible sentence under each list explains it, and each switched-off action is linked to that sentence. Both the sentence and the switched-off state are removed in section 7 once the backend is connected.*
-- [ ] **A6.** The Dashboard checklist shows done and not-done by icon and color only.
-- [ ] **A7.** Heading levels: the Members page skips a level, and the "Page not found" screen has no main heading.
-- [ ] **A8.** The keyboard focus ring is faint and would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting.
-- [ ] **A9.** Member email tooltips add six extra Tab stops with no described role.
-- [ ] **A10.** Some touch targets are 30 to 32px tall (above the 24px minimum, below the 44px often recommended).
+- [x] **A6.** The Dashboard checklist shows done and not-done by icon and color only. *Fixed November 30: each item says "Done:" or "Not done yet:" in text for screen readers.*
+- [x] **A7.** Heading levels: the Members page skips a level, and the "Page not found" screen has no main heading. *Fixed November 30. Re-check after integration: any new page or section must keep one main heading and not skip a level.*
+- [x] **A8.** The keyboard focus ring is faint and would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting. *Fixed November 30: a solid outline, a skip link as the first Tab stop, and a reduced-motion rule. Verified by inspecting the styles. High-contrast mode and the reduced-motion setting were not switched on; see section 10.*
+- [ ] **A9.** *(Needs human judgment.)* Member email tooltips add six extra Tab stops with no described role.
+- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone.
 
 ## 9. Regression: what already works must still work
 
-The November 30 interface test is now part of the project. With the app running (`npm run dev`), run it with `npm run test:ui`. The baseline on sample data, after eight fixes, is **193 results: 159 passed, 0 failed, 34 observations**.
+The November 30 interface test is now part of the project. With the app running (`npm run dev`), run it with `npm run test:ui`. The baseline on sample data, after twelve fixes, is **205 results: 189 passed, 0 failed, 16 observations**.
 
-**Reading the result.** The 34 observations are measurements recorded without a pass or fail verdict. They are not skipped tests and not failures.
+**Reading the result.** A *check* has a right answer the script can judge, so it passes or fails. An *observation* is a measurement the script cannot judge. It is not a skipped test and not a failure. Every observation carries a tag saying what it is waiting for.
 
-| Group | Count |
-|---|---|
-| Records of the 12 findings still open | 21 |
-| Records of fixed findings (the value is now correct) | 5 |
-| Neutral information | 7 |
-| A known bad measurement, to be removed | 1 |
+| Tag | Count | Covers |
+|---|---|---|
+| Needs the backend | 9 | Findings B4, B5, B6, B8, and form fields that have no name attribute yet |
+| Needs a real device | 6 | Findings B7, B10, A10 |
+| Needs human judgment | 1 | Finding A9 |
 
-"0 failed" therefore does **not** mean no known issues remain. The 12 open findings in section 8 are recorded as observations, and an observation cannot fail.
+Everything a script can judge is now a pass/fail check, and all of those pass. "0 failed" still does **not** mean no known issues remain: the 8 open findings in section 8 are the 16 observations.
 
-- [ ] Turn the 21 observations that record open findings into pass/fail checks, so the failure count shows them.
-- [ ] Remove the one known bad measurement.
+- [x] Turn every observation a script can judge into a pass/fail check. *Done November 30: 14 observations became 30 checks. Five duplicates and one wrong measurement were removed.*
+- [ ] Settle each of the 9 "needs the backend" observations once the API is available. For each, either fix the interface or agree with Asha that the current behavior is right, then turn it into a pass/fail check.
+- [ ] Judge each of the 6 "needs a real device" observations on a phone.
+- [ ] Decide the 1 "needs human judgment" observation.
 - [ ] Before connecting the backend, save a copy of `test-results/ui-check-results.json` as the "before" record.
 - [ ] After connecting, run `npm run test:ui -- --compare` against that copy. The "newly failing" list must be empty, or every entry in it must be explained.
 - [ ] Checks that depend on the eight sample books, six sample members, and seven sample loans are rewritten to use the agreed test data from section 1. They will fail once the sample data is removed, and that is expected.
@@ -186,6 +233,9 @@ These all passed on sample data and must still pass on real data.
 - [ ] No table scrolls sideways inside its frame at any window width, with or without a form open.
 - [ ] Tables become labelled cards whenever their frame is too narrow, and the phone menu opens, closes, and navigates.
 - [ ] Every row button has a name that identifies its row.
+- [ ] Every page has its own browser tab title, exactly one main heading, and heading levels that do not skip.
+- [ ] The first Tab stop on every page is the "Skip to main content" link, and it moves focus to the main content.
+- [ ] Keyboard focus is shown by a solid outline on every control, including any added for real data.
 - [ ] All text meets the 4.5:1 contrast guideline, including any new colors added for real data (status labels, error messages).
 - [ ] Add, Edit, and New checkout forms open in view, pre-fill correctly, and close with Cancel, with X, and with Escape.
 - [ ] Keyboard focus moves into a form or the phone menu when it opens and returns to the button that opened it.
@@ -198,7 +248,9 @@ These all passed on sample data and must still pass on real data.
 - [ ] Tested in at least one browser besides Microsoft Edge. Safari in particular: it does not give a button keyboard focus when it is clicked, so returning focus after a form closes may behave differently there.
 - [ ] Browser Back and Forward return to the earlier scroll position. This was left to the browser and has not been tested.
 - [ ] Pressing Escape while a dropdown or the date picker is open closes only that control, not the whole form. Not yet tested.
-- [ ] Tested on a real phone, not only a resized desktop window.
+- [ ] Tested on a real phone, not only a resized desktop window. Work through the six "needs a real device" observations there.
+- [ ] Tested with the system's "reduce motion" setting switched on: menus and forms appear without sliding or fading. So far only the presence of the rule has been checked.
+- [ ] Tested in Windows high-contrast mode: every control is visible and keyboard focus can be followed. So far this rests on the focus indicator being an outline; the mode has not been switched on.
 - [ ] Tested with keyboard only: every action can be reached and used without a mouse.
 - [ ] Tested with a screen reader on at least one page. Listen for: each row button announcing its row, each switched-off action announcing why, and focus moving into a form when it opens.
 - [ ] The production build (`npm run build`, then `npm run preview`) works against the backend, including refreshing on a page other than the Dashboard.
