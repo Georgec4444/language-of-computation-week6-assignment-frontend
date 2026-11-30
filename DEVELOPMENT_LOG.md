@@ -29,11 +29,13 @@ Conversations between George and Asha that happened outside the recorded session
 | Item | State |
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
-| Interface for Dashboard, Books, Members, Loans | Done, in open pull request #1, not merged |
-| Development log (this file) | Done, in open pull request #2, not merged |
+| Interface for Dashboard, Books, Members, Loans | Done, with four fixes, in open pull request #1, not merged |
+| Development log (this file) | First version merged on `main` through pull request #2. November 30 updates in open pull request #3. |
 | Backend repository | Not yet received |
 | Connection to the real API | Not started (blocked) |
 | Automated tests | None written |
+| Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 180 checks, 139 passed, 7 failed. Of 20 findings, 4 are fixed and 16 are open. |
+| Integration testing checklist | Written (`INTEGRATION_TESTING_CHECKLIST.md`), in open pull request #3 |
 
 The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
 
@@ -41,13 +43,23 @@ The interface files named in this log (everything under `src/components/`, `src/
 
 - [ ] Receive the backend repository link from Asha. *(blocker)*
 - [ ] Review and merge pull request #1 (interface). It has had no reviews or comments since it was opened on November 23.
-- [ ] Review and merge pull request #2 (this log).
+- [x] Review and merge pull request #2 (this log). *Merged November 30.*
+- [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
+- [x] Commit the log updates written after pull request #2 was merged. *Committed November 30 in pull request #3.*
+- [ ] Review and merge pull request #3 (log updates and integration checklist).
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
 - [ ] Settle how the browser reaches the backend during development (backend CORS setting or a Vite dev proxy). This can only be decided once the backend runs.
 - [ ] Build the API layer, replace the sample data with real calls, and turn on add, edit, delete, checkout, and return.
 - [ ] Write automated tests. None exist yet.
-- [ ] Check the interface states that were never looked at directly (listed under "Testing and verification" in the November 23 entry).
+- [x] Check the interface states that were never looked at directly. *Done November 30 by interactive test: forms, empty states, mouse hover, and phone widths.*
+- [x] Fix the first four findings from the November 30 interface test (B1, A1, A2, B2). *Done November 30, in pull request #1.*
+- [x] Add the interface test script to the project. *Done November 30 as `npm run test:ui`, in pull request #1.*
+- [x] Commit the fixes and test script (code) separately from the log and checklist (documentation). *Done November 30: pull requests #1 and #3.*
+- [ ] Decide which of the 16 remaining findings to fix next. Recommended: B3, A3, A4, A5.
+- [ ] Automated tests for the API layer are still needed. The interface check does not replace them.
+- [ ] Work through `INTEGRATION_TESTING_CHECKLIST.md` once the backend is connected.
+- [ ] Test in a second browser, on a real phone, and with a screen reader. None of these has been done.
 - [ ] Confirm the official Lipscomb purple and gold color values. The current ones are approximations.
 - [ ] Update the progress checklist in `README.md` as the steps above are completed.
 
@@ -63,25 +75,32 @@ The interface files named in this log (everything under `src/components/`, `src/
 |---|---|---|---|---|
 | `645ce7c` | Nov 23, 2026, 4:44 PM | `main` | Set up React + Vite frontend for Week 6 library application | 12 files, 1,646 lines added |
 | `8925969` | Nov 23, 2026, 5:52 PM | `feature/library-ui-layout` | Add library UI layout: dashboard, books, members, and loans pages | 30 files, 2,479 lines added, 78 removed |
+| `a4b63f3` | Nov 30, 2026 | `docs/development-log` | Add development log covering November 23-30, 2026 | 1 file, 318 lines added |
+| `68214f4` | Nov 30, 2026 | `main` | Merge pull request #2 (development log) | Merge commit |
+| `0248d15` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Held locally at first, then pushed later the same day with George's approval. |
+| `b5dc36a` | Nov 30, 2026 | `feature/library-ui-layout` | Fix form visibility, scroll reset, and keyboard access (B1, B2, A1, A2) | 4 files, 93 lines added, 7 removed |
+| `0b53007` | Nov 30, 2026 | `feature/library-ui-layout` | Add repeatable interface checks (npm run test:ui) | 4 files, 692 lines added, 1 removed |
+
+The commit that adds the November 30 updates to this log is on the `docs/testing-checklist-and-log` branch. A file cannot record its own commit ID, so see pull request #3 for it.
 
 Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm generates.
-
-The commit that adds this log is on the `docs/development-log` branch. A file cannot record its own commit ID, so see that branch's history or pull request #2 for it.
 
 ### Branches
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `645ce7c` | Project setup only |
-| `feature/library-ui-layout` | `8925969` | All interface work; one commit ahead of `main` |
-| `docs/development-log` | *(see pull request #2)* | This log only; created from `main` on November 30 |
+| `main` | `68214f4` | Project setup and this log |
+| `feature/library-ui-layout` | `0b53007` | All interface work, the four fixes, and the test script. Up to date with `main` as of `68214f4`. |
+| `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
+| `docs/testing-checklist-and-log` | *(see pull request #3)* | The November 30 log updates and the integration checklist. Created from `main`. |
 
 ### Pull requests
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. GitHub reported no merge conflicts. |
-| #2 | Add development log | Nov 30, 2026 | Open. Not merged. Adds only `DEVELOPMENT_LOG.md`. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated Nov 30 with the four fixes and the test script: now 4 commits and 32 files. |
+| [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
+| #3 | Add integration testing checklist and update development log | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
 
 ---
 
@@ -113,7 +132,7 @@ The commit that adds this log is on the `docs/development-log` branch. A file ca
 
 | # | What went wrong | Cause | Resolution |
 |---|---|---|---|
-| 1 | The first plan guessed at the assignment. It assumed a books-only application with invented endpoints such as `GET /books`, and suggested mock data as an option. | The Module 6 assignment brief was not in the workspace, so the plan was built on assumptions from earlier weeks. | George read the official brief and corrected the scope to books, members, and loans. He also set the rule: no invented endpoints, no mock backend. |
+| 1 | The first plan guessed at the assignment. It assumed a books-only application with invented endpoints such as `GET /books`, and suggested mock data as an option. | The Module 6 assignment brief was not in the workspace, so the plan was built on assumptions from earlier weeks. | George read the official brief and corrected the scope to books, members, and loans. George also set the rule: no invented endpoints, no mock backend. |
 | 2 | The Vite project files were created in a `library-frontend/` subfolder inside the repository instead of a temporary folder. | The temporary folder the AI intended to use did not exist, so the command ran in the repository instead. | The files were moved up to the repository root and the empty subfolder was deleted. Nothing was lost. |
 | 3 | Risk of corrupted `package.json`. | Windows PowerShell 5.1 adds a hidden byte-order mark when saving files as UTF-8, which can break JSON parsing. | Caught before it caused a failure. The mark was stripped from the three affected files before running `npm install`. |
 | 4 | The mobile menu button appeared on the desktop layout. | Two CSS rules with equal priority. The one loaded later won and overrode the rule that hides the button. | Found in the first round of screenshots. Fixed by making the hiding rule more specific. |
@@ -196,7 +215,7 @@ The commit that adds this log is on the `docs/development-log` branch. A file ca
 #### Collaboration between George and Asha
 
 - **Division of work:** George owns the frontend in this repository. Asha owns the backend in a separate repository.
-- **Agreed approach:** the backend's own `openapi.json` is the contract. Once Asha shares her repository, it will be cloned into a sister folder next to this one.
+- **Agreed approach:** the backend's own `openapi.json` is the contract. Once Asha shares the backend repository, it will be cloned into a sister folder next to this one.
 - **Status on this date:** the backend repository had not yet been shared, and pull request #1 had no reviews or comments.
 - **Not recorded:** any discussion between George and Asha outside the development sessions. *(George: add notes here.)*
 
@@ -248,13 +267,396 @@ The accuracy review found three problems in the AI's first draft of this log. Al
 | # | Problem in the first draft | Correction |
 |---|---|---|
 | 1 | It said the frontend "has been blocked since November 23". That overstated it. The interface work on November 23 did not need the backend. Only the connection step is waiting. | Reworded in "Lessons learned". |
-| 2 | Two sentences could be read as criticism of Asha: one said she "had not reviewed" pull request #1, and one called a teammate dependency "a schedule risk". The record supports neither reading. The backend was always expected after the break, and no review had been requested from her on GitHub. | Both sentences were rewritten to state only the facts. |
+| 2 | Two sentences could be read as criticism of Asha: one said Asha "had not reviewed" pull request #1, and one called a teammate dependency "a schedule risk". The record supports neither reading. The backend was always expected after the break, and no review had been requested from Asha on GitHub. | Both sentences were rewritten to state only the facts. |
 | 3 | It described the lockfile as "most of" the first commit without the number. | Replaced with the exact count (1,411 of 1,646 lines). |
 
-#### Status
+#### Later the same day: merge, branch update, and re-verification
+
+*Everything above this heading was written before pull request #2 was merged, and is kept as it was. This part records what happened afterward.*
+
+**Activities**
+
+1. George approved pull request #2. It was merged into `main` (`68214f4`). Pull request #1 was left open.
+2. Switched back to `feature/library-ui-layout` and merged `main` into it (`0248d15`), so this log sits alongside the interface code. The merge had no conflicts and added only this file.
+3. Restarted the development server. The old one had been running since 11:18 AM, through four branch switches.
+4. Re-verified the Dashboard, Books, Members, and Loans pages, and re-ran lint and build.
+
+**Wins**
+
+- 🏆 **First pull request merged into `main`.**
+- The merge of `main` into the feature branch was clean. Compared with the version on GitHub, the only difference is this log.
+- All four pages load correctly on the merged branch.
+- Pull request #1 is exactly as it was on November 23.
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | Two of George's instructions pulled against each other: keep pull request #1 unchanged, and bring `main` into its branch. | On GitHub, a pull request shows every commit pushed to its branch. Pushing the merge would add a commit to pull request #1. | The merge was made locally and **not pushed**. The log is available next to the interface on George's computer, and pull request #1 is untouched. Pushing waits for George's decision. |
+| 2 | The first page check reported **FAIL for all four pages**. This was a false alarm. | An AI testing mistake. Microsoft Edge is a windowed program and does not send its output to the PowerShell pipeline, so the check received empty text and compared it against the expected content. | The check was rewritten to save Edge's output to files. All four pages then passed. The application was never broken. |
+| 3 | The screenshots from that first attempt were also not created. | The same cause as item 2. | Retaken using the corrected method. |
+| 4 | The running development server was stale. | It was started before the branch switches made earlier in the day. | Stopped and restarted on port 5173, as George asked. |
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Merge commit for pull request #2 (not squash) | Keeps the original commit `a4b63f3` in the history, so the IDs recorded in this log stay valid. |
+| Merge `main` into the feature branch (not rebase) | A rebase would rewrite commit `8925969`, which is already on GitHub and in pull request #1. |
+| Do not push the merge | Keeps pull request #1 unchanged, as George instructed. |
+| Check each page's rendered content, not only the server's response | Every address in this application returns the same starting file, so a successful response does not prove a page drew correctly. The check loads each page in a browser and looks for content only that page has. |
+
+**Testing and verification**
+
+*Passed (on `feature/library-ui-layout` at `0248d15`):*
+
+- Development server responds at `http://localhost:5173`.
+- **Dashboard:** heading present, with the "Integration progress" panel, the "Awaiting backend" placeholders, and the "Backend not connected" label.
+- **Books:** heading present, with sample rows (title and ISBN), the sample-data notice, and the "Backend not connected" label.
+- **Members:** heading present, with sample member cards (name and email), the sample-data notice, and the "Backend not connected" label.
+- **Loans:** heading present, with status labels, the disabled "Mark returned" action, the sample-data notice, and the "Backend not connected" label.
+- Screenshots of all four pages at 1280px wide were inspected and looked correct.
+- `npm run lint`: no warnings or errors.
+- `npm run build`: succeeded, 45 modules.
+
+*Not verified:*
+
+- The interface gaps listed in the November 23 entry are still open. Today's checks loaded each page but did not click anything.
+- Only Microsoft Edge was used.
+
+**AI mistakes and corrections**
+
+- The false FAIL results (item 2 above). The AI's first verification method was wrong for this Windows setup and had to be replaced.
+- The AI had already used Edge's screenshot feature successfully on November 23, but assumed a different Edge feature (printing the page content) would behave the same way from PowerShell. It did not.
+
+**Collaboration between George and Asha**
+
+- No change. The backend repository has not yet been shared. Pull request #1 has no reviews or comments.
+- *(George: add any contact with Asha today here.)*
+
+**Lessons from this part of the session** (also added to the running list)
+
+- When a test fails, check the test before suspecting the application. An empty result is a sign the check itself did not run.
+- A pull request is a live view of a branch. Anything pushed to that branch changes the pull request.
+- Restart long-running tools after switching branches.
+
+#### Third part of the session: second server restart and a full interface test
+
+**Activities**
+
+1. George asked for the development server to be restarted so George could view the application. It was restarted on port 5173, and George confirmed the purple-and-gold application displayed correctly in George's browser.
+2. Ran a full interactive test of all four pages: navigation, search, filters, form panels, empty states, responsive layouts, and accessibility.
+3. Created `INTEGRATION_TESTING_CHECKLIST.md`, a checklist for testing the frontend once it is connected to the real backend. It names no endpoints or field names. Those are to be filled in from `openapi.json`.
+4. Reported the findings to George. **No application code was changed.** Fixes wait for George's approval.
+
+**The server restart issue**
+
+Restarting the server meant stopping the one the AI had started earlier. A moment later the tool reported that a background task had "failed with exit code 255". That report was about the old server being stopped on purpose. The new server was already running and serving the application. It looked like a failure and was not one.
+
+**How the test was done**
+
+A script drove a real copy of Microsoft Edge, with no visible window, through its developer-tools connection. It loaded pages, clicked buttons, typed into fields, pressed keys, moved the mouse, resized the window to nine widths, and measured the result. The script was kept outside the repository, so the test changed nothing in the project.
+
+This fixed the weakness of the checks on November 23 and earlier today, which only loaded pages and looked at them.
+
+**Results**
+
+| | Count |
+|---|---|
+| Checks run | 166 |
+| Passed | 123 |
+| Failed | 9 |
+| Observations recorded for review | 34 |
+| Browser console errors or warnings | 0 |
+
+The test was run twice. The second run added a sweep of table widths. Every result from the first run repeated exactly in the second.
+
+*What passed:*
+
+- **Navigation:** all four pages load directly from their addresses; sidebar links, Dashboard cards, and the browser Back and Forward buttons work; an unknown address shows "Page not found".
+- **Dashboard:** placeholders are shown in place of numbers; the three section cards and the progress checklist are correct.
+- **Books:** search by title, author, full ISBN, and partial ISBN; search ignores upper and lower case and extra spaces; a clear message when nothing matches; the empty state; Add and Edit forms open and pre-fill correctly; Cancel and X close them; Delete does nothing; pressing Enter in the form saves nothing.
+- **Members:** search by name and email; the empty state; Add and Edit forms; Remove does nothing; the email tooltip appears on a real mouse hover.
+- **Loans:** all four filter tabs and their counts; search by book and member; search and filter combined; Mark returned does nothing; the overdue date is highlighted; the checkout form lists only available books and active members.
+- **Responsive:** no page scrolls sideways at 1920, 1440, 1280, 1024, 900, 768, 414, 375, or 320px; the "Backend not connected" label is fully visible at every width; the phone menu opens, closes, and navigates; tables become labelled cards on phones.
+- **Color contrast:** 38 of 40 text colors measured meet the 4.5:1 guideline.
+
+*Bugs and usability issues found:*
+
+| ID | Severity | Finding | Evidence |
+|---|---|---|---|
+| B1 | High | The add/edit form opens out of view. On screens 1520px wide or narrower, the form is placed above the list. If the page is scrolled down, clicking Edit appears to do nothing. | At 1280x700, scrolled to the last row: the form was entirely off-screen. Confirmed by screenshot. |
+| B2 | Medium | Moving to another page keeps the old scroll position. | Navigating from a scrolled Books page landed 281px down the Members page. |
+| B3 | Medium | The Books table scrolls sideways inside its frame at some widths. The page itself does not scroll. | Books: 721 to 768px and 901 to 1024px, with up to 177px hidden. Loans: 901 to 960px, with up to 73px hidden. |
+| B4 | Low | A book's year displays differently in two places. | The Odyssey: "700 BC" in the table, "-700" in the edit form. |
+| B5 | Low | Search limits. | An ISBN typed with hyphens finds nothing. Words from two fields ("jane austen pride") find nothing. Years and dates are not searchable. |
+| B6 | Low | The Loans tab counts ignore the search text. | With a search matching 1 loan, the tabs still showed 7, 5, 1, 2. |
+| B7 | Low | On small phones the "Returned" tab is off-screen with no hint that the tabs can be swiped. | At 375px, 127px of the tab row is hidden. |
+| B8 | Low | The checkout form allows a due date in the past. In the empty state its dropdowns are empty, with no explanation. | No earliest date is set on the field. |
+| B9 | Low | The browser tab title is the same on every page. | "Library Application" on all four. |
+| B10 | Unverified | Three of six member emails are cut off at 1280px and at 375px. The tooltip covers mouse and keyboard, but a touch screen was not tested. | |
+
+*Accessibility concerns found:*
+
+| ID | Severity | Finding | Evidence |
+|---|---|---|---|
+| A1 | High | On small screens, the Tab key reaches the menu links while the menu is closed and invisible. | At 375px, the first four Tab presses landed on off-screen links. |
+| A2 | Medium | Opening a form does not move keyboard focus into it, and closing it loses focus. Escape closes neither the form nor the phone menu. | Focus stayed on "Add book" after opening, and fell to the page body after closing. |
+| A3 | Medium | Row buttons share one name, so a screen reader cannot tell which row each belongs to. | "Edit" x8, "Delete" x8, "Remove" x6, "Mark returned" x5. |
+| A4 | Medium | Two text colors are below the contrast guideline. | "Awaiting backend": 3.51:1. Disabled row actions: 2.25:1. The guideline is 4.5:1. |
+| A5 | Medium | The reason an action is disabled is shown only in a hover tooltip, which touch, keyboard, and screen-reader users do not get. | |
+| A6 | Low | The Dashboard checklist shows done and not-done by icon and color only. | 0 of 5 items carry text for a screen reader. |
+| A7 | Low | Heading levels are irregular. | The Members page skips from level 1 to level 3. "Page not found" has no main heading. |
+| A8 | Low | The keyboard focus ring is a faint shadow with no outline, so it would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting. | |
+| A9 | Low | The member email tooltips add six extra Tab stops with no described role. | |
+| A10 | Low | Some touch targets are 30 to 32px tall. | Above the 24px minimum, below the 44px often recommended. |
+
+**Not verified**
+
+- Only one browser engine was used (Microsoft Edge). No other browser was tested.
+- No screen reader was used. The accessibility findings come from measurements and code inspection, not from listening to the pages.
+- No real phone or touch screen was used. Phone layouts were tested by resizing a desktop browser.
+- Most clicks were sent by script. Only the hover test and the key presses used real input events.
+- No fixes were made, so none of the findings above has been re-tested.
+- The test script is not part of the repository and is not an automated test suite. It would need to be added to the project, with approval, to be re-run later.
+
+**AI mistakes and corrections**
+
+Today's test showed that several things in the AI's November 23 work, and in its earlier reports, were wrong or weaker than stated.
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A fix caused a new bug.** On November 23 the AI moved the form above the table on screens up to 1520px to stop the table scrolling sideways. It did not test clicking Edit while scrolled down. That change is the cause of B1. | Recorded as B1. A fix is recommended, not yet made. |
+| 2 | **A claim was broader than the test behind it.** The November 23 report said the Books table no longer scrolled sideways on desktop. That was only measured at 1280px. The sweep today found it still scrolls inside its frame from 901 to 1024px (B3). | The November 23 entry is left as written. This entry records the correction. |
+| 3 | **Defects in AI-written code passed the AI's own checks.** A1, A2, A3, and B2 have been in the code since November 23. The screenshot-based checks could not detect them. | Found today by interactive testing. |
+| 4 | **The first version of today's test had the same blind spot as item 2.** It checked whether the page scrolled sideways, but not whether the table scrolled inside its frame. B3 surfaced only because a different check happened to measure the table. | A dedicated width sweep was added and the whole test was re-run. |
+| 5 | **One measurement was wrong and was thrown out.** A check reported an element sticking 264px out of the Books table at 320px. It had measured the table's header row, which is hidden on purpose at that width. | Discarded. The correct measurement for that case was 2px. |
+| 6 | **A count in this log was wrong in its first draft.** The AI wrote that 43 of 45 text colors passed the contrast check. It had not counted. | Counted from the saved results: 38 of 40. Corrected before George's review. |
+| 7 | **An accessibility figure needs a caveat.** The 2.25:1 contrast result (A4) is for disabled buttons, which the contrast guideline formally exempts. It is still reported, because those buttons carry information the user needs to read. | Stated here so the number is not over-read. |
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Test by driving a real browser, not by reading the code | The earlier checks proved that pages loaded. They could not prove that anything worked when clicked. |
+| Keep the test script outside the repository for now | George asked for findings before any changes. Adding test tooling to the project is a change that needs George's approval. |
+| Report findings without fixing them | George's instruction. It also keeps today's results as a clean baseline to compare against after fixes. |
+| The integration checklist names no endpoints or fields | The team's rule is to build only against the real `openapi.json`. The checklist leaves blanks to fill in from it. |
+
+**Recommendations made to George** (none acted on yet)
+
+1. **Fix first, before the backend arrives:** B1, A1, A2, and B2. They are small, they need no backend, and B1 and A1 would be noticed in a demonstration.
+2. **Fix next:** B3, A3, A4, A5, A6, A7, A8, and B9.
+3. **Decide during integration:** B4, B5, B6, and B8. Each depends on how the backend handles years, search, and loan rules.
+4. **Add the test script to the project** as a repeatable check, so the same 166 checks can be re-run after every change.
+
+**Lessons from this part of the session** (also added to the running list)
+
+- Loading a page is not the same as testing it. Interactive testing found two High findings that screenshots and builds had missed for a week.
+- Every fix needs its own test of the thing it might break. The fix for sideways scrolling created the hidden-form bug.
+- A claim of "verified" should say what was measured. "No sideways scrolling on desktop" was true at 1280px and false at 1024px.
+- A tool reporting a failure is not always a failure. Stopping a server on purpose produced a "failed" notice.
+- Accessibility has to be tested on purpose. None of the accessibility findings were visible in a screenshot.
+
+#### Fourth part of the session: four approved fixes and a repeatable test
+
+*The sections above record the state before any fixes. This part records the first application code changes since November 23.*
+
+**Activities**
+
+1. George reviewed the findings and approved fixing B1, A1, A2, and B2 first. George also approved adding the test script to the repository.
+2. Saved the test results from before the fixes as a baseline for comparison.
+3. Made the four fixes.
+4. Moved the test script into the project as `tests/ui-check.mjs`, with an `npm run test:ui` command, and added checks for the new behavior.
+5. Re-ran every check, plus lint and build, and compared the results with the baseline.
+6. Updated `README.md`, this log, and `INTEGRATION_TESTING_CHECKLIST.md`.
+
+**What was changed**
+
+| Finding | Fix | Files |
+|---|---|---|
+| B1: form opens out of view | When a form opens, it scrolls itself into view below the top bar if its top is not visible. | `src/components/FormPanel.jsx`, `src/styles/components.css` |
+| B2: page keeps old scroll position | A newly opened page starts at the top. Browser Back and Forward are left alone so the browser can restore the earlier position. | `src/components/Layout.jsx` |
+| A1: Tab reaches the closed phone menu | The closed menu is now fully hidden, not only moved off-screen, so the keyboard and screen readers skip it. The slide animation is kept. | `src/styles/layout.css` |
+| A2: keyboard focus and Escape | Opening a form or the phone menu moves keyboard focus into it. Closing returns focus to the button that opened it. Escape closes both. | `src/components/FormPanel.jsx`, `src/components/Layout.jsx` |
+
+The three page files (`BooksPage.jsx`, `MembersPage.jsx`, `LoansPage.jsx`) did not need to change, because all three share the one form component. No colors, spacing, or layout rules were changed.
+
+Supporting changes: `tests/ui-check.mjs` (new), `package.json` (one new command), `.gitignore` (ignores the test output folder), and `README.md` (how to run the checks).
+
+**Before-and-after results**
+
+| | Before fixes | After fixes |
+|---|---|---|
+| **The original 166 checks** | | |
+| Passed | 123 | 125 |
+| Failed | 9 | 7 |
+| Observations | 34 | 34 |
+| **New checks added for the fixes** | not applicable | 14, all passed |
+| **Total checks** | 166 | 180 |
+| Total passed | 123 | 139 |
+| Total failed | 9 | 7 |
+| Checks that passed before and fail now | not applicable | **0** |
+| Browser console errors or warnings | 0 | 0 |
+| `npm run lint` | passed | passed |
+| `npm run build` | passed | passed (45 modules) |
+
+*The two checks that went from failing to passing:*
+
+- B1: clicking Edit on the last row while scrolled down at 1280x700. The form is now visible.
+- A1: at 375px with the menu closed, the Tab key no longer lands on hidden links.
+
+*The five observations whose recorded value changed, all as intended:*
+
+| Observation | Before | After |
+|---|---|---|
+| Scroll position after moving to another page | 281px down | 0 (top) |
+| Keyboard focus after opening a form | Stayed on the "Add book" button | Inside the form |
+| Form still open after pressing Escape | Yes | No |
+| Keyboard focus after closing a form | Lost (page body) | Back on the "Add book" button |
+| Phone menu still open after pressing Escape | Yes | No |
+
+*The 14 new checks:* a new page starts at the top; focus moves into the form; Escape closes the form; focus returns after Escape and after Cancel; the form's top is visible and focused when opened while scrolled down, on Books, Members, and Loans at 1280px and on Books and Members at 375px; the desktop sidebar is still reachable at 1024px; focus moves into the phone menu; Escape closes the menu and returns focus; the closed menu is hidden.
+
+*The 7 checks still failing* are findings that were not part of this round: B3 (table scrolls sideways inside its frame, five checks) and A4 (two color contrast results). Their measurements are identical to the baseline.
+
+**Did the fixes introduce new problems?**
+
+None were found. Every check that passed before still passes. The 1024px check confirms the desktop sidebar was not hidden by the phone-menu fix. Screenshots of the form at 1280px and 375px and of the open phone menu at 375px show the purple-and-gold design unchanged.
+
+One visible difference is intended: when the phone menu opens, the current page's link now shows the keyboard focus ring, because focus moves there.
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | One of the new checks failed on the first run: after Escape closed the phone menu, keyboard focus was lost and did not return to the menu button. | **The development server was serving an out-of-date copy of one file.** Three edits were made to `Layout.jsx` in quick succession, and the server did not pick up the last one, which connected the code to the menu button. The code on disk was correct. | Found by tracing focus events step by step. Once the server re-read the file, the check passed. The server was then restarted and the whole suite re-run from a clean start. |
+| 2 | Four extra test runs were spent on item 1: three diagnostic runs and one repeat of the full suite. | The AI first suspected its own code, then React's timing, then the test harness, before checking whether the browser was running the same code that was on disk. | See "AI mistakes" below. |
+| 3 | A second "failed with exit code 255" notice appeared. | The same harmless cause as earlier today: the old server being stopped on purpose for the restart. | Ignored after confirming the new server was running. |
+| 4 | The test command now ends with an error status. | By design. It reports an error while any check fails, and 7 known findings still fail. | Explained in `README.md`. It will report success once B3 and A4 are fixed. |
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **Edited a file three times in a row without confirming the running application had picked up each change**, then ran the full test against a stale copy. | Server restarted, suite re-run. Going forward: restart the server, or confirm the served file, before a test run that follows code edits. |
+| 2 | **Looked in the wrong place first.** A failing check after a code change was assumed to mean the new code was wrong. The AI was about to rewrite working code. | The step-by-step trace showed the code was correct before anything was rewritten. |
+| 3 | **Put a temporary debugging line into application code** to find the cause. | Removed afterward, and confirmed by search that none remains. Lint and build were run after its removal. |
+| 4 | **Added a comment switching off a lint rule that is not enabled in this project.** It was a guess, not based on a real warning. | Removed before the first test run. |
+| 5 | **"166 checks" is no longer the exact number.** George asked for the same 166 checks to be repeatable. Two had to be adjusted, because Escape now closes things the old steps expected to stay open, and 14 were added. | The original 166 keep their exact names, so they still compare one-to-one with the baseline. The total is now 180, and this log reports both numbers. |
+| 6 | **Three of the new checks are filed under the wrong heading.** The Members and Loans form-visibility checks are labelled "books" in the test output. | Not fixed. It does not affect results. Noted so the labels can be tidied when the script is next edited. |
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Focus moves to the form panel itself, not to its first text field | Focusing a text field on a phone opens the on-screen keyboard immediately, which would cover the form the user just asked to see. |
+| The form only scrolls when its top is not visible | On wide screens the form sits beside the table and is already in view. Scrolling then would move the page for no reason. |
+| The closed menu is hidden with a delayed visibility change | Hiding it at once would cut off the slide-out animation. The delay waits for the slide to finish. |
+| Escape is handled by the form and the menu themselves, not by one page-wide rule | A page-wide rule would close things the user did not mean to close. |
+| Back and Forward do not reset the scroll position | Returning to where you were is what people expect from the Back button. |
+| The test script uses only what Node already includes | No new packages to install or keep up to date. It finds Edge or Chrome on its own. |
+| Test results and screenshots are not committed | They change on every run and would clutter the history. |
+| The test reports an error status while any check fails | A passing status with known failures would hide them. |
+| Only the four approved findings were fixed | The other sixteen were left exactly as they were, as agreed, so this round stays small and reviewable. |
+
+**Not verified**
+
+- **A real phone or touch screen.** The phone-menu and form fixes were tested in a resized desktop browser only.
+- **A screen reader.** The focus changes should improve what is announced, but nothing was listened to.
+- **Other browsers.** Only Microsoft Edge was used. Safari does not give a button keyboard focus when it is clicked, so "focus returns to the button that opened the form" may not work there.
+- **Back and Forward scroll position.** It was left to the browser on purpose and was not tested.
+- **Escape inside an open dropdown or date picker.** It should close only that control, not the whole form. This was not tested.
+- **The stale-file explanation in challenge 1** is a conclusion from evidence, not something observed directly: the check failed, the code on disk was correct, and the check passed once the file was re-read, with no change to the logic.
+- **The test script on another computer.** It has only been run on George's Windows machine. The Mac and Linux browser locations in it are untested.
+
+**Wins**
+
+- 🏆 **The project has its first repeatable automated check.** 180 checks run with one command.
+- Both High findings (B1 and A1) are fixed and verified.
+- Zero regressions across the 123 checks that were already passing.
+- A before-and-after comparison is now built into the test command, for use after every future change.
+- The fixes needed changes to only four application files, because the three pages share one form component.
+
+**Lessons from this part of the session** (also added to the running list)
+
+- Before trusting a test result, make sure the browser is running the code you just wrote. A stale development server produced a failure in correct code.
+- When a new test fails, there are three suspects: the code, the test, and the environment. Check all three before changing any of them.
+- Shared components pay off. One fix to the form component fixed three pages.
+- Keep a baseline. The before-and-after comparison is what makes "nothing else broke" a measured statement, not a hope.
+- Remove debugging code the moment it has done its job, and check that it is gone.
+
+**How these changes should be split into pull requests** (George's instruction: keep documentation separate from code)
+
+| Group | Files |
+|---|---|
+| Code: fixes and test script | `src/components/FormPanel.jsx`, `src/components/Layout.jsx`, `src/styles/components.css`, `src/styles/layout.css`, `tests/ui-check.mjs`, `package.json`, `.gitignore`, and the "Interface checks" section of `README.md` |
+| Documentation | `DEVELOPMENT_LOG.md`, `INTEGRATION_TESTING_CHECKLIST.md` |
+
+`README.md` is grouped with the code because it documents the new command. Nothing has been committed. George decides the branches.
+
+#### Fifth part of the session: commits and two pull requests
+
+**Activities**
+
+1. George reviewed the fixes and results and approved the branch plan: code to `feature/library-ui-layout` (pull request #1), documentation to a new branch from `main`.
+2. Re-ran lint and build, then committed the code in two commits: the four fixes (`b5dc36a`) and the test script with its command and README section (`0b53007`). Files were staged by name, so the two documentation files stayed out of both commits.
+3. Pushed `feature/library-ui-layout`. This also pushed the merge of `main` made earlier in the day (`0248d15`), which had been held back until George approved updating pull request #1.
+4. Rewrote the description of pull request #1 to cover the fixes, the test script, the before-and-after results, the 7 known failing checks, and what was not tested.
+5. Created the `docs/testing-checklist-and-log` branch from `main`, committed this log and `INTEGRATION_TESTING_CHECKLIST.md`, pushed it, and opened pull request #3.
+6. Checked both pull requests, then returned to `feature/library-ui-layout`.
+
+Neither pull request was merged, and no branch was deleted. No further fixes were started.
+
+**Verification**
+
+- Pull request #1 lists 32 changed files and 4 commits. None of the 32 is a documentation-only file: `DEVELOPMENT_LOG.md` does not appear, because the copy the merge brought in is identical to the one already on `main`.
+- Before any branch work, copies of both documentation files were saved outside the repository and their checksums recorded, so the files on the new branch could be compared with the originals.
+- `npm run lint` and `npm run build` passed immediately before the code was committed.
+
+**Testing limitations of this step**
+
+- The 180-check interface test was **not** re-run after the commits. It was last run on the same application code before committing. The only files edited between that run and the commits were `README.md` and the two documentation files, none of which the application loads.
+- Pull request #1 was checked by its file list, commit list, and state. Its description was not proofread on the GitHub website.
+- Nobody other than George and the AI has reviewed either pull request.
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The original description of pull request #1 contained a claim that today's testing disproved.** Written on November 23, it said the Books table does not scroll sideways on desktop. | The rewritten description removes the claim and lists the finding (B3) under "Known failures". |
+| 2 | **Pushing the branch published more than the two new commits.** The earlier merge commit went with them. This was expected and approved, but the AI's summary before the push described "two commits". | The pull request description lists all four commits and explains that the merge adds nothing to the changes. |
+
+**Challenges**
+
+No command failed in this step. The commit messages and pull request descriptions were written to files first, which avoided the quotation-mark failure of November 23.
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Two code commits, not one | The fixes change how the application behaves. The test script is tooling. Separate commits let either be reviewed or reverted alone. |
+| Stage files by name, never "add everything" | The working folder held code and documentation changes together. Naming files was the only way to keep them in separate pull requests. |
+| Documentation branch starts from `main`, not from the feature branch | It can be merged whether or not pull request #1 has been merged, as with pull request #2. |
+| `README.md` goes with the code | It documents the `npm run test:ui` command, which only exists once that code is merged. |
+
+**Lessons from this part of the session** (also added to the running list)
+
+- Pushing a branch publishes every commit on it that has not been pushed, not only the newest ones. Check the list first.
+- When code and documentation changes share a working folder, stage files by name.
+- Update a pull request's description when its contents change. A description that was accurate a week ago can be wrong today.
+
+#### Status at the end of November 30
 
 - **Blocker confirmed by George:** still waiting on Asha's backend repository after Thanksgiving break.
-- No application code was changed today.
+- **Pull request #1** (interface, fixes, test script): open, updated today, not merged.
+- **Pull request #2** (first version of this log): merged today.
+- **Pull request #3** (this log and the integration checklist): open, not merged.
+- Nothing is left uncommitted or unpushed.
+- **Findings: 4 fixed, 16 open** (B3 to B10, A3 to A10). The next round has not started. It waits for George's review.
+- **Test baseline: 180 checks, 139 passed, 7 failed, 34 observations.**
+- Until pull request #3 is merged, the current version of this log exists only on the `docs/testing-checklist-and-log` branch. `main` and the feature branch hold the earlier version from pull request #2.
+- The development server was left running at `http://localhost:5173`.
 
 #### Observation
 
@@ -276,6 +678,22 @@ The sample loans use fixed dates and fixed status labels. Two loans labeled "Due
 10. **Small reviewed steps work.** Plan, setup, design, polish, and pull request were each reviewed before the next began, and no step had to be undone.
 11. **Review AI-written documentation as carefully as AI-written code.** The first draft of this log contained an overstatement and wording that was unfair to a teammate. *(Added November 30.)*
 12. **Anything in a public repository is published.** Check documents for private details and for how they describe other people before committing them. *(Added November 30.)*
+13. **When a test fails, check the test before suspecting the application.** Four false failures came from a check that had received no data. *(Added November 30.)*
+14. **A pull request is a live view of a branch.** Anything pushed to the branch changes the pull request, so "leave it unchanged" means "do not push to it". *(Added November 30.)*
+15. **Restart long-running tools after switching branches.** The development server had been running across four branch switches. *(Added November 30.)*
+16. **Loading a page is not the same as testing it.** Clicking, typing, and tabbing through the interface found two High findings that screenshots and builds had missed for a week. *(Added November 30.)*
+17. **Every fix needs a test of what it might break.** The fix for sideways scrolling created the hidden-form bug. *(Added November 30.)*
+18. **Say what was measured.** "No sideways scrolling on desktop" was true at 1280px and false at 1024px. *(Added November 30.)*
+19. **A tool reporting a failure is not always a failure.** Stopping a server on purpose produced a "failed" notice. Read what failed before reacting. *(Added November 30.)*
+20. **Accessibility has to be tested on purpose.** None of the accessibility findings were visible in a screenshot. *(Added November 30.)*
+21. **Make sure the browser is running the code you just wrote.** A stale development server produced a test failure in code that was correct. *(Added November 30.)*
+22. **A failing test has three suspects: the code, the test, and the environment.** Check all three before changing any of them. *(Added November 30.)*
+23. **Shared components pay off.** One fix to the shared form component fixed three pages. *(Added November 30.)*
+24. **Keep a baseline.** A before-and-after comparison turns "nothing else broke" into a measured statement. *(Added November 30.)*
+25. **Remove debugging code as soon as it has done its job, and check that it is gone.** *(Added November 30.)*
+26. **Pushing a branch publishes every unpushed commit on it.** Check the list before pushing, not only the newest commits. *(Added November 30.)*
+27. **When code and documentation changes share a working folder, stage files by name.** *(Added November 30.)*
+28. **Update a pull request's description when its contents change.** A description that was accurate a week ago can be wrong today. *(Added November 30.)*
 
 ---
 
