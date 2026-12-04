@@ -1,0 +1,809 @@
+{
+ "A iPhone SE 375x667 /": {
+  "inner": 375,
+  "client": 375,
+  "overflow": 0,
+  "pageH": 1938,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 5,
+  "under44": 2,
+  "minH": 38,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone SE 375x667 /books": {
+  "inner": 375,
+  "client": 375,
+  "overflow": 0,
+  "pageH": 2554,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 22,
+  "under44": 22,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add book 343x40",
+   "search__input 301x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "Edit: Pride and Prejudice 71x32",
+   "Delete: Pride and Prejudice 85x32",
+   "Edit: Moby-Dick 71x32",
+   "Delete: Moby-Dick 85x32",
+   "Edit: Frankenstein 71x32",
+   "Delete: Frankenstein 85x32",
+   "Edit: The Adventures of Huck 71x32",
+   "Delete: The Adventures of Hu 85x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone SE 375x667 /members": {
+  "inner": 375,
+  "client": 375,
+  "overflow": 0,
+  "pageH": 1986,
+  "emailsCut": 3,
+  "tabsHidden": null,
+  "controls": 24,
+  "under44": 24,
+  "minH": 18,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add member 343x40",
+   "search__input 301x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "jordan.ellis@example.edujord 147x18",
+   "Edit: Jordan Ellis 71x32",
+   "Remove: Jordan Ellis 94x32",
+   "priya.raman@example.edupriya 147x18",
+   "Edit: Priya Raman 71x32",
+   "Remove: Priya Raman 94x32",
+   "marcus.webb@example.edumarcu 147x18",
+   "Edit: Marcus Webb 71x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone SE 375x667 /loans": {
+  "inner": 375,
+  "client": 375,
+  "overflow": 0,
+  "pageH": 2621,
+  "emailsCut": 0,
+  "tabsHidden": 127,
+  "controls": 15,
+  "under44": 15,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "New checkout 343x40",
+   "search__input 301x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "All7 69x39",
+   "Checked out5 131x39",
+   "Overdue1 106x39",
+   "Returned2 110x39",
+   "Mark returned: Frankenstein, 129x32",
+   "Mark returned: Great Expecta 129x32",
+   "Mark returned: Pride and Pre 129x32",
+   "Mark returned: Little Women, 129x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 390x844 /": {
+  "inner": 390,
+  "client": 390,
+  "overflow": 0,
+  "pageH": 1910,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 5,
+  "under44": 2,
+  "minH": 38,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 390x844 /books": {
+  "inner": 390,
+  "client": 390,
+  "overflow": 0,
+  "pageH": 2533,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 22,
+  "under44": 22,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add book 358x40",
+   "search__input 316x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "Edit: Pride and Prejudice 71x32",
+   "Delete: Pride and Prejudice 85x32",
+   "Edit: Moby-Dick 71x32",
+   "Delete: Moby-Dick 85x32",
+   "Edit: Frankenstein 71x32",
+   "Delete: Frankenstein 85x32",
+   "Edit: The Adventures of Huck 71x32",
+   "Delete: The Adventures of Hu 85x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 390x844 /members": {
+  "inner": 390,
+  "client": 390,
+  "overflow": 0,
+  "pageH": 1965,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 24,
+  "under44": 24,
+  "minH": 18,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add member 358x40",
+   "search__input 316x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "jordan.ellis@example.edujord 162x18",
+   "Edit: Jordan Ellis 71x32",
+   "Remove: Jordan Ellis 94x32",
+   "priya.raman@example.edupriya 162x18",
+   "Edit: Priya Raman 71x32",
+   "Remove: Priya Raman 94x32",
+   "marcus.webb@example.edumarcu 162x18",
+   "Edit: Marcus Webb 71x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 390x844 /loans": {
+  "inner": 390,
+  "client": 390,
+  "overflow": 0,
+  "pageH": 2600,
+  "emailsCut": 0,
+  "tabsHidden": 112,
+  "controls": 15,
+  "under44": 15,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "New checkout 358x40",
+   "search__input 316x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "All7 69x39",
+   "Checked out5 131x39",
+   "Overdue1 106x39",
+   "Returned2 110x39",
+   "Mark returned: Frankenstein, 129x32",
+   "Mark returned: Great Expecta 129x32",
+   "Mark returned: Pride and Pre 129x32",
+   "Mark returned: Little Women, 129x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone Pro Max 430x932 /": {
+  "inner": 430,
+  "client": 430,
+  "overflow": 0,
+  "pageH": 1914,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 5,
+  "under44": 2,
+  "minH": 38,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone Pro Max 430x932 /books": {
+  "inner": 430,
+  "client": 430,
+  "overflow": 0,
+  "pageH": 2533,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 22,
+  "under44": 22,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add book 398x40",
+   "search__input 356x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "Edit: Pride and Prejudice 71x32",
+   "Delete: Pride and Prejudice 85x32",
+   "Edit: Moby-Dick 71x32",
+   "Delete: Moby-Dick 85x32",
+   "Edit: Frankenstein 71x32",
+   "Delete: Frankenstein 85x32",
+   "Edit: The Adventures of Huck 71x32",
+   "Delete: The Adventures of Hu 85x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone Pro Max 430x932 /members": {
+  "inner": 430,
+  "client": 430,
+  "overflow": 0,
+  "pageH": 1965,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 24,
+  "under44": 24,
+  "minH": 18,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add member 398x40",
+   "search__input 356x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "jordan.ellis@example.edujord 202x18",
+   "Edit: Jordan Ellis 71x32",
+   "Remove: Jordan Ellis 94x32",
+   "priya.raman@example.edupriya 202x18",
+   "Edit: Priya Raman 71x32",
+   "Remove: Priya Raman 94x32",
+   "marcus.webb@example.edumarcu 202x18",
+   "Edit: Marcus Webb 71x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone Pro Max 430x932 /loans": {
+  "inner": 430,
+  "client": 430,
+  "overflow": 0,
+  "pageH": 2582,
+  "emailsCut": 0,
+  "tabsHidden": 72,
+  "controls": 15,
+  "under44": 15,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "New checkout 398x40",
+   "search__input 356x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "All7 69x39",
+   "Checked out5 131x39",
+   "Overdue1 106x39",
+   "Returned2 110x39",
+   "Mark returned: Frankenstein, 129x32",
+   "Mark returned: Great Expecta 129x32",
+   "Mark returned: Pride and Pre 129x32",
+   "Mark returned: Little Women, 129x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 landscape 844x390 /": {
+  "inner": 844,
+  "client": 844,
+  "overflow": 0,
+  "pageH": 1461,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 5,
+  "under44": 2,
+  "minH": 38,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 landscape 844x390 /books": {
+  "inner": 844,
+  "client": 844,
+  "overflow": 0,
+  "pageH": 976,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 22,
+  "under44": 22,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add book 121x40",
+   "search__input 420x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "Edit: Pride and Prejudice 71x32",
+   "Delete: Pride and Prejudice 85x32",
+   "Edit: Moby-Dick 71x32",
+   "Delete: Moby-Dick 85x32",
+   "Edit: Frankenstein 71x32",
+   "Delete: Frankenstein 85x32",
+   "Edit: The Adventures of Huck 71x32",
+   "Delete: The Adventures of Hu 85x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 landscape 844x390 /members": {
+  "inner": 844,
+  "client": 844,
+  "overflow": 0,
+  "pageH": 1097,
+  "emailsCut": 0,
+  "tabsHidden": null,
+  "controls": 24,
+  "under44": 24,
+  "minH": 18,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "Add member 141x40",
+   "search__input 420x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "jordan.ellis@example.edujord 223x18",
+   "Edit: Jordan Ellis 71x32",
+   "Remove: Jordan Ellis 94x32",
+   "priya.raman@example.edupriya 223x18",
+   "Edit: Priya Raman 71x32",
+   "Remove: Priya Raman 94x32",
+   "marcus.webb@example.edumarcu 223x18",
+   "Edit: Marcus Webb 71x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A iPhone 12-15 landscape 844x390 /loans": {
+  "inner": 844,
+  "client": 844,
+  "overflow": 0,
+  "pageH": 950,
+  "emailsCut": 0,
+  "tabsHidden": 0,
+  "controls": 15,
+  "under44": 15,
+  "minH": 30,
+  "under44names": [
+   "Skip to main content 164x41",
+   "Open navigation 38x38",
+   "New checkout 148x40",
+   "search__input 420x40",
+   "Sample data 92x30",
+   "Empty state 88x30",
+   "All7 69x39",
+   "Checked out5 131x39",
+   "Overdue1 106x39",
+   "Returned2 110x39",
+   "Mark returned: Frankenstein, 129x32",
+   "Mark returned: Great Expecta 129x32",
+   "Mark returned: Pride and Pre 129x32",
+   "Mark returned: Little Women, 129x32"
+  ],
+  "hoverNone": true,
+  "coarse": true
+ },
+ "A form fields 390 /books": {
+  "panelTop": 237,
+  "panelInView": true,
+  "overflow": 0,
+  "focusInPanel": true,
+  "fields": [
+   {
+    "id": "book-title",
+    "type": "text",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "book-author",
+    "type": "text",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "book-isbn",
+    "type": "text",
+    "font": "15px",
+    "h": 40,
+    "inputmode": "numeric",
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "book-year",
+    "type": "text",
+    "font": "15px",
+    "h": 40,
+    "inputmode": "numeric",
+    "autocomplete": null,
+    "name": null
+   }
+  ]
+ },
+ "A form fields 390 /members": {
+  "panelTop": 237,
+  "panelInView": true,
+  "overflow": 0,
+  "focusInPanel": true,
+  "fields": [
+   {
+    "id": "member-name",
+    "type": "text",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "member-email",
+    "type": "email",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   }
+  ]
+ },
+ "A form fields 390 /loans": {
+  "panelTop": 237,
+  "panelInView": true,
+  "overflow": 0,
+  "focusInPanel": true,
+  "fields": [
+   {
+    "id": "loan-book",
+    "type": "select-one",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "loan-member",
+    "type": "select-one",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   },
+   {
+    "id": "loan-due",
+    "type": "date",
+    "font": "15px",
+    "h": 40,
+    "inputmode": null,
+    "autocomplete": null,
+    "name": null
+   }
+  ]
+ },
+ "A search field font 390": {
+  "font": "15px",
+  "h": 40
+ },
+ "A drawer 390": {
+  "left": 0,
+  "width": 248,
+  "focus": "Books",
+  "links": [
+   43,
+   43,
+   43,
+   43
+  ]
+ },
+ "A email tip after tap (Edge touch emulation)": {
+  "opacity": "1",
+  "visibility": "visible",
+  "text": "jordan.ellis@example.edu",
+  "focused": "member-card__email-wrap"
+ },
+ "B reduced-motion=no-preference drawer": {
+  "matches": false,
+  "transition": "0.2s, 0s",
+  "leftAfter40ms": -147,
+  "leftAfter440ms": 0,
+  "running": 0
+ },
+ "B reduced-motion=no-preference card+bar": {
+  "card": "0.15s, 0.15s, 0.15s",
+  "fill": "0.4s",
+  "scroll": "auto"
+ },
+ "B reduced-motion=reduce drawer": {
+  "matches": true,
+  "transition": "0s",
+  "leftAfter40ms": 0,
+  "leftAfter440ms": 0,
+  "running": 0
+ },
+ "B reduced-motion=reduce card+bar": {
+  "card": "0s",
+  "fill": "0s",
+  "scroll": "auto"
+ },
+ "C forced-colors /": {
+  "active": true,
+  "focused": "Books",
+  "outline": "solid 2px rgba(0, 230, 255, 0.8)",
+  "hero": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "heroTitle": {
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "track": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "fill": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "statIcon": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "badge": null,
+  "status": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "disabled": null,
+  "primary": null,
+  "tabOn": null,
+  "tabOff": null,
+  "navActive": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 0)",
+   "border": "rgb(255, 255, 0) 0px",
+   "img": "none"
+  }
+ },
+ "C forced-colors /books": {
+  "active": true,
+  "focused": "Books",
+  "outline": "solid 2px rgba(0, 230, 255, 0.8)",
+  "hero": null,
+  "heroTitle": null,
+  "track": null,
+  "fill": null,
+  "statIcon": null,
+  "badge": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "status": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "disabled": {
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "primary": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "tabOn": null,
+  "tabOff": null,
+  "navActive": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 0)",
+   "border": "rgb(255, 255, 0) 0px",
+   "img": "none"
+  }
+ },
+ "C forced-colors /loans": {
+  "active": true,
+  "focused": "Books",
+  "outline": "solid 2px rgb(26, 235, 255)",
+  "hero": null,
+  "heroTitle": null,
+  "track": null,
+  "fill": null,
+  "statIcon": null,
+  "badge": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "status": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "disabled": {
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "primary": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 1px",
+   "img": "none"
+  },
+  "tabOn": {
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "tabOff": {
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "border": "rgb(255, 255, 255) 0px",
+   "img": "none"
+  },
+  "navActive": {
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(255, 255, 0)",
+   "border": "rgb(255, 255, 0) 0px",
+   "img": "none"
+  }
+ },
+ "D Escape with #loan-book opened by Alt+Down: form still open": true,
+ "D Escape with #loan-due opened by Alt+Down: form still open": false,
+ "E back/forward scroll": {
+  "scrolledTo": 260,
+  "afterLink": {
+   "path": "/members",
+   "y": 0
+  },
+  "afterBack": {
+   "path": "/books",
+   "y": 260
+  },
+  "afterForward": {
+   "path": "/members",
+   "y": 0
+  }
+ },
+ "F keyboard /": {
+  "tabStops": 8,
+  "expected": 8,
+  "missed": [],
+  "hiddenFocused": [],
+  "first": [
+   "Skip to main content",
+   "Dashboard",
+   "Books",
+   "Members",
+   "Loans",
+   "BooksBrowse the catalog,"
+  ]
+ },
+ "F keyboard /books": {
+  "tabStops": 25,
+  "expected": 25,
+  "missed": [],
+  "hiddenFocused": [],
+  "first": [
+   "Skip to main content",
+   "Dashboard",
+   "Books",
+   "Members",
+   "Loans",
+   "Add book"
+  ]
+ },
+ "F keyboard /members": {
+  "tabStops": 27,
+  "expected": 27,
+  "missed": [],
+  "hiddenFocused": [],
+  "first": [
+   "Skip to main content",
+   "Dashboard",
+   "Books",
+   "Members",
+   "Loans",
+   "Add member"
+  ]
+ },
+ "F keyboard /loans": {
+  "tabStops": 18,
+  "expected": 18,
+  "missed": [],
+  "hiddenFocused": [],
+  "first": [
+   "Skip to main content",
+   "Dashboard",
+   "Books",
+   "Members",
+   "Loans",
+   "New checkout"
+  ]
+ },
+ "G sideways overflow at 640px": {
+  "/": 0,
+  "/books": 0,
+  "/members": 0,
+  "/loans": 0
+ },
+ "G sideways overflow at 320px": {
+  "/": 0,
+  "/books": 0,
+  "/members": 0,
+  "/loans": 0
+ },
+ "H dashboard at 125% scaling (1536x730)": {
+  "lowestCardBottom": 1062,
+  "screen": 730,
+  "scrollsBy": 344
+ },
+ "H dashboard at 150% scaling (1280x590)": {
+  "lowestCardBottom": 1036,
+  "screen": 590,
+  "scrollsBy": 458
+ }
+}

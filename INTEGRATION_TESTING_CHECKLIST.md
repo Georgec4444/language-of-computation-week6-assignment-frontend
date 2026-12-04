@@ -26,6 +26,20 @@ Record every run in `DEVELOPMENT_LOG.md`.
 | Code | Pull request #1, head commit `ad08969`, not merged |
 | Backend connection | None. No API code, no endpoints, no mock backend. |
 
+**Update, December 4, 2026 (pre-integration readiness).** The backend is expected December 5 or 6. The deadline is December 9.
+
+| | State on December 4 |
+|---|---|
+| Test baseline, with the Dashboard redesign only | 212 results: 196 passed, 0 failed, 16 observations |
+| Test baseline, with the later December 4 changes (also in pull request #1) | **225 results: 209 passed, 0 failed, 16 observations** on the development server. On the production build: 213 results, 197 passed, 0 failed, 16 observations, because the 12 checks of the development-only preview page are skipped there on purpose. |
+| Findings | 12 fixed, 8 open, and **2 new** (A11, B11 in section 8). The Loans tab part of A11 was fixed the same day. |
+| Checks that depend on particular sample records | Rewritten December 4 to read the records from the page. See section 9. |
+| Loading, error, and delete-confirmation pieces | Built December 4, in pull request #1, not yet used on a page. Reviewed at `/preview/components` on the development server. |
+| Wider checks done without the backend | Phone-size emulation, reduced motion, high-contrast emulation, keyboard reach, Back and Forward, browser zoom, production build (section 10) |
+| Docker on the frontend computer | **Not installed.** Needed before the backend can run. |
+| Step-by-step procedure with commands and a time plan | `BACKEND_INTEGRATION_PROCEDURE.md` |
+| iPhone checks George can run now | Section 11 |
+
 **The order of work when the backend arrives.** Each step points to the section that holds its detailed checks. Do not skip ahead: every later step depends on the ones before it.
 
 *Priority 1. Before changing any code*
@@ -169,6 +183,8 @@ For each action: do it in the interface, then confirm the change in the backend'
 - [ ] The Dashboard "Awaiting backend" placeholders are replaced with real counts.
 - [ ] The Dashboard "Integration progress" checklist is updated or removed.
 - [ ] Every form field has a `name` attribute that matches the field name in `openapi.json`.
+- [ ] The development-only preview page is deleted once its pieces are in use on real pages: `src/pages/ComponentPreviewPage.jsx`, its route in `src/App.jsx`, the `.preview-*` styles, and the "components" section of `tests/ui-check.mjs`. *(Added December 4.)*
+- [ ] The placeholder wording passed to the loading, error, and confirmation pieces is replaced with real wording, written from the backend's actual behavior. *(Added December 4.)*
 
 ## 8. Known issues to fix or re-test
 
@@ -200,7 +216,12 @@ Eight remain open. None of them can be settled by a script alone, so each is mar
 - [x] **A7.** Heading levels: the Members page skips a level, and the "Page not found" screen has no main heading. *Fixed November 30. Re-check after integration: any new page or section must keep one main heading and not skip a level.*
 - [x] **A8.** The keyboard focus ring is faint and would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting. *Fixed November 30: a solid outline, a skip link as the first Tab stop, and a reduced-motion rule. Verified by inspecting the styles. High-contrast mode and the reduced-motion setting were not switched on; see section 10.*
 - [ ] **A9.** *(Needs human judgment.)* Member email tooltips add six extra Tab stops with no described role.
-- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone.
+- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).*
+
+**Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
+
+- [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lose their meaning: the Dashboard progress bar disappears (the "2 of 5 steps complete" text and the percentage remain); the selected Loans filter tab looks the same as the others; the selected "Sample data / Empty state" option looks the same as the other. Text, borders, and the keyboard focus outline all remain visible. Screen readers are not affected. *Partly fixed December 4: the selected Loans tab is now underlined in the theme's highlight color and the others are not, checked automatically in emulation. The progress bar and the "Sample data / Empty state" option were left alone on purpose, because both are removed or replaced in section 7. Still to do: look at the Loans tabs under a real Windows contrast theme.*
+- [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it.
 
 ## 9. Regression: what already works must still work
 
@@ -222,7 +243,10 @@ Everything a script can judge is now a pass/fail check, and all of those pass. "
 - [ ] Decide the 1 "needs human judgment" observation.
 - [ ] Before connecting the backend, save a copy of `test-results/ui-check-results.json` as the "before" record.
 - [ ] After connecting, run `npm run test:ui -- --compare` against that copy. The "newly failing" list must be empty, or every entry in it must be explained.
-- [ ] Checks that depend on the eight sample books, six sample members, and seven sample loans are rewritten to use the agreed test data from section 1. They will fail once the sample data is removed, and that is expected.
+- [x] Checks that depended on the eight sample books, six sample members, and seven sample loans no longer name particular records. *Done December 4: 33 results were rewritten. Each check now reads the records the page shows, works out the expected answer from them, and compares. Proven able to fail: with search deliberately broken for one run, 14 search checks failed.*
+- [ ] What still depends on the preview state, and must be rewritten at integration because the interface itself changes: the "Backend not connected" label, the Dashboard placeholders and progress checklist, the sample-data notice, the "Sample data / Empty state" switch, the switched-off actions and form buttons, and the words "sample books" under each list.
+- [ ] The search checks assume search works the way the browser-side search does today: any one field contains the typed text, ignoring capitals. If the backend does the searching differently (finding B5), those expectations change with it.
+- [ ] The color-contrast check looks for each kind of status label (for example overdue, due soon, all on loan). If the real data has no record of some kind, that line reports "element not found". Agree test data that includes each kind (section 1).
 
 These all passed on sample data and must still pass on real data.
 
@@ -244,16 +268,58 @@ These all passed on sample data and must still pass on real data.
 
 ## 10. Wider checks before the Module 8 presentation
 
+Items marked *December 4* were checked by script in Microsoft Edge on sample data. A box is ticked only where the check is complete. "Emulated" means Edge was told to behave as if a setting were on; it is not the same as the real setting or a real device.
+
 - [ ] Decided which browsers the application must support. The table layout uses container queries, which browsers released before about 2023 do not support. In such a browser a table would not switch to cards and could overflow.
-- [ ] Tested in at least one browser besides Microsoft Edge. Safari in particular: it does not give a button keyboard focus when it is clicked, so returning focus after a form closes may behave differently there.
-- [ ] Browser Back and Forward return to the earlier scroll position. This was left to the browser and has not been tested.
-- [ ] Pressing Escape while a dropdown or the date picker is open closes only that control, not the whole form. Not yet tested.
-- [ ] Tested on a real phone, not only a resized desktop window. Work through the six "needs a real device" observations there.
-- [ ] Tested with the system's "reduce motion" setting switched on: menus and forms appear without sliding or fading. So far only the presence of the rule has been checked.
-- [ ] Tested in Windows high-contrast mode: every control is visible and keyboard focus can be followed. So far this rests on the focus indicator being an outline; the mode has not been switched on.
-- [ ] Tested with keyboard only: every action can be reached and used without a mouse.
+- [ ] Tested in at least one browser besides Microsoft Edge. Safari in particular: it does not give a button keyboard focus when it is clicked, so returning focus after a form closes may behave differently there. *December 4: no other desktop browser is installed on the development computer. Safari on George's iPhone is the nearest second browser (section 11).*
+- [x] Browser Back and Forward return to the earlier scroll position. *December 4: scrolled Books to 260px, opened Members (starts at the top), pressed Back (Books returns at 260px), pressed Forward (Members at the top).*
+- [ ] Pressing Escape while a dropdown or the date picker is open closes only that control, not the whole form. *December 4: tried by script, and the result cannot be trusted. A browser with no visible window does not show these pop-ups the way a real one does. George can settle it in under a minute: on Loans, open New checkout, open the Book dropdown with the mouse, press Escape. The form should stay open.*
+- [ ] Tested on a real phone, not only a resized desktop window. Work through section 11.
+- [ ] Tested with the system's "reduce motion" setting switched on: menus and forms appear without sliding or fading. *December 4, emulated: with the setting on, the phone menu is fully open within 40 milliseconds (without it, the menu is still sliding at that point), and card and progress-bar animations are off. The real Windows or iPhone setting has not been switched on.*
+- [ ] Tested in Windows high-contrast mode: every control is visible and keyboard focus can be followed. *December 4, emulated: text, borders, and the focus outline are visible on the Dashboard, Books, and Loans. Three things are not: see finding A11. A real Windows contrast theme has not been switched on.*
+- [x] Tested with keyboard only: every visible link, button, and field can be reached with the Tab key. *December 4: Dashboard 8 of 8, Books 25 of 25, Members 27 of 27, Loans 18 of 18. Nothing hidden receives focus. Opening and closing forms and the menu by keyboard is already covered by `npm run test:ui`.*
+- [x] The page still works when the browser is zoomed to 200% and 400%. *December 4: no page scrolls sideways at 640px or 320px wide, which is what a 1280px window gives at those zoom levels.*
 - [ ] Tested with a screen reader on at least one page. Listen for: each row button announcing its row, each switched-off action announcing why, and focus moving into a form when it opens.
-- [ ] The production build (`npm run build`, then `npm run preview`) works against the backend, including refreshing on a page other than the Dashboard.
+- [ ] The production build (`npm run build`, then `npm run preview`) works against the backend, including refreshing on a page other than the Dashboard. *December 4, without the backend: the full interface test gives the same 212 results on the production build as on the development server, including loading each page directly from its address.*
 - [ ] Automated tests exist for the API layer and at least one form.
 - [ ] `README.md` explains how to run the frontend and backend together.
 - [ ] `DEVELOPMENT_LOG.md` records the integration results, including what failed.
+
+## 11. iPhone checks (George, by hand; no backend needed)
+
+Added December 4, 2026. These settle the "needs a real device" findings and are the project's first test in a second browser, because every browser on an iPhone uses Safari's engine. About 20 minutes.
+
+**What emulation already showed (Microsoft Edge pretending to be a phone, December 4).** At 375, 390, and 430px wide, and at 844px wide in landscape: no page scrolls sideways; the menu opens with links 43px tall; forms open in view with keyboard focus inside. This is a prediction of what the iPhone will show, not a result from one.
+
+**Set-up**
+
+1. Put the iPhone and the computer on the same Wi-Fi network.
+2. On the computer, stop the development server if it is running, then start it so other devices can reach it: `npm run dev -- --host`
+3. If Windows asks whether to allow Node.js through the firewall, allow it for private networks only.
+4. Vite prints a line starting with `Network:`. Type that address into Safari on the iPhone.
+5. When finished, stop the server and start it again without `--host`.
+
+Use this only on a home or other trusted network. Do not write the network address in any project document.
+
+**Record first:** iPhone model, iOS version, date.
+
+| # | Do this | Look for | Settles |
+|---|---|---|---|
+| 1 | Open Dashboard, Books, Members, and Loans, upright and then sideways. | Nothing cut off at the right. No sideways scrolling. In landscape, nothing hidden behind the notch. | Responsive layout |
+| 2 | Tap the menu button. Tap a link. Open the menu again and tap outside it. | The menu opens, navigates, and closes. | Phone menu |
+| 3 | On Books, tap **Add book**, then tap the Title field. | **Does the page zoom in when the field is tapped?** Does it zoom back out afterward? | B11 |
+| 4 | Tap ISBN, then Year. On Members, tap Email. On Loans, New checkout: tap Book, then Due date. | Number keys for ISBN and Year. An email keyboard with @. A picker for the dropdown and for the date. | Form fields |
+| 5 | On Loans, look at the filter tabs. | Can the "Returned" tab be seen? If not, is it obvious that the tabs can be swiped? | B7 |
+| 6 | On Members, tap an email address. Then tap elsewhere. | Does the full address appear? Does it go away? (Addresses are only cut short on phones about 375px wide or narrower, such as an iPhone SE.) | B10 |
+| 7 | Tap Edit, Delete, the "Sample data / Empty state" switch, and the menu button, several times each. | Any missed taps or wrong buttons? These are 30 to 38px tall; Apple suggests 44. | A10 |
+| 8 | On Books, scroll to the bottom and back. | The top bar stays in place. The last record can be reached. Nothing jumps as Safari's address bar hides and returns. | Layout on iOS |
+| 9 | Tap a Dashboard card. Come back. | The card does not stay "lifted" after the tap. | Touch behavior |
+| 10 | Open a form. Close it with Cancel, then with X. | The form opens where it can be seen and closes both ways. | B1, A2 on a phone |
+| 11 | On Books, scroll down, open Members from the menu, then swipe back. | Books returns to where it was. | Back and Forward |
+| 12 | In Safari's **aA** menu, set text to 150%. Look at all four pages. | Nothing overlaps or is cut off. | Text size |
+| 13 | Turn on Dark Mode in iOS and reload. | The page stays light and readable. | Appearance |
+| 14 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 |
+| 15 | *Optional, 5 minutes.* Turn on VoiceOver. On Books, swipe through one row. | "Edit: Pride and Prejudice", not just "Edit". A switched-off button says why. | A3, A5, first screen-reader test |
+| 16 | Take a screenshot of each page. | Save them for the Module 8 presentation. | Evidence |
+
+Write each result in `DEVELOPMENT_LOG.md`: what was seen, not only pass or fail.
