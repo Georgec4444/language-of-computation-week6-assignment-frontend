@@ -1,92 +1,132 @@
 # Module 6 Submission Readiness Checklist
 
 **Project:** Module 6 library application (books, members, loans), MSAI-5523, Lipscomb University
-**Written:** December 4, 2026
-**Deadline:** December 9, 2026
+**Written:** December 4, 2026. **Rewritten the same day** against the official requirements.
+**Due:** Wednesday, December 9, 2026, at 11:59 PM. Presented in Module 8.
 
-## Read this first
+## Where these requirements come from
 
-**The official Module 6 assignment brief is not in this repository, and it was not available when this checklist was written.** This checklist therefore cannot say what the assignment requires beyond what George has stated in recorded development sessions.
+Part A is taken from **the official Canvas assignment instructions as George provided them** on December 4, 2026. George confirmed the same day that the list is complete. Part B records what the instructions do not ask for, so that nobody later mistakes an assumption for a requirement.
 
-It is in three parts, and they should not be confused:
+The document has three parts, and they should not be confused:
 
-- **Part A. Confirmed.** Stated by George in a recorded session. Each item gives its source.
-- **Part B. Not confirmed.** Things an assignment like this often asks for. **Each one must be checked against the official brief.** They are questions, not requirements.
-- **Part C. Recommendations.** Good practice chosen by the team or suggested by the AI assistant. Not requirements.
-
-**First action: George reads the official brief and the grading rubric, then corrects parts A and B.**
+- **Part A. Required deliverables.** From the official instructions.
+- **Part B. Not in the instructions.** Things an assignment like this might ask for, which this one does not. They are not requirements.
+- **Part C. Optional enhancements.** Work the team chose to do beyond the requirements, and further recommendations.
 
 ---
 
-## Part A. Confirmed requirements
+## Part A. Required deliverables
 
-| # | Requirement | Source | State on December 4 |
+"Verified" means checked by command on December 4, 2026.
+
+| # | Requirement | Owner | State on December 4 |
 |---|---|---|---|
-| A1 | The application manages books, members, and loans. | George, November 23, after reading the official brief | Interface built for all three. No real data yet. |
-| A2 | George builds the frontend with React and Vite, in JavaScript. | George, November 23 | Done. |
-| A3 | Asha builds the backend with Python, FastAPI, and PostgreSQL in Docker, in a separate repository. | George, November 23 | In progress. Not yet received. |
-| A4 | The frontend uses the real backend. No invented endpoints and no mock backend. | George's rule, November 23, repeated in every session since | Kept. The frontend contains no API code. |
-| A5 | The deadline is December 9, 2026. | George, December 4 | Five days away. |
+| R1 | A **public** frontend repository named `language-of-computation-week6-assignment-frontend` | George | **Met.** Verified: the name matches exactly and the repository is public. |
+| R2 | The frontend is built with **React and Vite** | George | **Met.** |
+| R3 | A **public** backend repository named `language-of-computation-week6-assignment-backend` | Asha | Not yet visible. Expected December 5 or 6. |
+| R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | In progress. Not yet received. |
+| R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | Not yet received. George's computer runs Windows, so George can try the Windows instructions and report back. |
+| R6 | A library application with **books, members, and loans**, using the **Goodbooks-10k `books.csv`** dataset | Both | **Not met yet.** The interface for all three exists, but it shows labeled sample data, not the dataset. Met only when the frontend shows the backend's real data. |
+| R7 | **GitHub collaborator invitations** | Both | **Not met.** The frontend repository has no collaborator besides George. An invitation sent on November 23, to a GitHub account whose display name is Asha's, was never accepted and has expired. See "R7 needs attention" below. |
+| R8 | The backend is **cloned into a sister folder, never inside the frontend repository** | George | Not yet possible. Prepared: the frontend's parent folder is ready, and the frontend repository contains no backend files (verified). |
+| R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | Not started, by design. The frontend contains no API code, no invented endpoints, and no mock backend (verified). |
+| R10 | **Development on separate feature branches, followed by merging into `main`** | Both | **Met for the work so far.** All frontend work was done on feature branches. Pull request #1 (the interface) was merged into `main` on December 4 with George's approval, after a final verification. Integration will be done on a new feature branch created from `main`, and merged the same way. |
+| R11 | **Both repository links submitted in Canvas, one per line** | George and Asha | Not yet. Draft text is at the end of this document. |
+| R12 | Submitted by **Wednesday, December 9, 11:59 PM** | Both | Five days away. |
 
-Whether A4 is an assignment requirement or a team rule is not recorded. It is kept either way.
+### R7 needs attention
 
-- [ ] A1 works on real data: books, members, and loans can each be listed.
-- [ ] A3 is received, runs in Docker on George's computer, and the frontend is connected to it.
-- [ ] Everything is submitted before the deadline.
+- [ ] Confirm **Asha's GitHub username.** Two GitHub accounts could be Asha's. The expired invitation went to one of them. George is to confirm with Asha which account to use before anything is sent again.
+- [ ] Send a fresh invitation to the frontend repository. Invitations expire after seven days, so it should be accepted soon after it is sent.
+- [ ] Accept Asha's invitation to the backend repository when it arrives.
+- [ ] Verify afterward that each repository lists the other partner as a collaborator.
 
-## Part B. Not confirmed: check each against the official brief
+### R10: how the merge was verified
 
-- [ ] **What exactly is submitted?** A repository link, a file upload, a written report, a video, a live demonstration, or several of these?
-- [ ] **One submission or two?** Does each partner submit, and is the frontend submitted separately from the backend?
-- [ ] **Which operations must work?** Listing only, or also adding, editing, and deleting? Checking out and returning loans?
-- [ ] **Which branch is graded?** If `main`, pull request #1 must be merged first: `main` currently holds no application.
-- [ ] **Must the frontend and backend live in one repository,** or are two acceptable?
-- [ ] **Is a README required, and what must it contain?** Run instructions, screenshots, team roles?
-- [ ] **Are tests required?** Of what kind, and how many?
-- [ ] **Is a reflection or a written summary required?** Of what length?
-- [ ] **Must AI use be disclosed, and in what form?** The development journal records it in detail, but the brief may ask for a specific statement.
-- [ ] **Is deployment required,** or is running on a local computer enough?
-- [ ] **Are there rules about the interface,** such as accessibility, responsive design, or specific pages?
-- [ ] **How is partner work assessed?** Is a statement of who did what required?
-- [ ] **Is there a late policy,** and what should the team do if one half is late?
-- [ ] **Does Module 6 feed the Module 8 presentation directly?** If so, what must be kept?
+Pull request #1 was reviewed for merge readiness on December 4, verified once more, and then merged (`7ceed30`):
 
-## Part C. Recommendations (not requirements)
+| Check | Result |
+|---|---|
+| Conflicts with `main` | None. `main` is fully contained in the feature branch. |
+| GitHub's own verdict | Mergeable, clean |
+| Tests on the branch, run immediately before the merge | Development server: 225 results, 209 passed, 0 failed, 16 observations. Production build: 213 results, 197 passed, 0 failed, 16 observations. Lint and build pass. |
+| Files that should not be committed (`dist`, `test-results`, `node_modules`, `.env`) | None |
+| Secrets, leftover debugging code, API calls, invented endpoints | None found |
+| Reviews or automated checks on GitHub | None exist. George's review is the only review. |
 
-**Before the backend arrives**
+`main` now holds the application. After the merge, `main` and the feature branch were confirmed to contain exactly the same files.
 
-- [ ] Install Docker Desktop on George's computer and confirm `docker run --rm hello-world` works. *Not installed as of December 4.*
-- [x] Approve or reject the Dashboard redesign. *Approved by George and committed December 4.*
-- [ ] Decide whether to merge pull request #1. *George, December 4: not until the official Canvas instructions have been reviewed.*
-- [ ] Send Asha the eight questions in `BACKEND_INTEGRATION_PROCEDURE.md`, phase 0.
-- [ ] Run the iPhone checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11. They need no backend.
+### Required of the frontend at integration (from R6, R8, R9)
 
-**The application**
+- [ ] The backend is cloned into a sister folder beside the frontend.
+- [ ] The backend runs through Docker Compose on George's computer. *Blocked: Docker is not installed.*
+- [ ] `http://localhost:8000/openapi.json` is read and saved, and the frontend's requests are built from it.
+- [ ] Books, members, and loans come from the backend, and the books are the Goodbooks-10k books.
+- [ ] The integration work is done on a feature branch and merged into `main`.
 
-- [ ] Every page shows real data, with loading, empty, and error states.
-- [ ] With the backend stopped, every page says so clearly. No blank pages.
-- [ ] No sample data, preview switches, or "Backend not connected" placeholders remain.
-- [ ] The browser console shows no errors in normal use.
-- [ ] `npm run lint`, `npm run build`, and `npm run test:ui` pass. Every changed result is explained.
+---
 
-**The repository**
+## Part B. Not in the instructions
 
-- [ ] `README.md` explains how to start the backend and the frontend together, from a fresh clone, and its status list is up to date. *The status list on `main` is out of date today.*
-- [ ] A person who has never seen the project can follow the README and reach a working application. Test this from a fresh clone in an empty folder.
-- [ ] `.env` is not committed. `.env.example` is.
-- [ ] No passwords, keys, private addresses, or personal details are in either repository. *The frontend repository is public.*
-- [ ] `main` holds the finished work, and no pull request is left open by accident.
-- [ ] `DEVELOPMENT_LOG.md` covers every session, including what failed.
+George confirmed on December 4 that the instructions as provided are complete. They do not ask for any of the following. They are listed so that the team's own choices are not later mistaken for requirements.
 
-**The partnership**
+**Which operations must work.** The instructions say "books, members, and loans" and do not name individual operations (list, add, edit, delete, check out, return). **The team's goal, set by George: support the appropriate operations that Asha's actual API provides.** In practice:
 
-- [ ] George and Asha have run the finished application together at least once.
-- [ ] George and Asha agree on what will be said about who did what.
-- [ ] Asha has read what the frontend journal says about the backend and about Asha, and agrees it is fair.
+- [ ] Every operation the backend's specification offers for books, members, and loans is listed (integration checklist, section 2).
+- [ ] The interface supports each of them, or the reason it does not is written down.
+- [ ] Anything the interface offers today that the specification does not is removed, not faked.
 
-**Known limits to state openly in the submission**
+**Not asked for by the instructions:** automated tests; a statement about AI use; a written reflection; deployment (the instructions use a `localhost` address); rules about accessibility or responsive design; a required layout for the frontend README. Where the team does any of these, it is an optional enhancement (Part C).
 
-- Tested by script in Microsoft Edge only. No other desktop browser is installed on the development computer.
-- Not tested with a screen reader.
-- Eight findings from November 30 are still open, and two were added on December 4, one of which is partly fixed (`INTEGRATION_TESTING_CHECKLIST.md`, section 8).
-- The purple and gold are approximations of Lipscomb's colors, not confirmed official values.
+**Handling ten thousand books.** The instructions require the Goodbooks-10k dataset. They do not say how the interface should present it. The Books page must page and search through the backend, in whatever way the backend's specification provides. See `BACKEND_INTEGRATION_PROCEDURE.md`, phase 3.
+
+---
+
+## Part C. Optional enhancements (not required)
+
+None of the following appears in the official instructions. They were chosen by the team or recommended by the AI assistant. If time runs short, required deliverables in Part A come first.
+
+**Already done**
+
+- An interface test that drives a real browser (`npm run test:ui`): 225 results.
+- Twelve usability and accessibility fixes, and responsive layouts from 320px to 1920px wide.
+- Keyboard access, a skip link, contrast checks, a reduced-motion rule.
+- A redesigned Dashboard.
+- Reusable loading, error, and delete-confirmation pieces.
+- A permanent development journal, an integration checklist, an integration procedure, and an evidence index for Module 8.
+
+**Recommended, not required**
+
+- [ ] Run the iPhone checks (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+- [ ] Settle the open findings, or state them as known limits.
+- [ ] Automated tests for the API layer.
+- [ ] Loading, empty, and error states on every page; a clear message when the backend is stopped.
+- [ ] Test the README from a fresh clone in an empty folder.
+- [ ] George and Asha run the finished application together at least once.
+- [ ] Asha reads what the frontend journal says about the backend and about Asha.
+- [ ] No passwords, keys, private addresses, or personal details in either repository. Both are public.
+
+**Known limits to state openly**
+
+- Tested by script in Microsoft Edge only.
+- Not tested with a screen reader or on a real phone.
+- Ten findings are open, one of them partly fixed (`INTEGRATION_TESTING_CHECKLIST.md`, section 8).
+- The purple and gold are approximations of Lipscomb's colors.
+
+---
+
+## Draft Canvas submission
+
+Two links, one per line, as the instructions require. The second line cannot be completed until the backend repository exists.
+
+```
+https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend
+https://github.com/<backend owner>/language-of-computation-week6-assignment-backend
+```
+
+Before submitting:
+
+- [ ] Both links open in a private browser window (proves both are public).
+- [ ] `main` in both repositories holds the finished work.
+- [ ] Following both READMEs from a fresh clone produces a working application.

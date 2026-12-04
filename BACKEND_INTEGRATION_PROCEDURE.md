@@ -1,11 +1,28 @@
 # Backend Integration Procedure
 
 **Project:** Module 6 library application (books, members, loans), MSAI-5523, Lipscomb University
-**Written:** December 4, 2026, before the backend repository was received
-**Deadline:** December 9, 2026
+**Written:** December 4, 2026, before the backend repository was received. Revised the same day against the official assignment requirements.
+**Deadline:** Wednesday, December 9, 2026, 11:59 PM
 **Backend expected:** Saturday, December 5, or Sunday, December 6
 
 This is the working order for the day the backend arrives. It turns the 16-step list in `INTEGRATION_TESTING_CHECKLIST.md` into actions with commands, stop points, and a time budget. The checklist remains the place where each check is ticked.
+
+## What the official requirements fix in advance
+
+These come from the official Canvas instructions as George provided them on December 4. George confirmed the list is complete. They are requirements of the assignment, not guesses about Asha's code.
+
+| Requirement | What it means for this procedure |
+|---|---|
+| The backend repository is public and named `language-of-computation-week6-assignment-backend` | The clone command in phase 1 uses that name. Only the owner's GitHub username is still a placeholder. |
+| The backend is cloned into a **sister folder, never inside the frontend repository** | Phase 1 starts in the folder that *contains* the frontend, and checks the result. |
+| **FastAPI** | FastAPI publishes its specification and an interactive documentation page itself. Nothing has to be written by hand to get them. |
+| The specification is at **`http://localhost:8000/openapi.json`** | Phase 2 uses that address. The backend therefore answers on port 8000 of this computer. |
+| **PostgreSQL in Docker**, started through **`docker-compose.yml`** | Docker Desktop must be installed first. The database runs in a container; nothing is installed for PostgreSQL itself. |
+| The backend **README has Windows and Mac startup instructions** | George follows the Windows instructions exactly and reports anything that does not work as written. |
+| The books come from the **Goodbooks-10k `books.csv`** dataset | About ten thousand books. That raises questions about paging and search that the sample data never did (phase 3). |
+| **Feature branches, then merge into `main`** | Integration is done on its own feature branch and merged when George approves. |
+
+Still unknown until the backend arrives, and not guessed here: every endpoint path, every field name, how lists are paged, how errors are reported, and what rules the backend enforces.
 
 ## Rules that do not change
 
@@ -34,43 +51,85 @@ This is the working order for the day the backend arrives. It turns the 16-step 
 - [x] The Dashboard redesign is decided. *Approved and committed December 4.*
 - [x] The interface checks no longer depend on particular sample records. *Done December 4.*
 - [x] Loading, error, and delete-confirmation pieces are built. *Done December 4; see "Reusable pieces already built".*
-- [ ] Decide when pull request #1 is merged (see "Branch plan" below).
+- [x] Pull request #1 is merged into `main`. *Done December 4 (`7ceed30`), with George's approval, after a final verification.*
+- [ ] **Collaborator invitations.** The assignment requires them. *Checked December 4: the frontend repository has no collaborator besides George, and an invitation sent November 23 has expired.* Confirm Asha's GitHub username, send a new invitation, and accept the one for the backend repository when it comes.
+- [ ] Check that nothing else on this computer is using port 8000 (the backend) or port 5432 (PostgreSQL's usual port, if the backend's Compose file publishes it):
+  ```
+  Get-NetTCPConnection -LocalPort 8000,5432 -State Listen -ErrorAction SilentlyContinue
+  ```
+  No output means both are free. *Checked December 4: both free.*
 
 **Questions Asha can answer before the code is finished** (send these now; none of them assume how the backend is built)
 
-- [ ] Where will the repository be, and will George have access (public, or an invitation)?
+- [ ] What is the GitHub username that owns the backend repository, and which username should be invited to the frontend repository?
 - [ ] Which branch should be used?
-- [ ] What is the exact command to start it, and what does it need first (an environment file, a database set-up step, sample data)?
-- [ ] Which address and port does it listen on?
-- [ ] Does the backend allow requests from a browser page served at `http://localhost:5173`? If not, the frontend will use a Vite development proxy.
-- [ ] Is there a way to load a known set of sample data, and to reset it?
+- [ ] Besides Docker Desktop, does starting it need anything first (an environment file, a set-up step, a download of `books.csv`)?
+- [ ] Is `books.csv` loaded into PostgreSQL automatically on first start? About how long does that take?
+- [ ] Does the backend allow requests from a browser page served at `http://localhost:5173`? If not, the frontend will use a Vite development proxy, and nothing needs to change in the backend.
+- [ ] Are there sample members and loans, or do those start empty? Is there a way to reset the database to a known state?
 - [ ] Is the API finished, or will endpoints still change before December 9? If they may change, which parts are stable?
 - [ ] Does anything need a login or a key?
+- [ ] With about ten thousand books, does the books list come back in pages, and does the backend do the searching?
 
 ---
 
 ## Phase 1. Receive and run the backend (about 1 hour)
 
+**1. Clone into the sister folder.** Start in the folder that *contains* the frontend folder, not inside the frontend.
+
 ```
 cd <the folder that contains week6-assignment-frontend>
-git clone <backend-repository-url> week6-assignment-backend
+git clone https://github.com/<backend owner>/language-of-computation-week6-assignment-backend.git week6-assignment-backend
 cd week6-assignment-backend
 git log -1 --format="%H %ad"        # record this commit
 ```
 
-- [ ] Read the backend README from top to bottom before running anything.
-- [ ] Start the backend exactly as its README says.
-- [ ] Open the backend's interactive documentation page in a browser.
-- [ ] Use that page to call one "list" endpoint by hand. Confirm it answers.
+The result must look like this, with the two folders side by side:
 
-**Stop point.** If the backend does not start or does not answer, stop here. Send Asha the command used, the full error text, and the commit. Do not work around it.
+```
+language-of-computation/
+├── week6-assignment-frontend/   (this repository)
+└── week6-assignment-backend/    (Asha's repository)
+```
+
+- [ ] `git -C ../week6-assignment-frontend status` shows nothing new. If the backend folder appears there as an untracked folder, it was cloned in the wrong place: move it out before doing anything else.
+
+**2. Read, then start.**
+
+- [ ] Read the backend README from top to bottom before running anything. Follow its **Windows** instructions.
+- [ ] Confirm the repository has a `docker-compose.yml` (the assignment requires one).
+- [ ] Docker Desktop is running ("Engine running" in its window).
+- [ ] Start the backend exactly as its README says. With a Compose file that is normally `docker compose up`, but the README's command is the one to use.
+- [ ] In a second terminal, in the backend folder, `docker compose ps` lists the containers. Expect at least the FastAPI service and the PostgreSQL database, each shown as running. Record their names.
+- [ ] The first start may take a while: Docker downloads the PostgreSQL image, builds the backend, and the backend may load the Goodbooks-10k `books.csv` into the database. Wait for the log to settle before judging it.
+
+**3. Confirm each layer answers.**
+
+- [ ] **FastAPI:** `http://localhost:8000/openapi.json` opens in a browser and shows the specification.
+- [ ] **FastAPI's documentation page:** by default this is `http://localhost:8000/docs`. If the README gives a different address, use that.
+- [ ] **PostgreSQL, through the API:** use the documentation page to call one endpoint that lists books. Records come back, and they look like Goodbooks-10k books. This proves the database is running, is loaded, and is reachable from FastAPI. The frontend never talks to PostgreSQL directly, so no database tool is needed.
+- [ ] Stop the backend the way the README says, start it again, and call the same endpoint. The data is still there.
+
+**Things that commonly go wrong on Windows** (to recognize, not to fix in Asha's repository)
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| "docker: command not found", or "cannot connect to the Docker daemon" | Docker Desktop is not installed or not running | Start Docker Desktop and wait for "Engine running" |
+| "port is already allocated" for 8000 or 5432 | Another program is using the port | Find it with the command in phase 0 and close it. Do not edit the Compose file. |
+| A script inside a container fails with "\r: command not found" or "no such file or directory" | Git converted line endings to the Windows style when cloning | Report it to Asha with the exact message. It is fixed in the backend repository, not locally. |
+| The API starts, then fails to connect to the database | The database was not ready yet | Wait and try again; if it persists, send Asha the log |
+| The book list is empty | The dataset was not loaded | Check the README for a loading step; otherwise report it |
+
+**Do not run `docker compose down -v`** unless the README says to. The `-v` deletes the database's stored data.
+
+**Stop point.** If the backend does not start or does not answer, stop here. Send Asha the command used, the full error text, the output of `docker compose ps`, and the commit. Do not work around it, and do not edit the backend.
 
 ## Phase 2. Capture the contract (about 30 minutes)
 
 ```
 cd ../week6-assignment-frontend
 mkdir api-contract
-curl <backend-address>/openapi.json -o api-contract/openapi-<date>-<backend-commit>.json
+curl http://localhost:8000/openapi.json -o api-contract/openapi-<date>-<backend-commit>.json
 ```
 
 List what the specification contains, without interpreting it:
@@ -89,23 +148,39 @@ node -e "const s=require('./api-contract/<file>.json');for(const[p,m]of Object.e
 - [ ] Settle findings B4 (years), B5 (search), B6 (tab counts), and B8 (due dates), which all depend on backend behavior.
 - [ ] Confirm how the browser reaches the backend (backend setting or Vite proxy; see "Vite proxy plan") and test it: one request from the running frontend must succeed with no browser security error.
 - [ ] Agree the test data both partners will use.
+- [ ] **Decide how the interface handles about ten thousand books.** The sample data had eight, so the Books page shows every record at once and searches in the browser. Read from the specification, without assuming:
+  - Does the books endpoint return everything, or a page at a time? If pages, how is the next page requested, and is a total given?
+  - Does the backend search and sort, or must the browser?
+  - Which of the dataset's columns does the backend return? Compare them with what the Books page shows today (title, author, ISBN, year, availability). A column the backend does not return is removed from the page or requested from Asha. It is not filled in.
+  - How are missing values returned? Real catalog data has gaps that the sample data did not.
+  - Where does "availability" come from? It is not part of a book catalog file, so it can only come from the backend's loans.
+  
+  If the list is not paged by the backend, showing ten thousand rows at once will be slow. Say so to Asha before building around it.
 
 **Stop point.** Write the answers into the checklist before writing code. Record anything unresolved as an open question, not a guess.
 
 ## Phase 4. Connect, reading first (about 4 to 6 hours)
 
-**Branch.** Create `feature/backend-integration` from the branch that holds the approved interface (see "Branch plan").
+**Branch.** Create `feature/backend-integration` from `main` (George's decision, December 4). `main` holds the approved interface.
+
+```
+git checkout main
+git pull
+git checkout -b feature/backend-integration
+```
 
 1. [ ] Save the "before" record: copy `test-results/ui-check-results.json` somewhere safe.
 2. [ ] Add `.env.example` with one variable for the backend address (for example `VITE_API_BASE_URL`; this is a frontend name, not a backend one). The real `.env` is already ignored by Git.
 3. [ ] Build one API module that holds every request. Paths, methods, and field names are copied from the saved specification.
 4. [ ] Make the "Backend not connected" indicator reflect a real request.
-5. [ ] **Books list** shows real records, with loading, empty, and error states. Compare three records by eye against the backend's documentation page.
+5. [ ] **Books list** shows real records, with loading, empty, and error states. Compare three records by eye against the backend's documentation page. With about ten thousand books, the list is loaded a page at a time and searched through the backend, using exactly the paging and search the specification provides (decided in phase 3). The current "show everything, search in the browser" code is replaced, not stretched.
 6. [ ] **Stop point: review the Books list with George before going on.** It proves the connection, the field names, and the error handling.
 7. [ ] Members list, then Loans list, then Dashboard counts, the same way.
 8. [ ] Stop the backend. Every page must show a clear "cannot reach the server" message.
 
 ## Phase 5. Turn on changes (about 4 to 6 hours)
+
+The instructions do not name which operations must work. **The goal is to support the appropriate operations that Asha's actual API provides.** The list below is what the interface was designed for; the specification decides which of them exist. An operation the specification does not offer is removed from the interface, and one it offers that is not listed here is added.
 
 One action at a time, in this order. After each: do it in the interface, confirm it in the backend's documentation page, refresh the browser, confirm it is still there.
 
@@ -133,10 +208,40 @@ Work through `SUBMISSION_READINESS.md`.
 
 ## Time plan
 
-| If the backend arrives | Dec 5 (Sat) | Dec 6 (Sun) | Dec 7 (Mon) | Dec 8 (Tue) | Dec 9 (Wed, deadline) |
-|---|---|---|---|---|---|
-| Saturday | Phases 1 to 3, start 4 | Finish 4 | Phase 5 | Phase 6 | Phase 7, spare time |
-| Sunday | — | Phases 1 to 3, start 4 | Finish 4, start 5 | Finish 5, phase 6 | Phase 7, no spare time |
+The deadline is Wednesday, December 9, at 11:59 PM. The plan aims to submit earlier that day, so that a last-minute problem is not a missed deadline.
+
+**Priorities.** Priority 1 is a required deliverable (`SUBMISSION_READINESS.md`, Part A). Priority 2 protects quality. Priority 3 is optional.
+
+**Before the backend arrives (Friday, December 4, and Saturday morning)**
+
+| Priority | Task | Who | About |
+|---|---|---|---|
+| 1 | Install WSL 2 and Docker Desktop; confirm `docker run --rm hello-world` | George | 45 minutes and one restart |
+| 1 | Confirm Asha's GitHub username; send the collaborator invitation | George | 5 minutes |
+| 2 | Send Asha the questions in phase 0 | George | 5 minutes |
+| 1 | Merge pull request #1 into `main` | Done December 4 | — |
+| 3 | iPhone checks | George | 20 minutes |
+
+**If the backend arrives Saturday, December 5**
+
+| Day | Priority 1 | Priority 2 |
+|---|---|---|
+| Sat | Phases 1 to 3: clone into the sister folder, start with Docker Compose, save `openapi.json`, settle open questions. Start phase 4: Books list from real data. | — |
+| Sun | Finish phase 4: Members, Loans, Dashboard counts. "Cannot reach the server" message. | Loading and empty states on every page |
+| Mon | Phase 5: the operations the instructions require. | Validation messages; confirmation before delete |
+| Tue | Phase 6: remove sample data and preview pieces; README for running both halves; merge the integration branch into `main`. Run the finished application with Asha. | Rewrite the remaining checks; fresh-clone test; iPhone and contrast-theme checks |
+| Wed | Submit both links in Canvas by midday. | Spare time |
+
+**If the backend arrives Sunday, December 6**
+
+| Day | Priority 1 | Priority 2 |
+|---|---|---|
+| Sun | Phases 1 to 3. Start phase 4: Books list from real data. | — |
+| Mon | Finish phase 4. Start phase 5. | Loading, empty, and error states |
+| Tue | Finish phase 5. Start phase 6: remove sample data and preview pieces. | Validation messages |
+| Wed | Finish phase 6 by mid-afternoon: README, merge into `main`, run with Asha. **Stop changing code at 6 PM. Submit by 8 PM.** | Whatever fits before 6 PM |
+
+A Sunday arrival leaves no spare day. Priority 2 items are done only after the day's priority 1 items are finished and reviewed.
 
 The estimates total 13 to 18 hours of work. They are estimates: nothing in this project has been measured against a real backend yet. Preparation on December 4 (record-independent checks, and the loading, error, and confirmation pieces) took some of phases 4 to 6 off that total, perhaps bringing it to 9 to 13 hours. That is also an estimate.
 
@@ -144,7 +249,7 @@ The estimates total 13 to 18 hours of work. They are estimates: nothing in this 
 
 1. Automated tests for the API module beyond one or two.
 2. Second-browser and screen-reader testing.
-3. Edit and delete, keeping add. *Check the official assignment brief before cutting anything in phase 5: what is required there has not been confirmed in this repository.*
+3. Among the operations the backend provides, the ones least central to a library: editing and deleting before adding, and adding before checking out and returning. The instructions do not name required operations, so this is a judgment, to be made with George and stated in the README.
 
 What is never cut: reading real data on all three pages, honest error messages, and an accurate README.
 
@@ -191,7 +296,7 @@ export default defineConfig(({ mode }) => {
 **Three decisions to make from the real backend, not before:**
 
 1. **The prefix.** If every path in `openapi.json` already starts with one common segment, that segment is the prefix and no rewrite is needed. If the paths have nothing in common, choose a prefix of the frontend's own and switch on the rewrite line so the backend never sees it.
-2. **The target.** The backend's address and port, from its README. It goes in `.env` as `BACKEND_PROXY_TARGET` and is documented in `.env.example`.
+2. **The target.** The official requirements put the specification at `http://localhost:8000/openapi.json`, so the target is expected to be `http://localhost:8000`. Confirm it against the backend's README. It goes in `.env` as `BACKEND_PROXY_TARGET` and is documented in `.env.example`.
 3. **Whether to fix it in the backend instead.** If Asha prefers to allow `http://localhost:5173` in the backend, that is equally valid, and then this proxy is not added. That is Asha's choice to make in Asha's repository.
 
 **Limits to know about.**
@@ -230,6 +335,6 @@ Two things are still open from November 30, and both affect where integration st
 | Open item | Recommended | Why |
 |---|---|---|
 | The Dashboard redesign and refinements | **Settled December 4.** George approved it after a visual review. It is committed and in pull request #1. | — |
-| Pull request #1: the whole interface, open since November 23, not merged | Merge it into `main` before integration starts | `main` currently holds only the project setup and the documents. Anyone opening the repository sees no application. Integration then gets its own, smaller pull request. |
+| Pull request #1: the whole interface, open since November 23 | Merge it into `main` before integration starts. *Done.* | The official requirements say work is developed on feature branches and then merged into `main`. `main` currently holds only the project setup and the documents, so anyone opening the repository sees no application. Integration then gets its own feature branch and its own, smaller pull request. |
 
-**George's decision, December 4:** pull request #1 is not to be merged until the official assignment instructions have been reviewed and merging is confirmed to be appropriate.
+**Settled December 4.** The official instructions call for merging into `main`. Pull request #1 was reviewed, verified once more, and merged with George's approval (`7ceed30`). **When the backend arrives, a separate integration feature branch is created from `main`** (George's decision). The `feature/library-ui-layout` branch is kept and not used further.
