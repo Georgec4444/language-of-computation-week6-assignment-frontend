@@ -90,6 +90,11 @@ async function getJson(path, opts) {
 
 const results = []
 const consoleMsgs = []
+// Groups of checks that were left out of this run on purpose, with the reason.
+const skipped = []
+// The browser's own version string, saved with the results so that two runs
+// can be told apart when a measurement changes and the code has not.
+let browserVersion = 'unknown'
 const rec = (area, name, status, detail = '', needs) =>
   results.push({ area, name, status, detail: typeof detail === 'string' ? detail : JSON.stringify(detail), ...(needs ? { needs } : {}) })
 
@@ -116,7 +121,7 @@ const contrastOnWhite = (css) => {
 }
 
 try {
-  await getJson('/json/version')
+  browserVersion = (await getJson('/json/version')).Browser || 'unknown'
   const target = await getJson('/json/new?about:blank', { method: 'PUT' })
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((res, rej) => {
@@ -317,28 +322,62 @@ try {
     await ev(`T.set(T.q('.search__input'),${JSON.stringify(q)}); await T.tick()`)
     return ev(`return {rows:T.rows(),cards:T.qa('.member-card').length,empty:T.empty(),foot:T.foot(),msg:T.q('.empty-state__message')?.textContent||null}`)
   }
+  // The checks below do not name particular records. They read whatever
+  // records the page shows, work out what a search or a form should give for
+  // those records, and compare that with what the page does. They therefore
+  // keep working when the sample data is replaced by real data.
+  const lower = (s) => String(s ?? '').toLowerCase()
+  const countMatches = (records, q, fields) => {
+    const t = q.trim().toLowerCase()
+    return records.filter((r) => fields.some((f) => lower(r[f]).includes(t))).length
+  }
+  const words = (s) => String(s ?? '').split(/\s+/).filter(Boolean)
+  const NO_MATCH = 'zzqxj'
+  // Filled in by the Books and Members sections, used by the Loans section.
+  let availableBooks = null
+  let activeMembers = null
+
   await section('books', async () => {
     await goto('/books')
+    const books = await ev(`return T.qa('.data-table tbody tr').map(tr=>({title:tr.querySelector('.cell-primary__title').textContent,author:tr.querySelector('.cell-primary__sub').textContent,isbn:tr.children[1].textContent.trim(),year:tr.children[2].textContent.trim(),availability:tr.children[3].textContent.trim()}))`)
+    const total = books.length
+    availableBooks = books.filter((b) => !/all on loan/i.test(b.availability)).length
     const b0 = await ev(`return {rows:T.rows(),foot:T.foot(),banner:!!T.q('.notice--gold')}`)
-    expect('books', 'catalog shows 8 sample rows with sample-data notice', b0.rows === 8 && b0.banner, b0)
-    for (const [q, n, why] of [['austen', 1, 'author'], ['MOBY', 1, 'case-insensitive title'], ['9780142437247', 1, 'full ISBN'], ['97801414', 4, 'partial ISBN'], ['  jane  ', 2, 'extra spaces trimmed']]) {
+    expect('books', 'catalog shows its records, the count under the table agrees, and the sample-data notice is shown', total > 0 && b0.rows === total && (b0.foot || '').includes(`${total} of ${total}`) && b0.banner, b0)
+    const F = ['title', 'author', 'isbn']
+    const first = books[0]
+    const second = books[Math.min(1, total - 1)]
+    const third = books[Math.min(2, total - 1)]
+    const longestWord = (s) => words(s).sort((a, b) => b.length - a.length)[0] || ''
+    const bookSearches = [
+      [words(first.author).pop().toLowerCase(), "an author's surname"],
+      [longestWord(second.title).toUpperCase(), 'a title word typed in capitals'],
+      [third.isbn, 'a full ISBN'],
+      [first.isbn.slice(0, 8), 'the first eight characters of an ISBN'],
+      [`  ${words(first.author)[0].toLowerCase()}  `, 'a first name with extra spaces around it'],
+    ]
+    for (const [q, why] of bookSearches) {
+      const want = countMatches(books, q, F)
       const r = await search(q)
-      expect('books', `search "${q}" (${why}) -> ${n}`, r.rows === n, r.foot)
+      expect('books', `search by ${why} finds every matching record and no others`, want > 0 && r.rows === want, { query: q, expected: want, found: r.rows, foot: r.foot })
     }
-    const z = await search('zzz')
-    expect('books', 'search with no match shows a clear message', z.rows === 0 && z.empty === 'No matching books' && z.msg.includes('zzz'), z)
+    const z = await search(NO_MATCH)
+    expect('books', 'search with no match shows a clear message', countMatches(books, NO_MATCH, F) === 0 && z.rows === 0 && z.empty === 'No matching books' && z.msg.includes(NO_MATCH), z)
     // How search should behave is decided with the backend (it may search on the server).
-    note('books', 'search "978-0-14-143951-8" (ISBN typed with hyphens) rows found', (await search('978-0-14-143951-8')).rows, 'backend')
-    note('books', 'search "1813" (publication year) rows found', (await search('1813')).rows, 'backend')
-    note('books', 'search "jane austen pride" (words from two fields) rows found', (await search('jane austen pride')).rows, 'backend')
+    const hyphenated = `${first.isbn.slice(0, 3)}-${first.isbn.slice(3)}`
+    note('books', 'search for an ISBN typed with a hyphen: rows found', { query: hyphenated, rows: (await search(hyphenated)).rows }, 'backend')
+    const plainYear = (books.find((b) => /^\d+$/.test(b.year)) || {}).year
+    note('books', 'search for a publication year: rows found', plainYear ? { query: plainYear, rows: (await search(plainYear)).rows } : 'no record with a plain year in the current data', 'backend')
+    const twoFields = `${first.author} ${words(first.title)[0]}`.toLowerCase()
+    note('books', 'search with words from two fields (author and title): rows found', { query: twoFields, rows: (await search(twoFields)).rows }, 'backend')
     const cleared = await search('')
-    expect('books', 'clearing search restores all rows', cleared.rows === 8)
+    expect('books', 'clearing search restores all rows', cleared.rows === total)
 
     await ev(`T.btn('Empty state').click(); await T.tick()`)
     const e = await ev(`return {empty:T.empty(),rows:T.rows(),banner:!!T.q('.notice--gold'),pressed:T.btn('Empty state').getAttribute('aria-pressed'),searchDisabled:T.q('.search__input').disabled}`)
     expect('books', 'Empty state toggle shows "No books to show"', e.empty === 'No books to show' && e.rows === 0 && !e.banner && e.pressed === 'true', e)
     await shot('books-empty-1440')
-    await ev(`T.set(T.q('.search__input'),'moby'); await T.tick()`)
+    await ev(`T.set(T.q('.search__input'),${JSON.stringify(longestWord(second.title))}); await T.tick()`)
     const emptyMsg = await ev(`return T.empty()`)
     expect('books', 'empty state with a typed search still says "No books to show"', emptyMsg === 'No books to show', emptyMsg)
     await ev(`T.set(T.q('.search__input'),''); T.btn('Sample data').click(); await T.tick()`)
@@ -352,7 +391,7 @@ try {
     expect('books', 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
     await key('Enter', 13, '\r')
     const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows()}`)
-    expect('books', 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 8, afterEnter)
+    expect('books', 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === total, afterEnter)
     await key('Escape', 27)
     const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
     expect('books', 'Escape closes the form', afterEsc.open === false)
@@ -364,17 +403,27 @@ try {
     expect('books', 'Cancel closes the form', closed.panel === false)
     expect('books', 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
 
-    await ev(`T.qa('.data-table tbody tr')[3].querySelector('button').click(); await T.tick()`)
+    // Edit a row from the middle of the list, and compare the form with what that row shows.
+    const k = Math.min(3, total - 1)
+    await ev(`T.qa('.data-table tbody tr')[${k}].querySelector('button').click(); await T.tick()`)
     const ed = await ev(`return T.panel()`)
-    expect('books', 'Edit pre-fills the form with that row', ed.title === 'Edit book' && ed.values[0] === 'The Adventures of Huckleberry Finn' && ed.values[1] === 'Mark Twain' && ed.values[2] === '9780143107323' && ed.values[3] === '1884', ed)
-    await ev(`T.qa('.data-table tbody tr')[6].querySelector('button').click(); await T.tick()`)
-    const od = await ev(`return {form:T.panel().values[3],table:T.qa('.data-table tbody tr')[6].children[2].textContent}`)
-    note('books', 'The Odyssey year: table vs edit form', od, 'backend')
+    const row = books[k]
+    // The year is compared only when the table shows it as a plain number (see finding B4).
+    const yearOk = !/^\d+$/.test(row.year) || ed.values[3] === row.year
+    expect('books', 'Edit pre-fills the form with that row', ed.title === 'Edit book' && ed.values[0] === row.title && ed.values[1] === row.author && ed.values[2] === row.isbn && yearOk, { form: ed.values, row })
+    // A year the table does not show as a plain number (for example a year before year 1).
+    const odd = books.findIndex((b) => !/^\d+$/.test(b.year))
+    if (odd >= 0) {
+      await ev(`T.qa('.data-table tbody tr')[${odd}].querySelector('button').click(); await T.tick()`)
+      note('books', 'a year the table does not show as a plain number: table vs edit form', { form: (await ev(`return T.panel().values[3]`)), table: books[odd].year }, 'backend')
+    } else {
+      note('books', 'a year the table does not show as a plain number: table vs edit form', 'no such record in the current data', 'backend')
+    }
     await ev(`T.q('.icon-btn[aria-label="Close form"]').click(); await T.tick()`)
     expect('books', 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
 
     const del = await ev(`const b=T.qa('.data-table tbody tr')[0].querySelectorAll('button')[1]; b.click(); await T.tick(); return {rows:T.rows(),aria:b.getAttribute('aria-disabled'),title:b.title,text:b.textContent.trim(),native:b.disabled}`)
-    expect('books', 'Delete is disabled and does nothing', del.rows === 8 && del.aria === 'true' && del.title.length > 0, del)
+    expect('books', 'Delete is disabled and does nothing', del.rows === total && del.aria === 'true' && del.title.length > 0, del)
 
     // Is the form visible when Edit is clicked far down the page?
     for (const [w, h] of [[1280, 700], [1440, 800], [1920, 800]]) {
@@ -408,13 +457,27 @@ try {
   // ------------------------------------------------------------ MEMBERS
   await section('members', async () => {
     await goto('/members')
-    expect('members', 'directory shows 6 sample cards with notice', (await ev(`return T.qa('.member-card').length`)) === 6 && (await ev(`return !!T.q('.notice--gold')`)))
-    for (const [q, n, why] of [['priya', 1, 'name'], ['OKAFOR', 1, 'case-insensitive'], ['example.edu', 6, 'email domain'], ['hannah.lee@', 1, 'email']]) {
+    const members = await ev(`return T.qa('.member-card').map(c=>({name:c.querySelector('.member-card__name').textContent,email:c.querySelector('.member-card__email').textContent,status:(c.querySelector('.badge')?.textContent||'').trim()}))`)
+    const total = members.length
+    activeMembers = members.filter((m) => /^active$/i.test(m.status)).length
+    expect('members', 'directory shows its member cards with the sample-data notice', total > 0 && (await ev(`return !!T.q('.notice--gold')`)), `${total} cards`)
+    const MF = ['name', 'email']
+    const m1 = members[Math.min(1, total - 1)]
+    const mLate = members[Math.max(0, total - 2)]
+    const mLast = members[total - 1]
+    const memberSearches = [
+      [words(m1.name)[0].toLowerCase(), 'a first name'],
+      [words(mLate.name).pop().toUpperCase(), 'a surname typed in capitals'],
+      [members[0].email.split('@')[1], 'an email domain'],
+      [mLast.email.split('@')[0] + '@', 'the first part of an email address'],
+    ]
+    for (const [q, why] of memberSearches) {
+      const want = countMatches(members, q, MF)
       const r = await search(q)
-      expect('members', `search "${q}" (${why}) -> ${n}`, r.cards === n, r.foot)
+      expect('members', `search by ${why} finds every matching member and no others`, want > 0 && r.cards === want, { query: q, expected: want, found: r.cards, foot: r.foot })
     }
-    const z = await search('nobody')
-    expect('members', 'search with no match shows a clear message', z.cards === 0 && z.empty === 'No matching members', z)
+    const z = await search(NO_MATCH)
+    expect('members', 'search with no match shows a clear message', countMatches(members, NO_MATCH, MF) === 0 && z.cards === 0 && z.empty === 'No matching members', z)
     await search('')
     await ev(`T.btn('Empty state').click(); await T.tick()`)
     expect('members', 'Empty state toggle shows "No members to show"', (await ev(`return T.empty()`)) === 'No members to show')
@@ -423,24 +486,24 @@ try {
     await ev(`T.btn('Add member').click(); await T.tick()`)
     const a = await ev(`return T.panel()`)
     expect('members', 'Add member opens an empty, disabled form', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled && a.notice, a)
-    await ev(`T.qa('.member-card')[1].querySelector('.member-card__actions button').click(); await T.tick()`)
+    await ev(`T.qa('.member-card')[${Math.min(1, total - 1)}].querySelector('.member-card__actions button').click(); await T.tick()`)
     const ed = await ev(`return T.panel()`)
-    expect('members', 'Edit pre-fills name and email', ed.title === 'Edit member' && ed.values[0] === 'Priya Raman' && ed.values[1] === 'priya.raman@example.edu', ed)
+    expect('members', 'Edit pre-fills name and email', ed.title === 'Edit member' && ed.values[0] === m1.name && ed.values[1] === m1.email, { form: ed.values, card: m1 })
     await ev(`T.btn('Cancel').click(); await T.tick()`)
     const rm = await ev(`const b=T.qa('.member-card')[0].querySelectorAll('.member-card__actions button')[1]; b.click(); await T.tick(); return {cards:T.qa('.member-card').length,aria:b.getAttribute('aria-disabled')}`)
-    expect('members', 'Remove is disabled and does nothing', rm.cards === 6 && rm.aria === 'true', rm)
+    expect('members', 'Remove is disabled and does nothing', rm.cards === total && rm.aria === 'true', rm)
 
     // Real mouse hover on the email
     const box = await ev(`const r=T.q('.member-card__email-wrap').getBoundingClientRect(); return {x:r.left+20,y:r.top+r.height/2}`)
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y })
     await sleep(350)
     const tip = await ev(`const t=T.q('.member-card__email-tip'); const cs=getComputedStyle(t); const r=t.getBoundingClientRect(); return {visibility:cs.visibility,opacity:cs.opacity,text:t.textContent,insideViewport:r.right<=window.innerWidth&&r.left>=0}`)
-    expect('members', 'email tooltip appears on real mouse hover', tip.visibility === 'visible' && tip.text === 'jordan.ellis@example.edu', tip)
+    expect('members', 'email tooltip appears on real mouse hover', tip.visibility === 'visible' && tip.text === members[0].email, tip)
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 })
     for (const w of [1440, 1280, 1024, 375]) {
       await vp(w, 900)
       await sleep(200)
-      note('members', `emails cut off with "..." at ${w}px (of 6)`, await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`), 'device')
+      note('members', `emails cut off with "..." at ${w}px`, `${await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`)} of ${total}`, 'device')
     }
     await vp(1440, 900)
     note('members', 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`), 'human')
@@ -450,37 +513,62 @@ try {
   await section('loans', async () => {
     await goto('/loans')
     const tabs = async () => ev(`return T.qa('.tabs__tab').map(t=>({label:t.childNodes[0].textContent.trim(),count:+t.querySelector('.tabs__count').textContent,pressed:t.getAttribute('aria-pressed')}))`)
+    const readLoans = `T.qa('.data-table tbody tr').map(tr=>({book:tr.querySelector('.cell-primary__title').textContent,member:tr.querySelector('.cell-primary__sub').textContent,due:tr.children[2].textContent.trim(),status:tr.children[4].textContent.trim()}))`
+    const loans = await ev(`return ${readLoans}`)
+    const total = loans.length
+    const LF = ['book', 'member']
     const t0 = await tabs()
-    expect('loans', 'tab counts are All 7, Checked out 5, Overdue 1, Returned 2', t0.map((t) => t.count).join() === '7,5,1,2', t0)
-    expect('loans', 'table shows 7 sample rows', (await ev(`return T.rows()`)) === 7)
-    for (const [i, n, label] of [[1, 5, 'Checked out'], [2, 1, 'Overdue'], [3, 2, 'Returned'], [0, 7, 'All']]) {
+    // Tab order is part of the interface, not the data: All, Checked out, Overdue, Returned.
+    expect('loans', 'the four filter tabs each show a count, and none is larger than the All count', t0.length === 4 && t0.map((t) => t.label).join() === 'All,Checked out,Overdue,Returned' && t0.every((t) => Number.isInteger(t.count) && t.count >= 0 && t.count <= t0[0].count), t0)
+    expect('loans', 'the table shows one row for every loan counted on the All tab', total > 0 && total === t0[0].count, { rows: total, allTab: t0[0].count })
+    for (const [i, label] of [[1, 'Checked out'], [2, 'Overdue'], [3, 'Returned'], [0, 'All']]) {
       await ev(`T.qa('.tabs__tab')[${i}].click(); await T.tick()`)
       const r = await ev(`return {rows:T.rows(),pressed:T.qa('.tabs__tab').map(t=>t.getAttribute('aria-pressed')).join(),statuses:[...new Set(T.qa('.data-table tbody tr td:nth-child(5)').map(td=>td.textContent))].join('/')}`)
-      expect('loans', `filter ${label} -> ${n} rows`, r.rows === n && r.pressed.split(',')[i] === 'true', r)
+      expect('loans', `filter ${label} shows as many rows as the count on its tab`, r.rows === t0[i].count && r.pressed.split(',')[i] === 'true', { ...r, tabCount: t0[i].count })
     }
-    for (const [q, n, why] of [['frankenstein', 2, 'book title'], ['jordan', 2, 'member name'], ['PRIYA', 1, 'case-insensitive']]) {
+    const l1 = loans[Math.min(1, total - 1)]
+    const loanSearches = [
+      [loans[0].book.toLowerCase(), 'a book title'],
+      [words(loans[0].member)[0].toLowerCase(), "a member's first name"],
+      [words(l1.member)[0].toUpperCase(), 'a first name typed in capitals'],
+    ]
+    for (const [q, why] of loanSearches) {
+      const want = countMatches(loans, q, LF)
       const r = await search(q)
-      expect('loans', `search "${q}" (${why}) -> ${n}`, r.rows === n, r.foot)
+      expect('loans', `search by ${why} finds every matching loan and no others`, want > 0 && r.rows === want, { query: q, expected: want, found: r.rows, foot: r.foot })
     }
-    await search('priya')
-    await ev(`T.qa('.tabs__tab')[2].click(); await T.tick()`)
+    // A search and a filter that have no loan in common. Look for a member
+    // who has loans, but none under one of the tabs.
+    await search('')
+    let pick = null
+    for (const i of [2, 3, 1]) {
+      await ev(`T.qa('.tabs__tab')[${i}].click(); await T.tick()`)
+      const inTab = await ev(`return ${readLoans}`)
+      const candidate = loans.map((l) => words(l.member)[0].toLowerCase()).find((q) => countMatches(inTab, q, LF) === 0)
+      if (candidate) { pick = { tab: i, query: candidate }; break }
+    }
+    if (!pick) pick = { tab: 2, query: NO_MATCH }
+    await search(pick.query)
+    await ev(`T.qa('.tabs__tab')[${pick.tab}].click(); await T.tick()`)
     const combo = await ev(`return {rows:T.rows(),empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join()}`)
-    expect('loans', 'search + filter with no match shows a clear message', combo.rows === 0 && combo.empty === 'No matching loans', combo)
-    note('loans', 'tab counts while a search is typed (search "priya" matches 1 loan)', combo.counts, 'backend')
-    note('loans', 'search "Nov 24" (a due date) rows found', (await (async () => { await ev(`T.qa('.tabs__tab')[0].click()`); return search('Nov 24') })()).rows, 'backend')
+    expect('loans', 'search + filter with no match shows a clear message', combo.rows === 0 && combo.empty === 'No matching loans', { ...combo, ...pick, tabLabel: t0[pick.tab].label })
+    note('loans', 'tab counts while a search is typed', { query: pick.query, loansMatchingTheSearch: countMatches(loans, pick.query, LF), countsShown: combo.counts }, 'backend')
+    await ev(`T.qa('.tabs__tab')[0].click(); await T.tick()`)
+    note('loans', 'search for a due date as the table displays it: rows found', { query: loans[0].due, rows: (await search(loans[0].due)).rows }, 'backend')
     await search('')
 
-    const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length,overdueRed:T.qa('.data-table .text-danger').length}`)
-    expect('loans', 'Mark returned is disabled on the 5 open loans and does nothing', act.disabledActions === 5 && act.rows === 7 && act.returnedDashes === 2, act)
-    expect('loans', 'overdue due date is highlighted', act.overdueRed === 1)
+    const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); if(bs[0]) bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length,overdueRed:T.qa('.data-table .text-danger').length}`)
+    expect('loans', 'every loan has either a switched-off Mark returned action or a dash, and clicking the action does nothing', act.disabledActions > 0 && act.disabledActions + act.returnedDashes === total && act.rows === total && act.returnedDashes === t0[3].count, { ...act, returnedTab: t0[3].count })
+    expect('loans', 'every overdue loan has its due date highlighted', act.overdueRed === t0[2].count, { highlighted: act.overdueRed, overdueTab: t0[2].count })
 
     await ev(`T.btn('New checkout').click(); await T.tick()`)
     const c = await ev(`return {...T.panel(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1,dateType:T.q('#loan-due').type,dateMin:T.q('#loan-due').min}`)
     expect('loans', 'New checkout opens a disabled form', c.title === 'New checkout' && c.submitDisabled && c.notice, c)
-    expect('loans', 'checkout lists only available books (6) and active members (5)', c.bookOptions === 6 && c.memberOptions === 5, { books: c.bookOptions, members: c.memberOptions })
+    // Compared with what the Books and Members pages showed earlier in this run.
+    expect('loans', 'checkout lists only the books shown as available and the members shown as active', availableBooks !== null && activeMembers !== null && c.bookOptions === availableBooks && c.memberOptions === activeMembers, { bookOptions: c.bookOptions, availableOnBooksPage: availableBooks, memberOptions: c.memberOptions, activeOnMembersPage: activeMembers })
     note('loans', 'due date field: earliest allowed date set?', c.dateMin || '(none; past dates can be picked)', 'backend')
-    await ev(`T.set(T.q('#loan-book'),'b1'); await T.tick()`)
-    expect('loans', 'checkout dropdown accepts a selection', (await ev(`return T.q('#loan-book').value`)) === 'b1')
+    const firstOption = await ev(`const s=T.q('#loan-book'); const v=s.options[1]?.value; if(v!==undefined) T.set(s,v); await T.tick(); return {wanted:v,value:s.value}`)
+    expect('loans', 'checkout dropdown accepts a selection', firstOption.wanted !== undefined && firstOption.value === firstOption.wanted, firstOption)
     await ev(`T.btn('Empty state').click(); await T.tick()`)
     const em = await ev(`return {empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1}`)
     expect('loans', 'Empty state shows "No loans to show" and zero counts', em.empty === 'No loans to show' && em.counts === '0,0,0,0', em)
@@ -714,6 +802,91 @@ try {
     expect('a11y', 'keyboard focus outline has at least 3:1 contrast against white', ringRatio >= 3, hasOutline ? `${ringRatio}:1 (${f.color})` : 'no outline to measure')
     const reducesMotion = await ev(`return [...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.conditionText&&r.conditionText.includes('prefers-reduced-motion'))}catch{return false}})`)
     expect('a11y', 'animations are turned down when the system asks for reduced motion', reducesMotion === true, `reduced-motion rule present: ${reducesMotion}`)
+
+    // Windows contrast themes, as the browser emulates them (finding A11).
+    // A real contrast theme may use other colors; the point is that the
+    // selected tab is drawn differently from the rest.
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+    await goto('/loans')
+    const hc = await ev(`const u=s=>{const e=T.q(s);return e?getComputedStyle(e).borderBottomColor:null}; return {emulated:matchMedia('(forced-colors: active)').matches,selected:u('.tabs__tab[aria-pressed=true]'),others:[...new Set(T.qa('.tabs__tab[aria-pressed=false]').map(e=>getComputedStyle(e).borderBottomColor))]}`)
+    await send('Emulation.setEmulatedMedia', { features: [] })
+    expect('a11y', 'high-contrast mode (emulated): the selected Loans tab is underlined in a different color from the other tabs', hc.emulated && !!hc.selected && hc.others.length > 0 && !hc.others.includes(hc.selected), hc)
+  })
+
+  // ------------------------------------------------------------ REUSABLE PIECES
+  // Loading indicator, error message, and delete confirmation, shown on a
+  // development-only preview page. That page is left out of the production
+  // build on purpose, so these checks are skipped there.
+  await section('components', async () => {
+    await vp(1440, 900)
+    await goto('/preview/components')
+    let h1 = null
+    for (let i = 0; i < 30; i++) {
+      h1 = await ev(`return T.h1()`)
+      if (h1 === 'Component preview') break
+      await sleep(100)
+    }
+    if (h1 !== 'Component preview') {
+      skipped.push('The component preview page is not in this build (expected for a production build), so its checks were not run.')
+      return
+    }
+    const C = 'components'
+    const page = await ev(`return {notice:T.q('.notice--gold')?.textContent||'',inNav:T.qa('.nav__link').some(a=>/preview/i.test(a.getAttribute('href')||'')),title:document.title,levels:T.qa('h1,h2,h3,h4').map(h=>+h.tagName[1])}`)
+    expect(C, 'the preview page says it is for development review only and is not linked from the menu', /development review only/i.test(page.notice) && /not part of the application/i.test(page.notice) && !page.inNav, page)
+    expect(C, 'the preview page has one main heading and no skipped heading levels', page.levels.filter((l) => l === 1).length === 1 && !page.levels.some((l, i) => i > 0 && l > page.levels[i - 1] + 1), page.levels.join(','))
+
+    const loading = await ev(`const e=T.q('.loading'); return e?{role:e.getAttribute('role'),text:e.textContent.trim(),spinnerHidden:e.querySelector('.loading__spinner')?.getAttribute('aria-hidden'),spinning:getComputedStyle(e.querySelector('.loading__spinner')).animationName}:null`)
+    expect(C, 'loading indicator: announced as a status, with words as well as a spinner', !!loading && loading.role === 'status' && loading.text.length > 0 && loading.spinnerHidden === 'true' && loading.spinning !== 'none', loading)
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    const still = await ev(`return {animation:getComputedStyle(T.q('.loading__spinner')).animationName,text:T.q('.loading').textContent.trim()}`)
+    await send('Emulation.setEmulatedMedia', { features: [] })
+    expect(C, 'loading indicator: with reduced motion (emulated) the spinner stops and the words remain', still.animation === 'none' && still.text.length > 0, still)
+
+    const err0 = await ev(`const e=T.q('.error-message'); return e?{role:e.getAttribute('role'),title:e.querySelector('.error-message__title')?.textContent||'',retry:e.querySelector('button')?.textContent.trim()||null,count:T.q('#retry-count').textContent}:null`)
+    await ev(`T.q('.error-message button').click(); await T.tick()`)
+    const err1 = await ev(`return T.q('#retry-count').textContent`)
+    expect(C, 'error message: announced as an alert, with a title and a working "Try again" button', !!err0 && err0.role === 'alert' && err0.title.length > 0 && err0.retry === 'Try again' && /0 times/.test(err0.count) && /1 time\b/.test(err1), { ...err0, afterOneClick: err1 })
+
+    const dlg = `T.q('dialog.confirm-dialog')`
+    const closedAtStart = await ev(`return ${dlg}.open`)
+    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150)`)
+    const open = await ev(`const d=${dlg}; const t=document.getElementById(d.getAttribute('aria-labelledby')); return {open:d.open,modal:d.matches(':modal'),named:(t?.textContent||'').length>0,described:!!document.getElementById(d.getAttribute('aria-describedby')),focus:(document.activeElement.textContent||'').trim(),focusInside:d.contains(document.activeElement),buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+    expect(C, 'delete confirmation: closed until asked for, then opens as a named modal dialog', closedAtStart === false && open.open && open.modal && open.named && open.described, { closedAtStart, ...open })
+    expect(C, 'delete confirmation: keyboard focus starts on Cancel, not on Delete', open.focusInside && open.focus === 'Cancel' && open.buttons.join() === 'Cancel,Delete', open)
+    // After the last button, a browser's own modal dialog lets Tab move on to
+    // the browser's toolbar and then back into the dialog. What must never
+    // happen is focus landing on the page behind the dialog.
+    const stops = []
+    for (let i = 0; i < 6; i++) {
+      await key('Tab', 9)
+      stops.push(await ev(`const a=document.activeElement; const d=${dlg}; return d.contains(a)?'dialog: '+(a.textContent||'').trim():(a===document.body||a===document.documentElement?'browser (outside the page)':'PAGE BEHIND: '+T.ae())`))
+    }
+    expect(C, 'delete confirmation: while it is open, the Tab key never reaches the page behind it', stops.every((s) => !s.startsWith('PAGE BEHIND')) && stops.some((s) => s === 'dialog: Cancel') && stops.some((s) => s === 'dialog: Delete'), stops.join(' -> '))
+    const colors = []
+    for (const s of ['.confirm-dialog .btn--danger', '.confirm-dialog .btn--secondary', '.confirm-dialog__title', '.confirm-dialog__message', '.error-message__title', '.error-message__text', '.loading__label', '.preview-result']) {
+      const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
+      colors.push({ s, ratio: c ? c.ratio : null, ok: !!c && c.ratio >= 4.5 })
+    }
+    expect(C, 'loading, error, and confirmation text all meet the 4.5:1 contrast guideline', colors.every((c) => c.ok), colors.map((c) => `${c.s} ${c.ratio}:1`).join(' | '))
+    await key('Escape', 27)
+    const esc = await ev(`await T.tick(150); return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
+    expect(C, 'delete confirmation: Escape cancels, closes the dialog, and returns focus to the button that opened it', esc.open === false && /cancelled/i.test(esc.outcome) && esc.focus === 'Show delete confirmation', esc)
+    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150); [...${dlg}.querySelectorAll('button')].find(b=>b.textContent.trim()==='Delete').click(); await T.tick(150)`)
+    const yes = await ev(`return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
+    expect(C, 'delete confirmation: Delete reports the choice, closes the dialog, and returns focus', yes.open === false && /confirmed/i.test(yes.outcome) && yes.focus === 'Show delete confirmation', yes)
+
+    await vp(375, 667)
+    await goto('/preview/components')
+    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
+    await ev(`const b=T.btn('Show delete confirmation'); b.scrollIntoView({block:'center'}); b.click(); await T.tick(150)`)
+    const small = await ev(`const r=${dlg}.getBoundingClientRect(); return {overflow:T.overflow(),dialogLeft:Math.round(r.left),dialogRight:Math.round(r.right),dialogTop:Math.round(r.top),dialogBottom:Math.round(r.bottom),screen:[window.innerWidth,window.innerHeight]}`)
+    expect(C, '375px: the preview page does not scroll sideways and the dialog fits on the screen', small.overflow <= 0 && small.dialogLeft >= 0 && small.dialogRight <= small.screen[0] && small.dialogTop >= 0 && small.dialogBottom <= small.screen[1], small)
+    await shot('confirm-dialog-375')
+    await key('Escape', 27)
+    await vp(1440, 900)
+    await goto('/preview/components')
+    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
+    await shot('component-preview-1440')
   })
 
   ws.close()
@@ -730,9 +903,11 @@ try {
 }
 
 const resultsFile = join(OUT, 'ui-check-results.json')
-writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, results, consoleMsgs }, null, 2))
+writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, browser: browserVersion, skipped, results, consoleMsgs }, null, 2))
 const count = (s) => results.filter((r) => r.status === s).length
+console.log(`BROWSER ${browserVersion}`)
 console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
+for (const s of skipped) console.log(`SKIPPED: ${s}`)
 const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs === n).length
 console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
 console.log(`CONSOLE errors/warnings: ${consoleMsgs.length}`)
