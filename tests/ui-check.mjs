@@ -267,6 +267,49 @@ try {
     expect('dashboard', 'checklist: 2 done, 3 pending', d.checklist.filter((c) => c.done).length === 2 && d.checklist.length === 5)
     const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
     expect('dashboard', 'every checklist item says in text whether it is done', sr === 5, `${sr} of 5 items`)
+
+    // Dashboard layout on a wide desktop (the section starts at 1440x900).
+    const box = `e=>{const r=e.getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}}`
+    const lay = await ev(`const b=${box}; return {stats:T.qa('.stat-card').map(b),cards:T.qa('.dashboard__grid > *').map(b)}`)
+    const oneRow = lay.stats.length === 4 && new Set(lay.stats.map((s) => s.t)).size === 1
+    expect('dashboard', '1440px: the four statistics cards sit in one row', oneRow, lay.stats)
+    const lefts = new Set(lay.cards.map((c) => c.l)).size
+    const tops = new Set(lay.cards.map((c) => c.t)).size
+    const sameSize = lay.cards.every((c) => Math.abs(c.w - lay.cards[0].w) <= 1 && Math.abs(c.h - lay.cards[0].h) <= 1)
+    expect('dashboard', '1440px: the four lower cards form a two-by-two grid of equal size', lay.cards.length === 4 && lefts === 2 && tops === 2 && sameSize, lay.cards)
+
+    // The progress bar must show exactly what the checklist shows, never more.
+    const pr = await ev(`const bar=T.q('[role=progressbar]'); if(!bar) return null; const items=T.qa('.checklist li'); const done=items.filter(li=>li.classList.contains('is-done')).length; const fill=bar.firstElementChild.getBoundingClientRect().width/bar.getBoundingClientRect().width; return {now:+bar.getAttribute('aria-valuenow'),max:+bar.getAttribute('aria-valuemax'),text:bar.getAttribute('aria-valuetext'),checklistDone:done,checklistTotal:items.length,fillShare:+fill.toFixed(3),named:!!bar.getAttribute('aria-labelledby')}`)
+    expect(
+      'dashboard',
+      'the progress bar matches the checklist: completed steps out of total steps',
+      !!pr && pr.now === pr.checklistDone && pr.max === pr.checklistTotal && Math.abs(pr.fillShare - pr.checklistDone / pr.checklistTotal) < 0.02 && pr.named,
+      pr || 'no progress bar found',
+    )
+
+    // Integration progress card: header and summary row layout.
+    const pc = await ev(`const c=T.q('.progress-card'); if(!c) return null; const b=e=>e.getBoundingClientRect(); const ic=b(c.querySelector('.section-card__icon')), h=b(c.querySelector('h2')), pct=b(c.querySelector('.progress__percent')), txt=b(c.querySelector('.progress__text')), bar=b(c.querySelector('.progress__track')); return {headingRightOfIcon:h.left>=ic.right, sameRow:Math.abs((ic.top+ic.height/2)-(h.top+h.height/2))<ic.height/2, percentAboveBar:pct.bottom<=bar.top+1, pxFromBarRightEdge:Math.round(bar.right-pct.right), pxBetweenTextAndPercent:Math.round(pct.left-txt.right), textAboveBar:txt.bottom<=bar.top+1}`)
+    expect('dashboard', 'Integration progress: the icon and heading sit side by side on one row', !!pc && pc.headingRightOfIcon && pc.sameRow, pc || 'no progress card')
+    expect(
+      'dashboard',
+      'Integration progress: the percentage is at the far right, directly above the bar, clear of the completion text',
+      !!pc && pc.percentAboveBar && pc.textAboveBar && Math.abs(pc.pxFromBarRightEdge) <= 2 && pc.pxBetweenTextAndPercent >= 24,
+      pc || 'no progress card',
+    )
+
+    // A 1920x1080 monitor leaves a maximized browser about 940px of height.
+    await vp(1920, 940)
+    await goto('/')
+    const fit = await ev(`const cards=[...T.qa('.stat-card'),...T.qa('.dashboard__grid > *')]; const bottom=Math.max(...cards.map(e=>e.getBoundingClientRect().bottom)); const top=Math.min(...cards.map(e=>e.getBoundingClientRect().top)); return {cards:cards.length,lowestCardBottom:Math.round(bottom),highestCardTop:Math.round(top),screenHeight:window.innerHeight,pageHeight:document.documentElement.scrollHeight,scrollY:window.scrollY}`)
+    expect('dashboard', '1920x940: all eight cards are fully visible without scrolling', fit.cards === 8 && fit.highestCardTop >= 0 && fit.lowestCardBottom <= fit.screenHeight && fit.pageHeight <= fit.screenHeight, fit)
+    await shot('dashboard-1920x940')
+
+    await vp(1920, 1080)
+    await goto('/')
+    const wide = await ev(`return {dashboardWidth:Math.round(T.q('.dashboard')?.getBoundingClientRect().width||0),overflow:T.overflow()}`)
+    expect('dashboard', '1920px: the dashboard uses the wide screen (more than 1400px across) without scrolling sideways', wide.dashboardWidth > 1400 && wide.overflow <= 0, wide)
+    await shot('dashboard-1920')
+    await vp(1440, 900)
   })
 
   // ------------------------------------------------------------ BOOKS
