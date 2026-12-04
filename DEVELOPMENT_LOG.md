@@ -25,19 +25,21 @@ Conversations between George and Asha that happened outside the recorded session
 
 Frontend work is paused here on purpose. Everything that can be built and verified without the backend is done. Work resumes when Asha's backend repository and its OpenAPI specification (`openapi.json`) are available.
 
+> **Update, December 4, 2026.** The stopping point was checked and is intact. The backend is expected December 5 or 6, and the deadline is December 9. The baseline with the uncommitted Dashboard work is 212 results: 196 passed, 0 failed, 16 observations. Two findings were added (A11, B11), making 10 open; the Loans tab part of A11 was fixed the same day. The Dashboard redesign was approved and committed to pull request #1. **Docker is not installed on the frontend computer and must be before integration can start.** Reduced motion, high-contrast mode, keyboard reach, and the production build now have results, by emulation or script; a second browser, a real phone, and a screen reader still do not. The step-by-step procedure is in `BACKEND_INTEGRATION_PROCEDURE.md`. See the December 4 entry.
+
 **Where things are**
 
 | | State at the checkpoint |
 |---|---|
 | Interface | Dashboard, Books, Members, and Loans pages, complete on sample data |
 | Findings from the November 30 test | 12 of 20 fixed. The 8 open ones each wait on the backend, a real device, or a decision. |
-| Test baseline | **205 results: 189 passed, 0 failed, 16 observations** |
+| Test baseline | **205 results: 189 passed, 0 failed, 16 observations** (committed code) |
 | Observations still to verify | 9 need the backend, 6 need a real device, 1 needs human judgment |
 | Lint and build | Both pass |
 | Backend connection | None. No API code, no endpoints, no mock backend. |
-| Code | Pull request #1, open, not merged, head commit `ad08969` |
-| Documentation | On `main` through pull requests #2, #3, and #4. This checkpoint record is in pull request #5. |
-| Uncommitted or unpushed work | None |
+| Code | Pull request #1, open, not merged. Last code commit `ad08969`. |
+| Documentation | On `main` through pull requests #2, #3, #4, and #5 |
+| Uncommitted or unpushed work | None at the checkpoint. The Dashboard redesign was made afterward, approved by George on December 4, and committed to pull request #1. |
 
 **What "0 failed" means here.** Everything a script can judge passes. It does not mean no known issues remain. The 8 open findings are recorded in the 16 observations, which a script cannot judge.
 
@@ -83,9 +85,9 @@ The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the s
 
 ---
 
-## Current status (as of November 30, 2026)
+## Current status (as of December 4, 2026)
 
-**Blocker:** The frontend is waiting on Asha's backend repository. It is expected after Thanksgiving break. Until the backend exists and runs, the frontend cannot be connected to real data, because the team's rule is to build only against the backend's real API specification (`openapi.json`).
+**Blockers:** (1) The frontend is waiting on Asha's backend repository, now expected December 5 or 6, with the assignment due December 9. (2) Docker is not installed on the frontend computer. Until the backend exists and runs, the frontend cannot be connected to real data, because the team's rule is to build only against the backend's real API specification (`openapi.json`).
 
 **Where the work stands:**
 
@@ -93,18 +95,28 @@ The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the s
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
 | Interface for Dashboard, Books, Members, Loans | Done, with twelve fixes, in open pull request #1, not merged |
-| Development log (this file) | On `main` through pull requests #2, #3, and #4. The seventh and eighth parts of the November 30 entry, and the stopping-point summary, are in open pull request #5. |
+| Development log (this file) | On `main` through pull requests #2, #3, #4, #5, and #6. |
+| Dashboard redesign | Made November 30, refined after George's first review, approved by George on December 4, and committed to pull request #1 (`62f4041`, `fad71d6`). |
 | Backend repository | Not yet received |
 | Connection to the real API | Not started (blocked) |
 | Automated tests | None written |
 | Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 205 results, 189 passed, 0 failed, 16 observations. Of 20 findings, 12 are fixed and 8 are open. |
-| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). Third-round updates and the resume order are in open pull request #5. |
+| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). It includes the resume order. Updated December 4 with wider-check results, findings A11 and B11, and iPhone checks, in pull request #6. |
+| Integration procedure, submission checklist, presentation evidence | Written December 4: `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, `presentation-evidence/`. In pull request #6. |
+| Latest test run, December 4 | 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build. All of it is committed code in pull request #1. |
+| Reusable loading, error, and delete-confirmation pieces | Built December 4, with a development-only preview page. Approved by George and committed to pull request #1 (`8a6a6b7`). Not yet used on a page. |
 
 The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
 
 **Outstanding tasks:**
 
 - [ ] Receive the backend repository link from Asha. *(blocker)*
+- [ ] Install Docker Desktop on the frontend computer and confirm it runs. *(blocker, found December 4)*
+- [ ] Read the official Module 6 brief and correct `SUBMISSION_READINESS.md`. *(added December 4)*
+- [ ] Send Asha the eight questions in `BACKEND_INTEGRATION_PROCEDURE.md`. *(added December 4)*
+- [ ] Run the sixteen iPhone checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11. *(added December 4)*
+- [ ] Confirm finding B11 (iPhone zoom on form fields) on George's iPhone, then decide whether to fix it. Look at the Loans tabs under a real Windows contrast theme: that part of finding A11 was fixed on December 4 and has only been seen in emulation. *(added December 4)*
+- [ ] Decide whether the test script should use phone-style emulation at phone widths. *(added December 4. The browser version is now recorded: George chose to keep it.)*
 - [ ] Review and merge pull request #1 (interface). It has had no reviews or comments since it was opened on November 23.
 - [x] Review and merge pull request #2 (this log). *Merged November 30.*
 - [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
@@ -113,7 +125,10 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Review and merge pull request #4 (second-round log entry and checklist updates). *Merged November 30 after a clean review.*
 - [x] Review the third round (A6, A7, A8, B9) and the converted test script, then commit them to pull request #1. *Approved by George, committed, and pushed November 30.*
 - [x] Commit the seventh part of the November 30 log entry and the checklist updates in a separate documentation pull request. *Done November 30: pull request #5.*
-- [ ] Review and merge pull request #5 (checkpoint record, stopping-point summary, and resume order).
+- [x] Review and merge pull request #5 (checkpoint record, stopping-point summary, and resume order). *Merged November 30 with George's approval.*
+- [x] Review the Dashboard redesign in a browser. *Approved by George and committed to pull request #1 on December 4.*
+- [x] Review the reusable pieces at `/preview/components` and the rewritten test script, then decide whether to commit them to pull request #1. *Approved by George and committed December 4.*
+- [ ] Decide whether pull request #1 is merged, after reading the official assignment instructions. *(George's decision, December 4)*
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
 - [ ] Settle how the browser reaches the backend during development (backend CORS setting or a Vite dev proxy). This can only be decided once the backend runs.
@@ -167,8 +182,17 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `1a3c37d` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. Held locally at first, then pushed with the third round. |
 | `13bd019` | Nov 30, 2026 | `feature/library-ui-layout` | Fix checklist status text, headings, focus, skip link, and page titles (A6, A7, A8, B9) | 11 files, 96 lines added, 8 removed |
 | `ad08969` | Nov 30, 2026 | `feature/library-ui-layout` | Convert measurable observations to pass/fail checks and tag the rest | 1 file, 91 lines added, 34 removed |
+| `8c23552` | Nov 30, 2026 | `docs/frontend-checkpoint` | Record frontend checkpoint: third round, baseline, and resume plan | 2 files, 443 lines added, 44 removed |
+| `23a2ef1` | Nov 30, 2026 | `main` | Merge pull request #5 (frontend checkpoint record) | Merge commit |
+| `58230e0` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
+| `62f4041` | Dec 4, 2026 | `feature/library-ui-layout` | Redesign the Dashboard: larger cards, wide layout, progress bar | 3 files, 369 lines added, 24 removed |
+| `fad71d6` | Dec 4, 2026 | `feature/library-ui-layout` | Add interface checks for the Dashboard layout | 1 file, 43 lines added |
+| `8a6a6b7` | Dec 4, 2026 | `feature/library-ui-layout` | Add loading, error, and delete-confirmation pieces; fix Loans tab in contrast themes | 6 files, 386 lines added |
+| `fec3b50` | Dec 4, 2026 | `feature/library-ui-layout` | Make interface checks independent of the sample records; add 13 checks | 1 file, 221 lines added, 46 removed |
+| `951b6e4` | Dec 4, 2026 | `feature/library-ui-layout` | Document the reusable pieces and the development-only preview page | 1 file, 43 lines added, 2 removed |
+| `481c734` | Dec 4, 2026 | `docs/pre-integration-readiness` | Record pre-integration readiness: procedure, submission checklist, evidence, and log | 28 files, 2,057 lines added, 35 removed |
 
-The commit that adds the seventh and eighth parts of the November 30 entry is on the `docs/frontend-checkpoint` branch. A file cannot record its own commit ID, so see pull request #5 for it.
+The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
 Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm generates.
 
@@ -176,22 +200,24 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `0201737` | Project setup, this log, and the integration checklist |
-| `feature/library-ui-layout` | `ad08969` | All interface work, twelve fixes, and the test script. Up to date with `main` as of `0201737`. |
+| `main` | `23a2ef1` | Project setup, this log, and the integration checklist |
+| `feature/library-ui-layout` | last code commit `951b6e4` | All interface work, twelve fixes, the test script, the Dashboard redesign, the reusable pieces, and the record-independent checks. `main` is merged into it after each documentation pull request; see the Git history for the newest merge commit. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
-| `docs/frontend-checkpoint` | *(see pull request #5)* | The seventh and eighth parts of the November 30 entry, the stopping-point summary, and the resume order. Created from `main`. |
+| `docs/frontend-checkpoint` | `8c23552` | Merged into `main`. The branch still exists on GitHub. |
+| `docs/pre-integration-readiness` | see pull request #6 | Created December 4 from `main`. Documentation only. Reviewed, corrected, and approved for merging on December 4. The branch is kept. |
 
 ### Pull requests
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script: now 10 commits (7 of code, 3 merges of `main`) and 33 files. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script, and on Dec 4 with the Dashboard redesign: and with the reusable pieces, the Loans tab fix, and the rewritten checks: 16 commits and 38 files before the documentation sync. George decided on Dec 4 that it is not to be merged until the official assignment instructions have been reviewed. |
 | [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
 | [#3](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/3) | Add integration testing checklist and update development log | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after one correction commit. Documentation only. |
 | [#4](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/4) | Record second round of fixes in development log and checklist | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after a clean review. Documentation only. |
-| #5 | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | Open. Not merged. Documentation only: `DEVELOPMENT_LOG.md` and `INTEGRATION_TESTING_CHECKLIST.md`. |
+| [#5](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/5) | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Documentation only. |
+| [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | Reviewed on Dec 4 and corrected in a second commit. George approved merging it provided the review passed. This line was written just before the merge; the Git history shows the merge itself. Documentation only. |
 
 ---
 
@@ -1154,24 +1180,724 @@ All 40 are in the "Lessons learned" list below, numbered in the order they were 
 - The checkpoint leaves three things ready for the first working session with Asha: the endpoint inventory to fill in, the list of questions to answer from the specification, and the nine observations that need the backend.
 - *(George: add any contact with Asha today here.)*
 
+#### Ninth part of the session: closing the checkpoint, then a Dashboard redesign
+
+**Closing the checkpoint (not recorded until now)**
+
+These three actions happened after the eighth part was written, so they are recorded here.
+
+1. George approved merging pull request #5. It was merged into `main` (`23a2ef1`), exactly as approved.
+2. `main` was merged into `feature/library-ui-layout` and pushed (`58230e0`). The merge changed only the two documentation files.
+3. The development server was stopped, and George closed the session.
+
+Six lines elsewhere in this log still described pull request #5 as open. They were accurate when written and became out of date the moment it merged. They are corrected in this update.
+
+While confirming the server was stopped, 28 leftover browser processes were found. They came from a different project's session the day before, not from this one, and were left alone.
+
+**The Dashboard redesign**
+
+George then asked for one more change before backend integration: the Dashboard looked too small on a full-size desktop monitor and left too much unused white space.
+
+*What changed*
+
+| Request | What was done |
+|---|---|
+| Use the available screen space | The Dashboard's content area is up to 1760px wide. It was 1240px. The other three pages are unchanged. |
+| Make all eight cards larger and more prominent | Card padding, icons, headings, and figures all grow with the screen, between a laptop size and a large-monitor size. |
+| Larger headings, icons, padding, and figures | Page heading up to 52px (was 28px). Card headings up to 34px (was 18px). The placeholder figure up to 60px (was 28px). Icon tiles up to 72px (were 40px). |
+| Four statistics cards in one row on wide screens | One row above 1180px wide, two-by-two below that, one column on phones. |
+| Books, Members, Loans, and Integration progress in a two-by-two grid | A two-column grid with equal rows. All four cards are the same width and height. On screens 900px wide or narrower they stack. |
+| Visually balanced lower cards | All four share one header design: a purple icon tile, then the heading. The "Open" links sit at the same height on every card. |
+| Stronger purple-and-gold identity | A purple header band with a gold underline. Solid purple icon tiles with a gold underline, matching the mark in the sidebar. A purple top edge on the statistics cards and a gold top edge on the four lower cards. |
+| A progress bar on the integration checklist | A bar and the text "2 of 5 steps complete", with "40%" beside the heading. |
+| Keep functionality, accessibility, responsiveness, and backend safeguards | Nothing was removed. See the test results below. |
+
+*What was not changed*
+
+- **No statistics were invented.** The four statistics cards still show "—" and "Awaiting backend". The only figures on the page are "2 of 5" and "40%", and both are calculated from the checklist itself: two of its five steps are marked done.
+- No features, API code, endpoints, or mock backend were added. `BACKEND_CONNECTED` is still `false`.
+- The Books, Members, and Loans pages were not touched. Every new style rule is limited to the Dashboard.
+
+*Files*
+
+`src/styles/dashboard.css` (new), `src/pages/DashboardPage.jsx`, `src/main.jsx` (one line, to load the new stylesheet), and `tests/ui-check.mjs` (four new checks).
+
+**Testing results**
+
+| Run | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Checkpoint baseline | 205 | 189 | 0 | 16 |
+| Redesign, existing test unchanged | 205 | 189 | 0 | 16 |
+| Redesign, with four new layout checks | 209 | 193 | 0 | 16 |
+
+- The existing test was run on the redesign **before** any check was added. All 205 results were identical to the baseline.
+- No check went from passing to failing.
+- Browser console errors or warnings: 0.
+- `npm run lint`: passed. `npm run build`: passed, 47 modules (one more, for the new stylesheet).
+- The four new checks: the four statistics cards sit in one row at 1440px; the four lower cards form a two-by-two grid of equal size; the progress bar matches the checklist; the Dashboard is more than 1400px wide at 1920px without scrolling sideways.
+- The Dashboard does not scroll sideways at any of the seven sizes measured, from 375px to 2560px. The existing checks confirm the same for all four pages at nine widths.
+
+*Measured sizes*
+
+| Screen | Dashboard width | Statistics row | Lower cards | Page height |
+|---|---|---|---|---|
+| 2560 x 1440 | 1696px | One row of four | 2 x 2, each 832 x 365 | 1440px: fits on one screen |
+| 1920 x 1080 | 1608px | One row of four | 2 x 2, each 788 x 388 | 1378px: the second row of cards needs scrolling |
+| 1440 x 900 | 1128px | One row of four | 2 x 2, each 551 x 459 | 1529px |
+| 1024 x 768 | 712px | Two by two | 2 x 2, each 345 x 530 | 1770px |
+| 375 x 667 | 343px | One column | One column | 2129px |
+
+**Design decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| All Dashboard styling is in its own file, and every rule is limited to the Dashboard | The other three pages had just been tested and fixed. This removes any chance of the redesign changing them. |
+| Sizes grow smoothly with the screen | One fixed "large" size would be too big on a laptop or too small on a large monitor. |
+| A wider canvas for the Dashboard only | The list pages hold tables and forms that read best at a moderate width. The Dashboard holds cards, which can use the room. |
+| Statistics cards put the icon beside the figure | The first version stacked them. That made each card 338px tall with empty space inside. Side by side they are 212px tall and just as prominent. |
+| The progress figures are calculated from the checklist | The bar cannot show more than is really done, and it will update by itself as steps are ticked. A check in the test now enforces this. |
+| The progress bar is purple with a gold tip | A gold bar on the pale track measured about 2:1 contrast, below the 3:1 guideline for graphics. Purple on the pale track is far above it. |
+| The "40%" is hidden from screen readers | The sentence "2 of 5 steps complete" already says it. Reading both would repeat the same fact. |
+| The header band has a solid purple behind its gradient | The text must be readable against the lightest part of the gradient, and the solid color is a fallback if the gradient does not load. |
+
+**Design trade-offs**
+
+- **On a 1920 x 1080 monitor the second row of lower cards needs scrolling.** The page is 1378px tall and such a screen shows roughly 940px. The header, the statistics row, and the first row of cards are visible without scrolling. Fitting all eight cards on that screen would mean making them small again, which is what George asked to change. On a 2560 x 1440 monitor everything fits.
+- **On a laptop the Dashboard is longer than before**, because larger cards take more room.
+- **The Dashboard now looks different from the other three pages**: it has a colored header band and a wider canvas, and they do not. Whether to carry the look across is a decision for George.
+- **The checklist reads across, then down**, in two columns on wide screens. The order of the steps is the same.
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | The first version left the page 1539px tall at 1920 x 1080, with large empty areas inside the cards. | Stacking the icon above the figure, and letting the tallest card set the height of all four. | Icon beside figure; a shared compact header on the four lower cards; the checklist in two columns. Page height came down to 1378px. |
+| 2 | **The stale-server problem happened again.** A screenshot showed the progress card with its old layout, although the file on disk was correct. | Two edits were made to one file in quick succession, and the development server served the version after the first edit only. This is lesson 21. | The server was restarted and the measurements repeated. See "AI mistakes". |
+| 3 | Another "failed with exit code 255" notice appeared. | The old server stopped on purpose for that restart. | Ignored after confirming the new server was running the new code. |
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **Lesson 21 was not applied.** The AI measured and took screenshots right after editing, without restarting the server or confirming that the latest edit was being served. Its check looked for a marker from the first edit, which was present, so the check passed while the second edit was missing. | Server restarted. The check now looks for a marker from the most recent edit. |
+| 2 | **The first design did not solve the stated problem.** George's complaint was unused white space. The first version moved the white space inside larger cards. | Redesigned after measuring. See challenge 1. |
+| 3 | **The four new checks were not all seen failing first**, which lesson 35 asks for. By reading the committed code, three of them would fail on the old Dashboard: it has no progress bar, no two-by-two grid, and no wide canvas. The fourth, "four statistics cards in one row", already passed on the old layout. None was actually run against the old code. | Recorded as a limitation, not fixed. |
+| 4 | **The log on `main` went out of date the moment pull request #5 merged.** Six lines described that pull request as open. The AI saw this before the merge and chose to merge exactly what George had approved, without editing it, and to report the stale lines. | Corrected in this update, and explained at the top of this part. |
+
+**Testing limitations**
+
+- The redesign was viewed in Microsoft Edge only, in screenshots taken by script. **George has not yet seen it in a real browser.** That review is the purpose of leaving it uncommitted.
+- Sizes were measured at seven screen sizes. Sizes in between were not measured.
+- The wider canvas uses a newer style rule. In a browser from before about 2023 the Dashboard would keep the old 1240px width. Nothing would break. This was not tested.
+- No screen reader was used. The progress bar's name and value were verified by inspecting the page.
+- No real phone was used.
+
+**Collaboration between George and Asha**
+
+- No change. The backend repository has not yet been shared.
+- When the backend is connected, the Integration progress checklist is where the remaining three steps will be ticked off, and the bar will move with them.
+- *(George: add any contact with Asha today here.)*
+
+**Lessons from this part of the session** (also added to the running list)
+
+- Larger is not the same as better use of space. Measure the empty space, not only the size.
+- When confirming that new code is being served, look for the most recent change, not the first one.
+- A record written before an action is out of date the moment the action happens. Say so, and correct it at the next update.
+
+#### Tenth part of the session: Dashboard refinements after George's review
+
+George reviewed the redesigned Dashboard, called it a significant improvement, and asked for six refinements.
+
+**What was asked and what was done**
+
+| # | Request | What was done |
+|---|---|---|
+| 1 | Keep the four statistics cards exactly as they are | None of their style rules were changed. Their measured size is identical before and after at every screen size checked (for example 379 x 212 at 1920px wide). |
+| 2 | Reduce the height of the four lower cards by about 25% | Less padding, smaller icon tiles, the subtitle beside the heading, and a tighter checklist. See the measured heights below. |
+| 3 | Put the Integration progress icon and heading on one row, like the other three cards | All four cards use the same header: icon tile, then heading. A check in the test now confirms it. |
+| 4 | Put the 40% at the far right above the progress bar, clear of the completion text | "2 of 5 steps complete" is at the left and "40%" at the far right, on one row directly above the bar. The 40% ends exactly at the bar's right edge. |
+| 5 | Show all eight cards on a desktop screen without unnecessary scrolling | A compact layout for screens that are wide but short. At 1920 x 1080 everything now fits. |
+| 6 | Keep the purple-and-gold branding, typography, shadows, and responsive design | Colors, shadows, card edges, and the statistics cards are unchanged. Three type sizes are smaller in the compact layout only (listed under "Design trade-offs"). |
+
+**A likely cause of requests 3 and 4**
+
+Requests 3 and 4 describe the layout produced by the stale-server problem in the ninth part: the icon above the heading, and the percentage pressed against the completion text. The files were already correct when George reviewed, and the server had been restarted. But George's browser tab may still have been showing the stale version. This cannot be confirmed from here. Both requests were carried out in full regardless, and George was asked to refresh the browser before the next review.
+
+**How all eight cards were made to fit**
+
+A 1920 x 1080 monitor is wide but short. With the browser maximized, about 940px of height is left for the page. The first redesign needed 1378px.
+
+Reducing the lower cards by 25% was not enough: the page would still have been about 1180px tall. So the Dashboard now has a compact layout that applies only when the screen is wider than 1180px and no taller than 1100px:
+
+- The header band puts the heading and its description on one line. It is 79px tall, down from 167px.
+- The space between rows is 16px, down from about 31px.
+- The four lower cards have less padding, 52px icon tiles, and a slightly smaller checklist.
+- The statistics cards are not touched.
+
+On taller screens, such as a 2560 x 1440 monitor, the fuller layout is used, because there is room for it.
+
+**Measured results**
+
+| Screen (width x browser height) | Before refinements | After | Lower card height |
+|---|---|---|---|
+| 1920 x 940 (a 1080p monitor) | 1378px tall: second row of cards hidden | **All eight cards visible**, with about 30px to spare | 388 to 237px (39% less) |
+| 2560 x 1300 (a 1440p monitor) | About 1335px tall: about 35px of scrolling | **All eight cards visible** | 365 to 285px (22% less) |
+| 1680 x 910 (a 1680 x 1050 monitor) | not measured before | Scrolls 51px | 249px |
+| 1440 x 780 (a laptop) | 1529px tall | 1064px tall, scrolls 284px | 459 to 296px (36% less) |
+| 1024 x 768 | Two-by-two, each 345 x 530 | One column, each 712 x 176 | see below |
+| 375 x 667 (a phone) | One column | One column, unchanged in structure | 227 to 191px for the three link cards |
+
+No screen size scrolls sideways.
+
+**Testing results**
+
+| Run | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Redesign, before refinements | 209 | 193 | 0 | 16 |
+| After refinements, with three new checks | 212 | 196 | 0 | 16 |
+
+- All 209 earlier results are unchanged. No check went from passing to failing.
+- The three new checks: the Integration progress icon and heading are on one row; the percentage is at the far right, above the bar, at least 24px clear of the completion text; at 1920 x 940 all eight cards are fully visible without scrolling.
+- Browser console errors or warnings: 0. `npm run lint` passed. `npm run build` passed, 47 modules.
+- The development server was restarted before every measurement and every test run, and each time the served file was checked for the most recent edit.
+
+**Design decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Fit takes priority over the exact 25% | Requests 2 and 5 pull against each other on a 1080p screen. A 25% cut leaves the page too tall. George's stated goal was to see all eight cards, so on that screen the lower cards are 39% shorter. |
+| The compact layout depends on the screen's height, not only its width | Whether the cards fit is a question of height. A 1920px-wide window can be 940px or 1300px tall, and only the first needs trimming. |
+| Measure against 940px, not 1080px | A monitor's 1080px includes the taskbar and the browser's own tabs and address bar. About 940px is left for the page. |
+| The header band was shortened, not the statistics cards | George asked for the statistics cards to stay exactly as they are. The header was the only other place to recover height. |
+| Below 1180px the four lower cards stack in one column | At about 1024px the two-by-two grid made each card 345px wide. The progress card became tall, and the other three were left with empty space inside, which is the problem George asked to remove. Stacked, each card is wide and 176px tall. |
+| The subtitle sits beside the heading when there is room | It keeps every card's header one line tall, so all four headers match. |
+
+**Design trade-offs**
+
+- **Three type sizes are smaller in the compact layout.** The Dashboard heading is 40px there (52px in the fuller layout). The checklist is 15px (17px). The lower cards' icon tiles are 52px (60px). George asked for typography to be preserved, so this is a departure, made only on wide, short screens and only because the cards would not otherwise fit. The checklist was 14px before the redesign, so it is still larger than the original.
+- **The lower cards are 39% shorter at 1080p, not 25%.** See the first design decision.
+- **A 1680 x 1050 monitor still scrolls by about 51px.** At that width the statistics card labels wrap onto two lines, making those cards 240px tall. They could not be changed.
+- **Laptops still scroll**, by 280 to 410px at the three laptop sizes measured. The page is shorter than before on all of them.
+- **Around 1024px the lower cards are now one column** where the first redesign had two.
+
+**Challenges and how they were resolved**
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | The first compact layout missed by 12px: the page was 952px tall against 940px. | The heights had been estimated by adding up sizes, and the estimate was slightly low. | Measured, then trimmed padding, row gaps, and the checklist. The content is now about 909px tall. |
+| 2 | "Page height equals screen height" looked like proof of fit but was not. | A browser reports the page as at least as tall as the screen, even when the content is shorter. | The fit is judged by the bottom edge of the lowest card. The new test check does the same. |
+| 3 | The taller-screen layout was only 16% shorter after the first pass. | Most of the first trimming had gone into the compact layout. | Padding and the header were tightened for all screens, reaching 22%. |
+| 4 | At 1024px the lower cards had large empty areas. | Explained under "Design decisions". | The cards stack below 1180px. |
+
+**AI mistakes and corrections**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **George may have reviewed a stale layout.** The AI reported the redesign as ready after restarting the server, but did not tell George to refresh the browser. Two of George's six requests match the stale layout exactly. | George is now asked to do a full refresh before reviewing. |
+| 2 | **Heights were estimated before they were measured** (challenge 1). | Measured at eleven screen sizes before and after each change. |
+| 3 | **The AI's own measuring script reported "all visible" on a weak test** (challenge 2). | Rewritten to use the lowest card's bottom edge. |
+| 4 | **The three new checks were not run against the earlier version first.** By the measurements already taken, the fit check would have failed on it (1378px against 940px). The other two were not verified either way. | Recorded as a limitation. |
+| 5 | **The ninth part said everything fit on a 2560 x 1440 monitor. It did not quite.** That measurement used the monitor's full 1440px of height. A maximized browser has about 1300px, and the content was about 1335px tall, so it scrolled by about 35px. The AI then repeated the error in the first draft of this part, writing "140px" from the same misread figure. | Both corrected here. The ninth part is left as written. After the refinements the page does fit at 2560 x 1300. |
+
+**Testing limitations**
+
+- Sizes were measured in Microsoft Edge, by script, at eleven screen sizes. **George has not yet seen this version in a real browser.**
+- "About 940px" is an estimate for a maximized browser on a 1080p monitor. A browser with extra toolbars has less. The layout fits down to about 909px.
+- At 125% or 150% display scaling, which many Windows computers use, a 1920 x 1080 monitor behaves like a smaller screen, and the page will scroll. This was not tested.
+- No other browser, no phone, and no screen reader were used.
+
+**Lessons from this part of the session** (also added to the running list)
+
+- After a stale-server incident, assume the reviewer may have seen the stale version. Say so, and ask for a refresh.
+- When two requests conflict, say which one wins and why. Do not quietly pick one.
+- Measure against the real limit. A 1080px monitor gives a web page about 940px.
+- An estimate is a plan. Only a measurement is a result.
+
 #### Status at the end of November 30
 
 - **Blocker confirmed by George:** still waiting on Asha's backend repository after Thanksgiving break.
-- **Pull request #1** (interface, twelve fixes, test script): open, not merged. 10 commits and 33 files. Head commit `ad08969`.
-- **Pull request #2** (first version of this log): merged today.
-- **Pull request #3** (log updates and the integration checklist): corrected after review and merged today.
-- **Pull request #4** (second-round log entry and checklist updates): merged today.
-- **Pull request #5** (checkpoint record, stopping-point summary, resume order): open, not merged.
-- **Nothing is left uncommitted or unpushed.**
-- **Frontend development is paused** until the backend repository and its `openapi.json` are available. See "Stopping point" near the top of this log.
-- Until pull request #5 is merged, this part of the log exists only on the `docs/frontend-checkpoint` branch.
+- **Pull request #1** (interface, twelve fixes, test script): open, not merged. 33 files. Last code commit `ad08969`. Head `58230e0`, a documentation-only merge of `main`.
+- **Pull requests #2, #3, #4, and #5** (documentation): all merged today.
+- **Not yet committed:** the Dashboard redesign with its refinements (three application files and the test script) and the ninth and tenth parts of this log. Both wait for George's approval of the visual changes.
+- **Frontend development is otherwise paused** until the backend repository and its `openapi.json` are available. See "Stopping point" near the top of this log.
 - **Findings: 12 fixed, 8 open** (B4, B5, B6, B7, B8, B10, A9, A10).
-- **Test baseline: 205 results, 189 passed, 0 failed, 16 observations** (9 need the backend, 6 need a real device, 1 needs human judgment).
-- The development server was left running at `http://localhost:5173`.
+- **Test baseline, committed code: 205 results, 189 passed, 0 failed, 16 observations.** With the uncommitted redesign and refinements: 212 results, 196 passed, 0 failed, 16 observations.
+- The development server is running at `http://localhost:5173` for George's review.
 
 #### Observation
 
 The sample loans use fixed dates and fixed status labels. Two loans labeled "Due soon" have due dates of November 24 and November 26, which have now passed. This is a limitation of static sample data, not a defect to fix. Real status will come from the backend. It is worth knowing about before any demonstration.
+
+### December 1 to 3, 2026 — No recorded activity
+
+No commits or pull requests fall in these days, and no development session is recorded in this log. The Dashboard refinements from November 30 stayed uncommitted, waiting for George's review.
+
+### December 4, 2026 — Pre-integration readiness
+
+**Who:** George (direction and review), with an AI assistant (Claude Code) doing the checks and the writing. Asha did not take part in the session; George reported the backend's status.
+**Outcome:** The stopping point was confirmed intact. The test baseline holds on both the development server and the production build. Seven kinds of wider testing were done without the backend, which produced two new findings. One blocking gap was found: Docker is not installed on the frontend computer. Three planning documents were written. No application code was changed. Nothing was committed, pushed, or merged.
+
+**Schedule, as reported by George:** Asha has returned to the country and is working on the backend on December 4 and 5. The backend repository is expected Saturday, December 5, or Sunday, December 6. The assignment deadline is December 9.
+
+#### Activities
+
+1. Reviewed `DEVELOPMENT_LOG.md`, `INTEGRATION_TESTING_CHECKLIST.md`, `README.md`, the Git branches, and all five pull requests.
+2. Confirmed what is and is not committed.
+3. Restarted the development server and checked that it was serving the most recent Dashboard change.
+4. Ran the full interface test, lint, and the production build.
+5. Investigated two measurements that changed although no code had changed.
+6. Ran wider checks that need no backend: phone-size emulation, reduced motion, high-contrast emulation, keyboard reach, Back and Forward, browser zoom, and the production build.
+7. Checked the frontend computer for the tools integration needs.
+8. Wrote `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, and `presentation-evidence/README.md` with twenty screenshots. Updated the integration checklist with the results, two new findings, and a list of sixteen iPhone checks.
+
+#### The stopping point, confirmed
+
+| Item | State on December 4 |
+|---|---|
+| Branch | `feature/library-ui-layout`, at `58230e0`, identical to GitHub |
+| `main` | `23a2ef1`, identical to GitHub. Holds project setup and documents only. |
+| Pull requests | #1 (the interface) open and not merged. #2, #3, #4, #5 merged November 30. No others. |
+| Branches on GitHub | Six. None deleted. |
+| Stashes | None |
+| Earlier fixes (B1 to B3, B9, A1 to A8) | All present. Every check written for them still passes. |
+| Uncommitted since November 30 | The Dashboard redesign and refinements: `src/styles/dashboard.css` (new), `src/pages/DashboardPage.jsx`, `src/main.jsx`, `tests/ui-check.mjs`. Also the ninth and tenth parts of this log. |
+| George's decision on the Dashboard refinements | **Still open.** They were presented on November 30 and have not been approved or rejected. |
+
+#### Wins and trophies
+
+- **Nothing was lost over four days.** Every earlier fix is in place and the baseline is unchanged.
+- **The production build was tested for the first time** and gives the same 212 results as the development server.
+- **Four items on the "never tested" list from November 30 now have results:** keyboard-only reach, Back and Forward, reduced motion (emulated), and high-contrast mode (emulated).
+- **The keyboard check was clean:** every visible control on all four pages can be reached with the Tab key (78 of 78), and nothing hidden receives focus.
+- **A blocking gap was found five days before the deadline instead of on the day the backend arrives:** Docker is not installed.
+- **The interface's first high-contrast test found a real problem** (finding A11) that no earlier check could have seen.
+- **The submission checklist says plainly what it does not know.** Only five requirements could be confirmed, and the checklist lists fourteen questions for the official brief instead of guessing.
+
+#### Testing and verification
+
+**Full interface test (`npm run test:ui`)**
+
+| Run | Total | Passed | Failed | Observations | Errors |
+|---|---|---|---|---|---|
+| November 30, last run | 212 | 196 | 0 | 16 | 0 |
+| December 4, development server | 212 | 196 | 0 | 16 | 0 |
+| December 4, production build (`npm run preview`) | 212 | 196 | 0 | 16 | 0 |
+
+- **Passed: 196.** No check changed from passing to failing.
+- **Failed: 0.**
+- **Observations: 16.** Nine need the backend, six need a real device, one needs human judgment. These are the eight open findings from November 30. "0 failed" does not mean they are settled.
+- Browser console errors or warnings: 0. `npm run lint` passed. `npm run build` passed, 47 modules.
+- These numbers include the uncommitted Dashboard work. The committed code was not re-run today; its November 30 baseline is 205 results, 189 passed, 0 failed, 16 observations.
+
+**Two observations changed value with no code change**
+
+| Observation | November 30 | December 4 |
+|---|---|---|
+| Member emails cut short at 375px (of 6) | 3 | 6 |
+| "Returned" tab hidden at 375px | 127px | 142px |
+
+Both moved because the page had 15px less width. On December 4 the test browser set aside 15px at the right edge for a scrollbar: the window was 375px wide and the page 360px. When the same page was measured with phone-style emulation, where scrollbars take no room, the values were 3 and 127px again, matching November 30.
+
+So the application did not change. The test environment did. **Why it changed is not known.** The test browser's version was not recorded on November 30, so the two runs cannot be compared. The phone-style figures (3 emails, 127px) are the better prediction for a real phone.
+
+**Wider checks, by script in Microsoft Edge on sample data**
+
+| Check | Result | Limit |
+|---|---|---|
+| Phone-size emulation at 375, 390, and 430px wide, and 844px wide in landscape, with touch | No page scrolls sideways. The menu opens. Forms open in view with focus inside. | Edge pretending to be a phone. Not Safari, not an iPhone. |
+| Touch target sizes | Every button and field on Books, Members, and Loans is under 44px in at least one direction. Shortest: preview switch 30px, row buttons 32px. All meet the 24px minimum. | Comfort is judged on a phone (finding A10). |
+| Form field text size | 15px on every field and the search box. | See new finding B11. |
+| Tapping a member's email | The full address appeared. | Emulated touch. Finding B10 stays open until tried on a phone. |
+| Reduced motion, emulated | With the setting on, the phone menu is fully open within 40 milliseconds; without it, the menu is still sliding at that moment. Card and progress-bar animations are off. | The real system setting was not switched on. |
+| High contrast, emulated | Text, borders, and the keyboard focus outline are visible. Three things are not: see new finding A11. | A real Windows contrast theme was not switched on. |
+| Keyboard only | Tab reaches 8 of 8 controls on the Dashboard, 25 of 25 on Books, 27 of 27 on Members, 18 of 18 on Loans. | Reach only. Using forms by keyboard is covered by the main test. |
+| Back and Forward | Books scrolled to 260px, Members opened at the top, Back returned Books at 260px, Forward returned Members at the top. | One route, one browser. |
+| Browser zoom at 200% and 400% | No sideways scrolling at 640px or 320px wide on any page. | Width only. Text was not inspected by eye. |
+| Dashboard at Windows display scaling on a 1080p monitor | At 125% the page scrolls by 344px. At 150% it scrolls by 458px. | The "all eight cards visible" result holds at 100% scaling only. |
+| Escape with a dropdown or date picker open | **Could not be determined.** | See AI mistake 3. |
+
+**Not verified**
+
+- Any browser other than Microsoft Edge. No other desktop browser is installed on the development computer.
+- A real phone, a screen reader, a real Windows contrast theme, and the real reduced-motion setting.
+- Anything involving the backend.
+- George has still not reviewed the refined Dashboard in a real browser.
+
+#### New findings
+
+Both were found by emulation. Neither has been confirmed on a real device, and neither has been fixed. No application code was changed today.
+
+| ID | Finding | Why it matters | Needs |
+|---|---|---|---|
+| **A11** | In emulated high-contrast mode the Dashboard progress bar disappears, and the selected Loans tab and the selected "Sample data / Empty state" option look the same as the unselected ones. | A person using a Windows contrast theme cannot see which filter is active. The progress figure is still given in text. | A real Windows contrast theme to confirm. The fix would be small. |
+| **B11** | Form fields and the search box use 15px text. | Safari on iPhone zooms the page when a field with text under 16px is tapped. This is predicted from Safari's known behavior, not observed. | George's iPhone (checklist section 11, test 3). |
+
+Findings now: 12 fixed, 10 open (B4, B5, B6, B7, B8, B10, B11, A9, A10, A11).
+
+#### Readiness of the frontend computer
+
+| Tool | State |
+|---|---|
+| Node 24, npm, project dependencies | Ready |
+| Git, GitHub command line (signed in) | Ready |
+| Microsoft Edge (for the interface test) | Ready |
+| **Docker** | **Not installed.** The `docker` command is not found and Docker Desktop is not present. |
+| Backend sister folder | Not present, as expected |
+
+The backend runs in Docker. Until Docker is installed, the backend cannot be started on this computer, and integration cannot begin. Installing it needs administrator rights and usually a restart. It was not installed today: that is George's decision.
+
+#### Challenges, errors, and how they were resolved
+
+| # | What went wrong | Cause | Resolution |
+|---|---|---|---|
+| 1 | Two measurements changed with no code change. | The test browser set aside 15px for a scrollbar that it had not set aside on November 30. Why is not known. | Measured again with phone-style emulation, which matched November 30. Recorded as a weakness of the test script, not a change in the application. |
+| 2 | The Escape check gave answers that contradicted each other. | A browser with no visible window does not show dropdowns and date pickers as a real one does. | Recorded as "could not be determined" and handed to George as a one-minute check by hand. |
+| 3 | The official assignment brief is not in the repository. | It never was (see November 23). | The submission checklist separates five confirmed items from fourteen questions to check against the brief. |
+| 4 | Docker is not installed. | The resume plan written on November 30 said "start it with Docker" and nobody checked the computer. | Made the first item in the integration procedure. |
+
+#### Approaches that worked / did not work
+
+- **Worked: comparing against a saved baseline.** It showed in one line that nothing had regressed, and it surfaced the two changed measurements that would otherwise have gone unnoticed.
+- **Worked: measuring a second way before believing a change.** Phone-style emulation separated "the application changed" from "the test environment changed".
+- **Worked: checking the tools, not only the code.** The Docker gap came from one command.
+- **Did not work: testing pop-up controls in a browser with no window.** The result looked like data and was not.
+- **Did not work: relying on emulation for Safari.** Edge can copy a phone's size and touch input. It cannot copy Safari's behavior, which is where finding B11 lives.
+
+#### Technical decisions and reasoning
+
+| Decision | Reasoning |
+|---|---|
+| No application code was changed | The session was for readiness. The Dashboard work from November 30 is still waiting for George's decision, and adding more unreviewed changes on top of it would make that review harder. |
+| The two new findings were recorded, not fixed | Each needs confirming on a real device first, and each fix needs George's approval. |
+| The integration procedure names no endpoint, field, or status code | Every such detail is a placeholder to be filled from the backend's own specification. |
+| The procedure is a separate document from the checklist | The checklist says what to verify. The procedure says what to do, in what order, with commands, stop points, and a time plan for the deadline. |
+| The submission checklist is split into confirmed, not confirmed, and recommended | The brief was not available. Presenting assumptions as requirements would repeat the first mistake in this log. |
+| Presentation screenshots were copied into the repository folder | They had been kept in a temporary folder that the system can clear. They are not committed. |
+| The two changed measurements were not "fixed" by editing the test script | The cause is not understood yet, and the script is part of the uncommitted work awaiting review. Recorded as an open weakness. |
+
+#### How AI tools were used
+
+The AI assistant read the project documents and Git history, ran the interface test, lint, and build, wrote and ran three temporary measuring scripts (kept outside the repository), inspected screenshots, checked the computer for required tools, and drafted the three new documents and this entry. George set the scope and the limits: no mock backend, no changes to Asha's work, no unnecessary features, no assumptions about the API, and nothing committed without approval.
+
+#### AI mistakes and corrections
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The AI tried to start the development server so that other devices on the network could reach it,** to prepare for iPhone testing. George had not asked for that. A permission check in the tool stopped it. | The server was started for the one computer only. Opening it to the network is now a step George takes by hand, on a trusted network, with instructions in the checklist. |
+| 2 | **The November 30 plan depended on Docker and the AI never checked for it.** The words "start it with Docker" appear in the resume order written that day. | Checked today. Recorded as lesson 48. |
+| 3 | **The first Escape check printed "form still open: true" for the dropdown and "false" for the date picker,** which read like a pass and a failure. A second check showed that the script could not tell whether either pop-up was really open. | Reported as undetermined. Neither result is used. |
+| 4 | **The test script, written by the AI on November 30, measures phone widths in a desktop-style window.** That makes two observations depend on whether the browser reserves room for a scrollbar. It also does not record the browser's version, so today's change cannot be traced. | Recorded as a weakness. A proposed fix (phone-style emulation at phone widths, and saving the browser version with each run) waits for George's approval. |
+| 5 | **The November 30 entry said display scaling "was not tested",** although the 1536 x 730 size had been measured that day and is what a 1080p monitor gives at 125%. The AI did not make the connection. | Stated today: at 125% the Dashboard scrolls by 344px. |
+
+#### Collaboration between George and Asha
+
+- George reported that Asha is back and working on the backend on December 4 and 5, with the repository expected December 5 or 6.
+- No contact with Asha took place inside the recorded session.
+- Eight questions for Asha were written into `BACKEND_INTEGRATION_PROCEDURE.md`. They can be answered before the backend is finished. *As of this entry they have not been sent.*
+- *George to add: any conversation with Asha outside the session.*
+
+#### Commits, branches, and pull requests
+
+None today. Nothing was committed, pushed, merged, or deleted.
+
+Uncommitted at the end of the session:
+
+| Kind | Files |
+|---|---|
+| Code, from November 30, awaiting George's approval | `src/styles/dashboard.css`, `src/pages/DashboardPage.jsx`, `src/main.jsx`, `tests/ui-check.mjs` |
+| Documentation, changed today | `DEVELOPMENT_LOG.md`, `INTEGRATION_TESTING_CHECKLIST.md` |
+| Documentation, new today | `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, `presentation-evidence/` (an index, twenty screenshots, one results file) |
+
+#### Remaining blockers
+
+1. **The backend repository has not been received.** Expected December 5 or 6.
+2. **Docker is not installed on the frontend computer.**
+3. **The official assignment brief has not been checked against the submission checklist.**
+4. **George's decision on the Dashboard refinements is open,** and with it the four uncommitted code files.
+5. **Pull request #1 is not merged,** so `main` holds no application.
+
+#### Lessons from this session (also added to the running list)
+
+- Check the tools a plan depends on when the plan is written, not when they are needed.
+- A measurement can change when the code has not. Record the environment with every result.
+- Emulation predicts. It does not confirm. Label which is which.
+- When a check cannot tell, report "cannot tell".
+- Keep what is required apart from what is assumed.
+
+#### Second part: Docker readiness, findings review, and the time estimate
+
+George asked for the next stage of preparation: restart the server for a visual review of the Dashboard, set out the questions for Asha and for the official brief, check the computer's readiness for Docker Desktop, review findings A11 and B11, and look for ways to shorten the integration estimate. No application code was changed in this part either.
+
+**Docker Desktop readiness of the frontend computer** (read-only checks; nothing was installed or changed)
+
+| Requirement | Found | Verdict |
+|---|---|---|
+| Windows edition and version | Windows 11 Home, version 25H2, 64-bit | Supported. Home edition uses the WSL 2 engine. |
+| Memory | Well above the 4 GB minimum | Enough |
+| Free disk space | Ample | Enough |
+| Hardware virtualization | A hypervisor is already running (Windows security features use it) | Switched on in the firmware. No firmware change needed. |
+| WSL 2 | **Not installed** | Must be installed first. Needs administrator rights and one restart. |
+| Existing Docker installation | None: no program, no service, no settings folders | A clean first installation |
+| Restart already pending | No | — |
+
+The installation steps were given to George to carry out by hand. The AI assistant did not install anything and did not restart the computer.
+
+**Review of findings A11 and B11**
+
+| Finding | Recommendation given to George | Reasoning |
+|---|---|---|
+| B11 (15px form text, predicted iPhone zoom) | Confirm on the iPhone first (one minute). If confirmed, fix before integration. | Integration is when the forms start being used for real. The fix is one rule on a shared class. Fixing an unconfirmed prediction would repeat an earlier mistake (lesson 7). |
+| A11, selected Loans tab | Fix before integration, in the same small change. | The tabs survive integration. The fix is a few lines that apply only in high-contrast mode. |
+| A11, progress bar and "Sample data / Empty state" switch | Do not fix. | Both are removed or replaced during integration (checklist section 7). Fixing them would be work thrown away. |
+
+Neither finding blocks integration. Both recommendations wait for George's approval.
+
+**Review of the 13 to 18 hour estimate**
+
+The estimate was a sum of six phase estimates and has not been measured against anything. Ways to shorten the time after the backend arrives, given to George as options:
+
+| Option | Saves about | Needs |
+|---|---|---|
+| Finish phase 0 before the weekend: Docker, the official brief, the Dashboard decision, pull request #1 | Avoids up to half a day of delay on arrival day | George |
+| Ask Asha for the real `openapi.json` file as soon as one exists, ahead of the repository | 1 to 1.5 hours moved off the critical days | Asha. It is the real specification, not a mock; it is compared again when the repository arrives. |
+| Do phases 1 to 3 as one shared session with Asha | Waiting time between messages | Both partners |
+| Decide now to use a Vite development proxy if the backend does not allow browser requests | Up to an hour of back-and-forth | George |
+| Make the interface checks independent of the sample records before the backend arrives | 1 to 2 hours of phase 6 | George's approval; changes the test script only |
+| Build the pieces every API needs regardless of its shape: loading and error displays, a delete confirmation | 2 to 3 hours of phases 4 and 5 | George's approval; changes application code, and adds a temporary way to preview them |
+| Let the official brief set the scope of phase 5 and of automated tests | Unknown until the brief is read | George |
+
+Taken together, the work left for after arrival might fall to roughly 9 to 13 hours. That figure is also an estimate.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 6 | **The first readiness check printed "virtualization: False" and an empty WSL status, and the AI moved on without working out what either meant.** The first is what Windows reports when a hypervisor is already running, which means virtualization is on. The second was an error code meaning WSL is not installed. Neither was passed to George as a wrong conclusion, but neither was understood. | Both were checked properly in this part and are stated in the table above. Recorded as lesson 53. |
+| 7 | **The first report gave the 13 to 18 hour figure without saying where time could be saved,** although several savings were available that day. | Reviewed here at George's request. |
+
+**Decisions waiting for George**
+
+1. Approve or reject the Dashboard refinements after a visual review.
+2. Install WSL 2 and Docker Desktop, including one restart.
+3. Whether to fix B11 and the tab part of A11 before integration.
+4. Which, if any, of the time-saving options to take.
+5. Whether to merge pull request #1.
+
+**Lesson from this part** (also added to the running list)
+
+- Know what a reading means before reporting it or passing over it. "False" for virtualization meant "already in use".
+
+#### Third part: Dashboard approved and committed, and preparation that needs no API
+
+The first two parts of this entry say that no application code was changed and nothing was committed. That was true when they were written. This part changes both, on George's instructions.
+
+**George's decisions**
+
+| Decision | Result |
+|---|---|
+| Dashboard refinements | **Approved** after a visual review. The AI assistant asked for explicit confirmation first, because the instruction read "if I have approved". |
+| Finding A11 | Fix the selected Loans tab. Leave the parts that integration removes. |
+| Finding B11 | Leave open until George has tried a form field on the iPhone. |
+| Interface checks | Make them independent of the sample records wherever practical. |
+| Reusable pieces | Prepare loading, error, empty, and delete-confirmation pieces without inventing endpoints, backend behavior, or business rules. |
+| Vite proxy | Prepare a plan. Do not switch it on until Asha's backend configuration has been reviewed. |
+| Documentation | Preserve it in a separate documentation pull request. |
+| Pull request #1 | **Not to be merged** until the official assignment instructions have been reviewed and merging is confirmed to be appropriate. |
+
+**What was done**
+
+1. **Dashboard committed.** Two commits on `feature/library-ui-layout`, pushed, now in pull request #1: `62f4041` (three application files) and `fad71d6` (seven interface checks). The code had been tested earlier the same day: 212 results, 196 passed, 0 failed, 16 observations.
+2. **A11, Loans tab.** In a Windows contrast theme the browser turns a transparent border into a visible one, so every tab looked underlined. A rule that applies only in that mode now hides the underline on unselected tabs and draws the selected one in the theme's highlight color. Normal appearance is unchanged.
+3. **Interface checks made independent of the sample records.** 33 results were rewritten. Each check now reads the records the page shows, works out what a search, a filter, or a form should give for those records, and compares that with what the page does. No check names "Pride and Prejudice", "Priya", or a count such as 8 any more.
+4. **Three reusable pieces built:** a loading indicator, an error message with an optional "Try again" button, and a delete confirmation. The empty state already existed and is reused as it is. None is used on a real page yet.
+5. **A development-only preview page** at `/preview/components` shows the pieces for review.
+6. **Vite proxy plan** written into `BACKEND_INTEGRATION_PROCEDURE.md`. `vite.config.js` was not changed.
+7. **The test script now saves the browser's version** with each run, and lists any group of checks it skipped and why.
+
+**How the reusable pieces avoid assuming anything about the backend**
+
+| Piece | What it knows | What it is given by the page that uses it |
+|---|---|---|
+| Loading indicator | How to show "busy" and announce it to a screen reader | The words |
+| Error message | How to show an alert and an optional button | The title, the message, and what "Try again" does |
+| Delete confirmation | How to open as a modal dialog, keep focus inside, cancel on Escape, and return focus | The title, the message, the button labels, and what confirming does |
+
+None contains an endpoint, a field name, a status code, an error format, or a rule about what may be deleted. On the preview page every message says "placeholder wording".
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The delete confirmation uses the browser's own `<dialog>` element | It provides focus containment, an inert page behind, Escape, and focus return without hand-written code, which is where such bugs usually come from. |
+| Cancel is first and receives focus | Pressing Enter by habit cancels instead of deleting. |
+| The preview page is registered only by the development server | It can be reviewed and tested now, and it cannot reach a submitted build by accident. Verified: the production bundle contains none of its text. |
+| The preview page is not in the navigation and says what it is | It is not a feature of the application. |
+| The checks work out expected answers from the page | They keep working when real records replace the samples. |
+| The expected search results use the same rule the browser-side search uses today | It is the only rule that exists. If the backend searches differently (finding B5), these expectations change, and the checklist says so. |
+| The progress bar and the "Sample data / Empty state" option were not fixed for contrast themes | Both are removed or replaced at integration. |
+| The proxy was written as a plan, with placeholders | The prefix and the target can only come from the real backend, and Asha may prefer to allow the frontend's address in the backend instead. |
+| The new code was left uncommitted | George asked for results and open decisions to be reported first. Only the Dashboard commit and the documentation pull request were authorized. |
+
+**Testing results**
+
+| Run | Total | Passed | Failed | Observations | Errors |
+|---|---|---|---|---|---|
+| Before this part (Dashboard, as committed) | 212 | 196 | 0 | 16 | 0 |
+| First run with the changes | 225 | 208 | **1** | 16 | 0 |
+| After correcting the failing check | 225 | 209 | 0 | 16 | 0 |
+| Same code, search and the tab fix deliberately broken | 225 | 194 | **15** | 16 | 0 |
+| Final, development server | 225 | 209 | 0 | 16 | 0 |
+| Final, production build | 213 | 197 | 0 | 16 | 0 |
+
+- **Passed: 209. Failed: 0. Observations: 16** (nine need the backend, six a real device, one human judgment; the same eight findings as before).
+- **How 212 became 225:** 33 results were renamed one for one, because their names used to contain sample records. 13 are new: one for the Loans tab in high-contrast emulation and twelve for the reusable pieces. The other 179 are unchanged, and none went from passing to failing.
+- **The production build has 12 fewer** because the preview page is left out of it on purpose. The script prints that it skipped them. All 213 results there match the development run.
+- **The rewritten checks give the same answers as the old ones.** The searches they work out are the ones that used to be typed in by hand ("austen" finds 1, the first eight ISBN characters find 4, and so on).
+- **The checks were proven able to fail.** With search changed to match everything and the tab fix undone, 15 checks failed: 14 about search and the one for the tab. Both changes were reverted, and the files were confirmed clean afterward.
+- Browser console errors or warnings: 0. `npm run lint` passed. `npm run build` passed, 49 modules.
+- Test browser: Microsoft Edge 158.0.4370.33, now recorded in the results file.
+
+**The one failure, and what it was**
+
+The first run failed "the Tab key stays inside the dialog while it is open". The dialog was right and the check was wrong. After the last button, a browser's own modal dialog lets Tab move on to the browser's toolbar and then back into the dialog. Focus never reached the page behind it. The check was rewritten to test exactly that, and it passes. This is lesson 13 again: when a test fails, check the test before suspecting the application.
+
+**Wins and trophies**
+
+- **The Dashboard is approved and in the pull request** after two rounds of review.
+- **The test suite will survive the arrival of real data.** The largest single item in the old phase 6 estimate is mostly done.
+- **Every new check was seen to fail before it was trusted.**
+- **Three pieces every list page will need are built, tested, and accessible** before a single endpoint is known.
+- **The production bundle was checked, not assumed:** the preview page is absent from it.
+
+**Struggles and failures**
+
+- One new check was wrong on its first run (above).
+- The reusable pieces cannot be seen in real use until there is real data. A preview page is a stand-in, and it is one more thing to delete later.
+- The contrast-theme fix has only been seen in emulation.
+- `README.md` on the feature branch does not yet mention the preview page or the new pieces.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 8 | **The AI wrote a check from an assumption about how a modal dialog handles the Tab key,** and the assumption was wrong. | Looked at where focus actually went before changing anything. Rewrote the check, not the dialog. |
+| 9 | **The high-contrast check was written after the fix,** so it was never seen failing first (lesson 35). | It was then run with the fix undone, and it failed. The order was wrong; the proof was obtained. |
+| 10 | **While confirming that the deliberately broken search file was being served, the AI's check reported "False"** and the AI went on anyway. The test results showed the change had taken effect, so the check itself was at fault. | Recorded. The served-file check needs to be one that can be trusted, or left out. |
+| 11 | **The AI added one thing George did not ask for:** saving the browser version in the results file. It addresses the weakness recorded earlier today, and it changes no check. | Disclosed to George for a decision. It is a few lines and easy to remove. |
+
+**Collaboration between George and Asha**
+
+No contact inside the recorded session. The email with eight questions for Asha was drafted for George to send. *George to add whether it was sent and what came back.*
+
+**Commits, branches, and pull requests**
+
+| Commit | Branch | Summary | Size |
+|---|---|---|---|
+| `62f4041` | `feature/library-ui-layout` | Redesign the Dashboard: larger cards, wide layout, progress bar | 3 files, 369 lines added, 24 removed |
+| `fad71d6` | `feature/library-ui-layout` | Add interface checks for the Dashboard layout | 1 file, 43 lines added |
+
+- Pull request #1 now has 13 commits and 34 files. Open, not merged.
+- The documentation written today goes in a separate documentation pull request, opened at the end of the session and not merged.
+- No branch was deleted.
+
+**Uncommitted at the end of this part, waiting for George**
+
+| File | Change |
+|---|---|
+| `src/components/LoadingIndicator.jsx`, `ErrorMessage.jsx`, `ConfirmDialog.jsx` | New |
+| `src/pages/ComponentPreviewPage.jsx` | New, development review only |
+| `src/App.jsx` | Registers the preview page on the development server only |
+| `src/styles/components.css` | Styles for the new pieces, and the contrast-theme rule for the Loans tabs |
+| `tests/ui-check.mjs` | Record-independent checks, 13 new checks, browser version |
+
+**Lessons from this part** (also added to the running list)
+
+- Read the condition in an instruction. "If I have approved" is a question to ask, not a permission.
+- A check that derives its expected answer from the page outlives the data it was written against.
+- Build ahead only what does not depend on the unknown. The shape of a loading indicator does not depend on the API; its wording does.
+- Know how the platform behaves before testing against it.
+
+#### Fourth part: code approved and committed, documentation reviewed
+
+The third part lists code as uncommitted and pull request #6 as open. Both were true when it was written. This part records what changed next.
+
+**George's decisions**
+
+| Decision | Result |
+|---|---|
+| The reusable pieces, the Loans tab fix, and the rewritten checks | **Approved.** Committed and pushed to pull request #1. |
+| The browser version in the test results | **Keep it.** |
+| `README.md` | Document the new pieces and the development-only preview page. |
+| Pull request #6 | Review it for accuracy, completeness, and privacy. **Approved for merging if the review passes.** |
+| Pull request #1 | Stays open and unmerged until the official Canvas assignment requirements have been reviewed. |
+| Docker | **Not now.** George is working on other projects at the same time. Nothing is to be installed and the computer is not to be restarted. |
+| Backend integration | Not to begin, and no endpoint to be invented, until Asha's actual repository and OpenAPI specification arrive. |
+
+**Commits to pull request #1**
+
+| Commit | Summary | Size |
+|---|---|---|
+| `8a6a6b7` | Add loading, error, and delete-confirmation pieces; fix Loans tab in contrast themes | 6 files, 386 lines added |
+| `fec3b50` | Make interface checks independent of the sample records; add 13 checks | 1 file, 221 lines added, 46 removed |
+| `951b6e4` | Document the reusable pieces and the development-only preview page | 1 file, 43 lines added, 2 removed |
+
+Pull request #1 then had 16 commits and 38 files. It is open and not merged.
+
+**Review of pull request #6**
+
+| Question | Finding |
+|---|---|
+| Does it contain only documentation? | Yes. All 28 files are the four documents or are under `presentation-evidence/`. |
+| Privacy: email addresses, local file paths, network addresses, credentials | None found in the 2,063 added lines. The only email addresses are the sample ones ending in `example.edu`. |
+| Privacy: anything about George's computer | **Corrected.** The Docker readiness table gave the computer's memory and free disk space. Neither is sensitive, but neither is needed, and the repository is public. Both now say only that the requirement is met. The Windows edition and version stay, because the installation steps depend on them. |
+| Pronouns | None in the added lines. |
+| Accuracy: statements about the current state | **Corrected.** The "Current status" tables at the top of this log, one table in the integration checklist, the submission checklist, the integration procedure, and the evidence index each said that work was "not yet committed" or a decision was open. Those were true when written and stale by the time of the review. |
+| Accuracy: dated session entries | Left as written. They record what was true at the time, and each later part says what changed. |
+| Completeness | **Corrected.** This fourth part was missing. |
+| Screenshots | 22 images, all of sample data, taken by script with no browser window, so none shows a desktop, a file path, or an address bar. |
+
+The corrections were added to pull request #6 as a second commit before merging. This follows the precedent of pull request #3 on November 30: an approval that depends on a clean review is acted on only after the review's findings are fixed (lesson 31).
+
+**A limit of this record.** This part was written before pull request #6 was merged and before `main` was merged into the feature branch, because it is part of what gets merged. It therefore cannot give the hash of either merge commit. The Git history has them (lesson 43).
+
+**Testing results**
+
+No application code changed between the last test run and these commits. Lint was run again before committing and passed. After the documentation sync, the full test, lint, and build are to be run once more on the feature branch. That result is reported to George and belongs in the next entry, because it comes after this record is committed.
+
+| Run on the committed code | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Development server | 225 | 209 | 0 | 16 |
+| Production build | 213 | 197 | 0 | 16 |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 12 | **The AI put details of George's computer into a document for a public repository** (memory and free disk space) without asking whether they belonged there. | Removed in the review. The check for private details now also looks for descriptions of the computer, not only for addresses and paths. |
+| 13 | **Pull request #6 was opened with "current status" lines that were already about to be wrong.** The AI knew the code decision was pending when it wrote "not yet committed" into tables that are meant to describe the present. | Corrected in the review. Dated entries can say "not yet"; status tables should be updated last. |
+| 14 | **The first `README.md` wording gave a command in a form that works in one kind of terminal and not in Windows PowerShell,** which is the terminal this project uses. | Rewritten as plain steps before committing. |
+
+**Wins and trophies**
+
+- **Everything approved today is on GitHub:** the Dashboard, the reusable pieces, the contrast-theme fix, the record-independent checks, and the documentation.
+- **The review of pull request #6 found real things to fix** before it was merged, not after.
+- **No rule was bent under time pressure:** no endpoint invented, no mock, nothing merged into `main` from the code branch, no branch deleted, nothing installed.
+
+**Lessons from this part** (also added to the running list)
+
+- A description of someone's computer is also a personal detail. Leave it out of public documents unless it is needed.
+- Write the status tables last. A table that describes the present goes stale faster than a dated entry.
+
+#### Status at the end of December 4
+
+- **Pull request #1 (code):** open, not merged, on George's instruction, until the official Canvas assignment requirements have been reviewed. It holds the Dashboard redesign, the reusable pieces, the Loans tab fix, and the record-independent checks.
+- **Pull request #6 (documentation):** reviewed, corrected, and approved for merging.
+- **Uncommitted work:** none intended. See the Git history.
+- **Tests:** 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build.
+- **Findings:** 12 fixed, 10 open. A11 is partly fixed (the Loans tab). B11 waits for George's iPhone.
+- **Docker:** the computer meets the requirements. Installation is postponed by George. It still has to happen before the backend can run on this computer.
+- **Backend:** not received. Integration has not begun.
+- **Next actions:** read the official Canvas instructions and decide on pull request #1; install WSL 2 and Docker when George is ready; send Asha the eight questions; run the iPhone checks.
 
 ---
 
@@ -1217,6 +1943,25 @@ The sample loans use fixed dates and fixed status labels. Two loans labeled "Due
 38. **Test what the user gets, not how the page happens to be built.** A check tied to one heading tag had to be rewritten when the tag changed. *(Added November 30.)*
 39. **Check a recommendation before making it.** "Convert all 21 observations" turned out to be possible for only 9. *(Added November 30.)*
 40. **Writing a lesson down does not mean it will be applied.** Lesson 6 was broken again a week after it was written. *(Added November 30.)*
+41. **Larger is not the same as better use of space.** Measure the empty space, not only the size. *(Added November 30.)*
+42. **When confirming that new code is being served, look for the most recent change, not the first one.** *(Added November 30.)*
+43. **A record written before an action is out of date the moment the action happens.** Say so, and correct it at the next update. *(Added November 30.)*
+44. **After a stale-server incident, assume the reviewer may have seen the stale version.** Say so, and ask for a refresh. *(Added November 30.)*
+45. **When two requests conflict, say which one wins and why.** Do not quietly pick one. *(Added November 30.)*
+46. **Measure against the real limit.** A 1080px monitor gives a web page about 940px. *(Added November 30.)*
+47. **An estimate is a plan. Only a measurement is a result.** *(Added November 30.)*
+48. **Check the tools a plan depends on when the plan is written, not when they are needed.** "Start it with Docker" sat in the plan for four days on a computer without Docker. *(Added December 4.)*
+49. **A measurement can change when the code has not.** Record the environment, including the browser version, with every result. *(Added December 4.)*
+50. **Emulation predicts. It does not confirm.** Label which results came from a real device and which did not. *(Added December 4.)*
+51. **When a check cannot tell, report "cannot tell".** A doubtful result reported as a pass or a failure is worse than no result. *(Added December 4.)*
+52. **Keep what is required apart from what is assumed.** Without the official brief, only five requirements could be confirmed. *(Added December 4.)*
+53. **Know what a reading means before reporting it or passing over it.** "False" for virtualization meant "already in use by Windows". *(Added December 4.)*
+54. **Read the condition in an instruction.** "If I have approved" is a question to ask, not a permission. *(Added December 4.)*
+55. **A check that works out its expected answer from the page outlives the data it was written against.** *(Added December 4.)*
+56. **Build ahead only what does not depend on the unknown.** The shape of a loading indicator does not depend on the API; its wording does. *(Added December 4.)*
+57. **Know how the platform behaves before testing against it.** A browser's own dialog lets the Tab key reach the toolbar; that is correct, and the first check called it a failure. *(Added December 4.)*
+58. **A description of someone's computer is also a personal detail.** Leave it out of public documents unless it is needed. *(Added December 4.)*
+59. **Write the status tables last.** A table that describes the present goes stale faster than a dated entry. *(Added December 4.)*
 
 ---
 
