@@ -39,7 +39,7 @@ Frontend work is paused here on purpose. Everything that can be built and verifi
 | Backend connection | None. No API code, no endpoints, no mock backend. |
 | Code | Pull request #1, open, not merged. Last code commit `ad08969`. |
 | Documentation | On `main` through pull requests #2, #3, #4, and #5 |
-| Uncommitted or unpushed work | One item, made after the checkpoint: the Dashboard redesign (ninth part of the November 30 entry). It waits for George's approval. With it, the test gives 212 results: 196 passed, 0 failed, 16 observations. |
+| Uncommitted or unpushed work | None at the checkpoint. The Dashboard redesign was made afterward, approved by George on December 4, and committed to pull request #1. |
 
 **What "0 failed" means here.** Everything a script can judge passes. It does not mean no known issues remain. The 8 open findings are recorded in the 16 observations, which a script cannot judge.
 
@@ -95,16 +95,16 @@ The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the s
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
 | Interface for Dashboard, Books, Members, Loans | Done, with twelve fixes, in open pull request #1, not merged |
-| Development log (this file) | On `main` through pull requests #2, #3, #4, and #5. The ninth part of the November 30 entry is not yet committed. |
+| Development log (this file) | On `main` through pull requests #2, #3, #4, #5, and #6. |
 | Dashboard redesign | Made November 30, refined after George's first review, approved by George on December 4, and committed to pull request #1 (`62f4041`, `fad71d6`). |
 | Backend repository | Not yet received |
 | Connection to the real API | Not started (blocked) |
 | Automated tests | None written |
 | Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 205 results, 189 passed, 0 failed, 16 observations. Of 20 findings, 12 are fixed and 8 are open. |
-| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). It includes the resume order. Updated December 4 with wider-check results, findings A11 and B11, and iPhone checks; that update is not yet committed. |
-| Integration procedure, submission checklist, presentation evidence | Written December 4: `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, `presentation-evidence/`. Not yet committed. |
-| Latest test run, December 4 | 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build. Includes uncommitted December 4 work. The committed code gives 212, 196, 0, 16. |
-| Reusable loading, error, and delete-confirmation pieces | Built December 4, with a development-only preview page. Not yet committed and not yet used on a page. |
+| Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). It includes the resume order. Updated December 4 with wider-check results, findings A11 and B11, and iPhone checks, in pull request #6. |
+| Integration procedure, submission checklist, presentation evidence | Written December 4: `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, `presentation-evidence/`. In pull request #6. |
+| Latest test run, December 4 | 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build. All of it is committed code in pull request #1. |
+| Reusable loading, error, and delete-confirmation pieces | Built December 4, with a development-only preview page. Approved by George and committed to pull request #1 (`8a6a6b7`). Not yet used on a page. |
 
 The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
 
@@ -116,7 +116,7 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [ ] Send Asha the eight questions in `BACKEND_INTEGRATION_PROCEDURE.md`. *(added December 4)*
 - [ ] Run the sixteen iPhone checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11. *(added December 4)*
 - [ ] Confirm finding B11 (iPhone zoom on form fields) on George's iPhone, then decide whether to fix it. Look at the Loans tabs under a real Windows contrast theme: that part of finding A11 was fixed on December 4 and has only been seen in emulation. *(added December 4)*
-- [ ] Decide whether the test script should use phone-style emulation at phone widths. *(added December 4. The browser version is now recorded, in uncommitted work.)*
+- [ ] Decide whether the test script should use phone-style emulation at phone widths. *(added December 4. The browser version is now recorded: George chose to keep it.)*
 - [ ] Review and merge pull request #1 (interface). It has had no reviews or comments since it was opened on November 23.
 - [x] Review and merge pull request #2 (this log). *Merged November 30.*
 - [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
@@ -127,7 +127,7 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Commit the seventh part of the November 30 log entry and the checklist updates in a separate documentation pull request. *Done November 30: pull request #5.*
 - [x] Review and merge pull request #5 (checkpoint record, stopping-point summary, and resume order). *Merged November 30 with George's approval.*
 - [x] Review the Dashboard redesign in a browser. *Approved by George and committed to pull request #1 on December 4.*
-- [ ] Review the reusable pieces at `/preview/components` and the rewritten test script, then decide whether to commit them to pull request #1. *(added December 4)*
+- [x] Review the reusable pieces at `/preview/components` and the rewritten test script, then decide whether to commit them to pull request #1. *Approved by George and committed December 4.*
 - [ ] Decide whether pull request #1 is merged, after reading the official assignment instructions. *(George's decision, December 4)*
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
@@ -187,6 +187,10 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `58230e0` | Nov 30, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
 | `62f4041` | Dec 4, 2026 | `feature/library-ui-layout` | Redesign the Dashboard: larger cards, wide layout, progress bar | 3 files, 369 lines added, 24 removed |
 | `fad71d6` | Dec 4, 2026 | `feature/library-ui-layout` | Add interface checks for the Dashboard layout | 1 file, 43 lines added |
+| `8a6a6b7` | Dec 4, 2026 | `feature/library-ui-layout` | Add loading, error, and delete-confirmation pieces; fix Loans tab in contrast themes | 6 files, 386 lines added |
+| `fec3b50` | Dec 4, 2026 | `feature/library-ui-layout` | Make interface checks independent of the sample records; add 13 checks | 1 file, 221 lines added, 46 removed |
+| `951b6e4` | Dec 4, 2026 | `feature/library-ui-layout` | Document the reusable pieces and the development-only preview page | 1 file, 43 lines added, 2 removed |
+| `481c734` | Dec 4, 2026 | `docs/pre-integration-readiness` | Record pre-integration readiness: procedure, submission checklist, evidence, and log | 28 files, 2,057 lines added, 35 removed |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -197,23 +201,23 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | Branch | Points to | Notes |
 |---|---|---|
 | `main` | `23a2ef1` | Project setup, this log, and the integration checklist |
-| `feature/library-ui-layout` | `fad71d6` | All interface work, twelve fixes, the test script, and the Dashboard redesign. Up to date with `main` as of `23a2ef1`. The local copy also holds uncommitted December 4 work: reusable pieces, a preview page, the Loans tab fix, and the rewritten test script. |
+| `feature/library-ui-layout` | last code commit `951b6e4` | All interface work, twelve fixes, the test script, the Dashboard redesign, the reusable pieces, and the record-independent checks. `main` is merged into it after each documentation pull request; see the Git history for the newest merge commit. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/frontend-checkpoint` | `8c23552` | Merged into `main`. The branch still exists on GitHub. |
-| `docs/pre-integration-readiness` | see pull request #6 | Created December 4 from `main`. Documentation only. Open, not merged. |
+| `docs/pre-integration-readiness` | see pull request #6 | Created December 4 from `main`. Documentation only. Reviewed, corrected, and approved for merging on December 4. The branch is kept. |
 
 ### Pull requests
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script, and on Dec 4 with the Dashboard redesign: now 13 commits and 34 files. George decided on Dec 4 that it is not to be merged until the official assignment instructions have been reviewed. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script, and on Dec 4 with the Dashboard redesign: and with the reusable pieces, the Loans tab fix, and the rewritten checks: 16 commits and 38 files before the documentation sync. George decided on Dec 4 that it is not to be merged until the official assignment instructions have been reviewed. |
 | [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
 | [#3](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/3) | Add integration testing checklist and update development log | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after one correction commit. Documentation only. |
 | [#4](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/4) | Record second round of fixes in development log and checklist | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after a clean review. Documentation only. |
 | [#5](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/5) | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Documentation only. |
-| [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | Open. Not merged. Documentation only: this log, the integration checklist, `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, and `presentation-evidence/`. |
+| [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | Reviewed on Dec 4 and corrected in a second commit. George approved merging it provided the review passed. This line was written just before the merge; the Git history shows the merge itself. Documentation only. |
 
 ---
 
@@ -1629,8 +1633,8 @@ George asked for the next stage of preparation: restart the server for a visual 
 | Requirement | Found | Verdict |
 |---|---|---|
 | Windows edition and version | Windows 11 Home, version 25H2, 64-bit | Supported. Home edition uses the WSL 2 engine. |
-| Memory | 31 GB | Well above the 4 GB minimum |
-| Free disk space | About 1,700 GB | Ample |
+| Memory | Well above the 4 GB minimum | Enough |
+| Free disk space | Ample | Enough |
 | Hardware virtualization | A hypervisor is already running (Windows security features use it) | Switched on in the firmware. No firmware change needed. |
 | WSL 2 | **Not installed** | Must be installed first. Needs administrator rights and one restart. |
 | Existing Docker installation | None: no program, no service, no settings folders | A clean first installation |
@@ -1813,17 +1817,87 @@ No contact inside the recorded session. The email with eight questions for Asha 
 - Build ahead only what does not depend on the unknown. The shape of a loading indicator does not depend on the API; its wording does.
 - Know how the platform behaves before testing against it.
 
+#### Fourth part: code approved and committed, documentation reviewed
+
+The third part lists code as uncommitted and pull request #6 as open. Both were true when it was written. This part records what changed next.
+
+**George's decisions**
+
+| Decision | Result |
+|---|---|
+| The reusable pieces, the Loans tab fix, and the rewritten checks | **Approved.** Committed and pushed to pull request #1. |
+| The browser version in the test results | **Keep it.** |
+| `README.md` | Document the new pieces and the development-only preview page. |
+| Pull request #6 | Review it for accuracy, completeness, and privacy. **Approved for merging if the review passes.** |
+| Pull request #1 | Stays open and unmerged until the official Canvas assignment requirements have been reviewed. |
+| Docker | **Not now.** George is working on other projects at the same time. Nothing is to be installed and the computer is not to be restarted. |
+| Backend integration | Not to begin, and no endpoint to be invented, until Asha's actual repository and OpenAPI specification arrive. |
+
+**Commits to pull request #1**
+
+| Commit | Summary | Size |
+|---|---|---|
+| `8a6a6b7` | Add loading, error, and delete-confirmation pieces; fix Loans tab in contrast themes | 6 files, 386 lines added |
+| `fec3b50` | Make interface checks independent of the sample records; add 13 checks | 1 file, 221 lines added, 46 removed |
+| `951b6e4` | Document the reusable pieces and the development-only preview page | 1 file, 43 lines added, 2 removed |
+
+Pull request #1 then had 16 commits and 38 files. It is open and not merged.
+
+**Review of pull request #6**
+
+| Question | Finding |
+|---|---|
+| Does it contain only documentation? | Yes. All 28 files are the four documents or are under `presentation-evidence/`. |
+| Privacy: email addresses, local file paths, network addresses, credentials | None found in the 2,063 added lines. The only email addresses are the sample ones ending in `example.edu`. |
+| Privacy: anything about George's computer | **Corrected.** The Docker readiness table gave the computer's memory and free disk space. Neither is sensitive, but neither is needed, and the repository is public. Both now say only that the requirement is met. The Windows edition and version stay, because the installation steps depend on them. |
+| Pronouns | None in the added lines. |
+| Accuracy: statements about the current state | **Corrected.** The "Current status" tables at the top of this log, one table in the integration checklist, the submission checklist, the integration procedure, and the evidence index each said that work was "not yet committed" or a decision was open. Those were true when written and stale by the time of the review. |
+| Accuracy: dated session entries | Left as written. They record what was true at the time, and each later part says what changed. |
+| Completeness | **Corrected.** This fourth part was missing. |
+| Screenshots | 22 images, all of sample data, taken by script with no browser window, so none shows a desktop, a file path, or an address bar. |
+
+The corrections were added to pull request #6 as a second commit before merging. This follows the precedent of pull request #3 on November 30: an approval that depends on a clean review is acted on only after the review's findings are fixed (lesson 31).
+
+**A limit of this record.** This part was written before pull request #6 was merged and before `main` was merged into the feature branch, because it is part of what gets merged. It therefore cannot give the hash of either merge commit. The Git history has them (lesson 43).
+
+**Testing results**
+
+No application code changed between the last test run and these commits. Lint was run again before committing and passed. After the documentation sync, the full test, lint, and build are to be run once more on the feature branch. That result is reported to George and belongs in the next entry, because it comes after this record is committed.
+
+| Run on the committed code | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Development server | 225 | 209 | 0 | 16 |
+| Production build | 213 | 197 | 0 | 16 |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 12 | **The AI put details of George's computer into a document for a public repository** (memory and free disk space) without asking whether they belonged there. | Removed in the review. The check for private details now also looks for descriptions of the computer, not only for addresses and paths. |
+| 13 | **Pull request #6 was opened with "current status" lines that were already about to be wrong.** The AI knew the code decision was pending when it wrote "not yet committed" into tables that are meant to describe the present. | Corrected in the review. Dated entries can say "not yet"; status tables should be updated last. |
+| 14 | **The first `README.md` wording gave a command in a form that works in one kind of terminal and not in Windows PowerShell,** which is the terminal this project uses. | Rewritten as plain steps before committing. |
+
+**Wins and trophies**
+
+- **Everything approved today is on GitHub:** the Dashboard, the reusable pieces, the contrast-theme fix, the record-independent checks, and the documentation.
+- **The review of pull request #6 found real things to fix** before it was merged, not after.
+- **No rule was bent under time pressure:** no endpoint invented, no mock, nothing merged into `main` from the code branch, no branch deleted, nothing installed.
+
+**Lessons from this part** (also added to the running list)
+
+- A description of someone's computer is also a personal detail. Leave it out of public documents unless it is needed.
+- Write the status tables last. A table that describes the present goes stale faster than a dated entry.
+
 #### Status at the end of December 4
 
-- **Dashboard:** approved by George, committed, and in pull request #1.
-- **Pull request #1:** open, 13 commits, 34 files. Not to be merged until the official assignment instructions have been reviewed.
-- **Uncommitted code:** the reusable pieces, the preview page, the Loans tab fix, and the rewritten test script. They wait for George's review.
+- **Pull request #1 (code):** open, not merged, on George's instruction, until the official Canvas assignment requirements have been reviewed. It holds the Dashboard redesign, the reusable pieces, the Loans tab fix, and the record-independent checks.
+- **Pull request #6 (documentation):** reviewed, corrected, and approved for merging.
+- **Uncommitted work:** none intended. See the Git history.
 - **Tests:** 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build.
 - **Findings:** 12 fixed, 10 open. A11 is partly fixed (the Loans tab). B11 waits for George's iPhone.
-- **Docker readiness:** the computer meets the requirements. WSL 2 and Docker Desktop are still to be installed, by George.
-- **Backend:** not received.
-- **Next actions, in order:** install WSL 2 and Docker; read the official brief; review the new pieces at `/preview/components`; send Asha the eight questions; run the iPhone checks.
-- The development server is running at `http://localhost:5173` for George's review.
+- **Docker:** the computer meets the requirements. Installation is postponed by George. It still has to happen before the backend can run on this computer.
+- **Backend:** not received. Integration has not begun.
+- **Next actions:** read the official Canvas instructions and decide on pull request #1; install WSL 2 and Docker when George is ready; send Asha the eight questions; run the iPhone checks.
 
 ---
 
@@ -1886,6 +1960,8 @@ No contact inside the recorded session. The email with eight questions for Asha 
 55. **A check that works out its expected answer from the page outlives the data it was written against.** *(Added December 4.)*
 56. **Build ahead only what does not depend on the unknown.** The shape of a loading indicator does not depend on the API; its wording does. *(Added December 4.)*
 57. **Know how the platform behaves before testing against it.** A browser's own dialog lets the Tab key reach the toolbar; that is correct, and the first check called it a failure. *(Added December 4.)*
+58. **A description of someone's computer is also a personal detail.** Leave it out of public documents unless it is needed. *(Added December 4.)*
+59. **Write the status tables last.** A table that describes the present goes stale faster than a dated entry. *(Added December 4.)*
 
 ---
 

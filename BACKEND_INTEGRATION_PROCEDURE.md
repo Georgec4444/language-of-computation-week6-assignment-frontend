@@ -119,7 +119,7 @@ One action at a time, in this order. After each: do it in the interface, confirm
 
 - [ ] Remove the sample data, the preview switch, the sample-data notices, and the "saving is disabled" notes (checklist section 7).
 - [ ] Update or remove the Dashboard "Integration progress" card.
-- [ ] Rewrite the interface checks that depend on sample records. Run `npm run test:ui -- --compare <the "before" record>` and explain every change.
+- [ ] Rewrite the interface checks that depend on the preview state (the "Backend not connected" label, sample-data notices, switched-off actions). The checks that depended on particular sample records were already rewritten on December 4. Run `npm run test:ui -- --compare <the "before" record>` and explain every change.
 - [ ] Add automated tests for the API module.
 - [ ] `npm run lint` and `npm run build` pass. `npm run preview` works against the backend, including a refresh on a page other than the Dashboard.
 - [ ] Run the iPhone checks and the Windows contrast-theme check (checklist sections 8 and 10).
@@ -138,7 +138,7 @@ Work through `SUBMISSION_READINESS.md`.
 | Saturday | Phases 1 to 3, start 4 | Finish 4 | Phase 5 | Phase 6 | Phase 7, spare time |
 | Sunday | — | Phases 1 to 3, start 4 | Finish 4, start 5 | Finish 5, phase 6 | Phase 7, no spare time |
 
-The estimates total 13 to 18 hours of work. They are estimates: nothing in this project has been measured against a real backend yet.
+The estimates total 13 to 18 hours of work. They are estimates: nothing in this project has been measured against a real backend yet. Preparation on December 4 (record-independent checks, and the loading, error, and confirmation pieces) took some of phases 4 to 6 off that total, perhaps bringing it to 9 to 13 hours. That is also an estimate.
 
 **If time runs short,** cut in this order, and say so plainly in the README and the journal:
 

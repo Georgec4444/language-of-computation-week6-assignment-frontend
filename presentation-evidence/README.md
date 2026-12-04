@@ -49,7 +49,9 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | Tables that turn into cards based on their own width, not the window's | Finding B3; commit `bb6fe43` |
 | Keyboard access: skip link, focus moved into forms and back, Escape closes | Findings A1, A2, A8; commits `b5dc36a`, `13bd019` |
 | Row buttons named for their row; contrast raised to meet 4.5:1 | Findings A3, A4; commit `bb6fe43` |
-| Dashboard redesign that fits eight cards on a 1080p screen, with a progress bar computed from the real checklist | Screenshots 01, 02; journal, November 30, ninth and tenth parts. *Not yet committed.* |
+| Dashboard redesign that fits eight cards on a 1080p screen, with a progress bar computed from the real checklist | Screenshots 01, 02; journal, November 30, ninth and tenth parts; commit `62f4041` |
+| Loading, error, and delete-confirmation pieces built before any endpoint was known, with all wording passed in | Screenshots 16, 17; commit `8a6a6b7` |
+| Interface checks that read their expected answers from the page, so they survive real data | Journal, December 4, third part; commit `fec3b50` |
 
 *To capture:* the API layer; real data on each page; add, edit, delete, checkout, and return; error handling; automated tests for the API layer.
 

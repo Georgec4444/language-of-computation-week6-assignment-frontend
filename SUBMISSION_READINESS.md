@@ -56,8 +56,8 @@ Whether A4 is an assignment requirement or a team rule is not recorded. It is ke
 **Before the backend arrives**
 
 - [ ] Install Docker Desktop on George's computer and confirm `docker run --rm hello-world` works. *Not installed as of December 4.*
-- [ ] Approve or reject the uncommitted Dashboard redesign.
-- [ ] Decide whether to merge pull request #1.
+- [x] Approve or reject the Dashboard redesign. *Approved by George and committed December 4.*
+- [ ] Decide whether to merge pull request #1. *George, December 4: not until the official Canvas instructions have been reviewed.*
 - [ ] Send Asha the eight questions in `BACKEND_INTEGRATION_PROCEDURE.md`, phase 0.
 - [ ] Run the iPhone checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11. They need no backend.
 
@@ -88,5 +88,5 @@ Whether A4 is an assignment requirement or a team rule is not recorded. It is ke
 
 - Tested by script in Microsoft Edge only. No other desktop browser is installed on the development computer.
 - Not tested with a screen reader.
-- Eight findings from November 30 are still open, and two were added on December 4 (`INTEGRATION_TESTING_CHECKLIST.md`, section 8).
+- Eight findings from November 30 are still open, and two were added on December 4, one of which is partly fixed (`INTEGRATION_TESTING_CHECKLIST.md`, section 8).
 - The purple and gold are approximations of Lipscomb's colors, not confirmed official values.

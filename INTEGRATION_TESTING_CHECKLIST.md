@@ -30,11 +30,11 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 | | State on December 4 |
 |---|---|
-| Test baseline, committed code (pull request #1, with the Dashboard redesign) | 212 results: 196 passed, 0 failed, 16 observations |
-| Test baseline, with the later December 4 changes (not yet committed) | **225 results: 209 passed, 0 failed, 16 observations** on the development server. On the production build: 213 results, 197 passed, 0 failed, 16 observations, because the 12 checks of the development-only preview page are skipped there on purpose. |
+| Test baseline, with the Dashboard redesign only | 212 results: 196 passed, 0 failed, 16 observations |
+| Test baseline, with the later December 4 changes (also in pull request #1) | **225 results: 209 passed, 0 failed, 16 observations** on the development server. On the production build: 213 results, 197 passed, 0 failed, 16 observations, because the 12 checks of the development-only preview page are skipped there on purpose. |
 | Findings | 12 fixed, 8 open, and **2 new** (A11, B11 in section 8). The Loans tab part of A11 was fixed the same day. |
 | Checks that depend on particular sample records | Rewritten December 4 to read the records from the page. See section 9. |
-| Loading, error, and delete-confirmation pieces | Built December 4, not yet used on a page. Reviewed at `/preview/components` on the development server. |
+| Loading, error, and delete-confirmation pieces | Built December 4, in pull request #1, not yet used on a page. Reviewed at `/preview/components` on the development server. |
 | Wider checks done without the backend | Phone-size emulation, reduced motion, high-contrast emulation, keyboard reach, Back and Forward, browser zoom, production build (section 10) |
 | Docker on the frontend computer | **Not installed.** Needed before the backend can run. |
 | Step-by-step procedure with commands and a time plan | `BACKEND_INTEGRATION_PROCEDURE.md` |
