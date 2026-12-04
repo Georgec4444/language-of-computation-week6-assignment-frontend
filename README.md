@@ -3,7 +3,8 @@
 **Course:** MSAI-5523 — Language of Computation, Lipscomb University
 **Module:** 6
 **Frontend:** George (`Georgec4444`) — React + Vite (JavaScript)
-**Backend:** Asha Abdulkadir (`AshaAbdulkadir`) — Python, FastAPI, PostgreSQL (Docker)
+**Backend:** Asha Abdulkadir — Python, FastAPI, PostgreSQL (Docker)
+**Due:** Wednesday, December 9, 2026, 11:59 PM. Presented in Module 8.
 
 ## Project overview
 
@@ -11,32 +12,112 @@ A library application for managing **books**, **members**, and **loans**.
 This repository contains the frontend only. The backend lives in a separate
 repository maintained by Asha.
 
+**The frontend is not yet connected to the backend.** It currently shows
+clearly labeled sample data, and every action that would change data is
+switched off. See "Current status".
+
+## Assignment requirements
+
+From the official Module 6 instructions.
+
+| Requirement | State |
+| --- | --- |
+| Public frontend repository named `language-of-computation-week6-assignment-frontend` | Met |
+| React and Vite frontend | Met |
+| Public backend repository named `language-of-computation-week6-assignment-backend` | Asha's repository; not yet received |
+| Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Asha's repository; not yet received |
+| Backend README with startup instructions for Windows and Mac | Asha's repository; not yet received |
+| Library application with books, members, and loans, using the Goodbooks-10k `books.csv` dataset | Interface built; real data pending integration |
+| GitHub collaborator invitations | Pending |
+| Backend cloned into a sister folder, never inside the frontend repository | Pending the backend |
+| Frontend integration based on the actual backend specification at `http://localhost:8000/openapi.json` | Pending the backend |
+| Development on separate feature branches, followed by merging into `main` | Followed |
+| Both repository links submitted in Canvas, one per line | Pending |
+
+The instructions do not name which individual operations (list, add, edit,
+delete, check out, return) must work. The goal is to support the operations
+that Asha's actual API provides.
+
 ## Current status
 
-- [x] React + Vite project scaffolded
-- [x] Interface layout: Dashboard, Books, Members, Loans (no API calls yet)
-- [ ] Backend cloned into a sister folder
+- [x] React + Vite project set up
+- [x] Interface for Dashboard, Books, Members, and Loans, on labeled sample
+      data
+- [x] Interface checks (`npm run test:ui`), accessibility fixes, and
+      responsive layouts
+- [x] Loading, error, empty, and delete-confirmation pieces prepared for
+      integration
+- [ ] Docker installed on the frontend development computer
+- [ ] Backend cloned into a sister folder and running
 - [ ] API layer built from the backend's real `openapi.json`
-- [ ] Books, Members, and Loans pages
-- [ ] End-to-end testing against the running backend
+- [ ] Books, Members, and Loans showing real data
+- [ ] The operations the backend provides, switched on
+- [ ] Sample data and preview pieces removed
+- [ ] Checked end to end against the running backend
 
-## Approach to the backend
+## Integration with the backend
 
 The frontend is built against the **real** backend contract. No endpoints
-are invented or mocked. Once the backend is available:
+are invented, and there is no mock or substitute backend.
 
-1. Clone it into a sister folder next to this one:
+### Confirmed (from the assignment instructions)
 
-   ```
-   language-of-computation/
-   ├── week6-assignment-frontend/   ← this repo
-   └── week6-assignment-backend/    ← Asha's repo
-   ```
+- The backend is a FastAPI application with a PostgreSQL database, both
+  started with Docker through the backend's `docker-compose.yml`.
+- The backend's specification is served at
+  `http://localhost:8000/openapi.json`.
+- The backend is cloned into a **sister folder**, never inside this
+  repository:
 
-2. Start it with Docker, following the backend README.
-3. Read the generated contract at `http://<backend-host>/openapi.json`
-   (interactive docs at `/docs`).
-4. Build the frontend API calls to match that specification exactly.
+  ```
+  language-of-computation/
+  ├── week6-assignment-frontend/   ← this repository
+  └── week6-assignment-backend/    ← Asha's repository
+  ```
+
+- The books are the Goodbooks-10k dataset: about ten thousand records.
+
+### Pending (known only when the backend arrives)
+
+Nothing below is assumed. Each is read from the backend's README or its
+`openapi.json`.
+
+- Every endpoint path, method, and field name.
+- Which operations the API provides for books, members, and loans.
+- Whether lists come back in pages, and whether the backend does the
+  searching.
+- How errors and validation messages are reported.
+- Whether the backend allows requests from `http://localhost:5173`, or the
+  frontend needs a development proxy.
+- The exact command that starts the backend. The backend README decides.
+
+### Ten thousand books
+
+The Books page was built on eight sample records: it shows every record at
+once and searches in the browser. That will not work well for ten thousand.
+The page will be changed to load books a page at a time and to search
+through the backend, **in whatever way the backend's specification
+provides**. Nothing has been built for this yet, because how paging and
+search work is the backend's to define.
+
+### Steps, once the backend is available
+
+1. Install Docker Desktop and confirm it runs.
+2. From the folder that contains this repository, clone the backend into
+   the sister folder shown above.
+3. Start the backend by following its README (the Windows or Mac
+   instructions).
+4. Open `http://localhost:8000/openapi.json` and confirm the specification
+   loads. FastAPI also serves an interactive documentation page, by default
+   at `http://localhost:8000/docs`.
+5. Save a copy of the specification and build the frontend's requests to
+   match it exactly.
+6. In this folder, run `npm install` and `npm run dev`, then open
+   `http://localhost:5173`.
+
+The detailed procedure, with stop points and a schedule, is in
+`BACKEND_INTEGRATION_PROCEDURE.md`. The checks to run are in
+`INTEGRATION_TESTING_CHECKLIST.md`.
 
 ## Requirements
 
