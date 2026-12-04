@@ -23,7 +23,7 @@ Record every run in `DEVELOPMENT_LOG.md`.
 | Test baseline | **205 results: 189 passed, 0 failed, 16 observations** |
 | Observations still to verify | 9 need the backend, 6 need a real device, 1 needs human judgment |
 | Findings from the November 30 test | 12 of 20 fixed, 8 open (section 8) |
-| Code | Pull request #1, head commit `ad08969`, not merged |
+| Code | Pull request #1, head commit `ad08969`, not merged. *Merged into `main` on December 4 (`7ceed30`).* |
 | Backend connection | None. No API code, no endpoints, no mock backend. |
 
 **Update, December 4, 2026 (pre-integration readiness).** The backend is expected December 5 or 6. The deadline is December 9.
@@ -43,7 +43,7 @@ Record every run in `DEVELOPMENT_LOG.md`.
 **The order of work when the backend arrives.** Each step points to the section that holds its detailed checks. Do not skip ahead: every later step depends on the ones before it.
 
 *Priority 1. Before changing any code*
-- [ ] **1.** Decide whether to merge the open pull requests, so `main` holds the interface and the checkpoint record.
+- [x] **1.** Decide whether to merge the open pull requests, so `main` holds the interface and the checkpoint record. *Done December 4: pull request #1 merged. Integration starts on a new feature branch from `main`.*
 - [ ] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)*
 - [ ] **3.** Save a copy of `openapi.json`, with the date and the backend commit it came from. *(Section 1)*
 - [ ] **4.** On the frontend, run `npm install`, `npm run dev`, and `npm run test:ui`. Confirm the baseline above still holds. Save `test-results/ui-check-results.json` as the "before integration" record. *(Section 9)*
@@ -107,8 +107,10 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 ## 3. Questions to answer from the specification (do not assume)
 
-- [ ] Does the backend return list results in pages? If so, how does the interface ask for the next page?
-- [ ] Is search done by the backend or in the browser?
+- [ ] Does the backend return list results in pages? If so, how does the interface ask for the next page, and is a total count given? *The assignment uses the Goodbooks-10k dataset, about ten thousand books, so this decides how the Books page works. The interface must page and search through the backend in whatever way the specification provides. (Added December 4.)*
+- [ ] Is search done by the backend or in the browser? *With ten thousand books, searching in the browser is only possible if every book is loaded first, which would be slow. (Added December 4.)*
+- [ ] Which of the dataset's columns does the backend return for a book, and how are missing values returned? *(Added December 4.)*
+- [ ] Which operations does the specification provide for books, members, and loans? *The instructions do not name required operations. The goal is to support the ones the actual API provides. (Added December 4.)*
 - [ ] What format are dates in, and do they include a time zone?
 - [ ] How is a loan's status decided (on loan, due soon, overdue, returned)? Does the backend send it, or does the frontend work it out from dates?
 - [ ] How is a book's availability decided? Does the backend send the number of copies available?
@@ -132,7 +134,7 @@ Run each check on Books, Members, and Loans.
 - [ ] Dates display correctly and are not off by one day.
 - [ ] Long titles, long names, and long email addresses display without breaking the layout.
 - [ ] Accented and non-English characters display correctly.
-- [ ] A large number of records (per the page size in `openapi.json`) still displays and scrolls acceptably.
+- [ ] A large number of records (per the page size in `openapi.json`) still displays and scrolls acceptably. *With about ten thousand books: the Books page opens quickly, moving between pages works, and a search returns promptly. Record the times.*
 - [ ] The Dashboard counts match the real numbers of books, members, active loans, and overdue loans.
 
 ## 5. Changing data

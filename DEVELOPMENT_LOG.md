@@ -87,14 +87,14 @@ The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the s
 
 ## Current status (as of December 4, 2026)
 
-**Blockers:** (1) The frontend is waiting on Asha's backend repository, now expected December 5 or 6, with the assignment due December 9. (2) Docker is not installed on the frontend computer. Until the backend exists and runs, the frontend cannot be connected to real data, because the team's rule is to build only against the backend's real API specification (`openapi.json`).
+**Blockers:** (1) The frontend is waiting on Asha's backend repository, now expected December 5 or 6, with the assignment due Wednesday, December 9, at 11:59 PM. (2) Docker is not installed on the frontend computer. (3) The required collaborator invitation has expired and must be re-sent. Until the backend exists and runs, the frontend cannot be connected to real data, because the team's rule is to build only against the backend's real API specification (`openapi.json`).
 
 **Where the work stands:**
 
 | Item | State |
 |---|---|
 | React + Vite project setup | Done, merged on `main` |
-| Interface for Dashboard, Books, Members, Loans | Done, with twelve fixes, in open pull request #1, not merged |
+| Interface for Dashboard, Books, Members, Loans | Done, with twelve fixes. **On `main`** since December 4 (pull request #1, `7ceed30`). |
 | Development log (this file) | On `main` through pull requests #2, #3, #4, #5, and #6. |
 | Dashboard redesign | Made November 30, refined after George's first review, approved by George on December 4, and committed to pull request #1 (`62f4041`, `fad71d6`). |
 | Backend repository | Not yet received |
@@ -103,21 +103,21 @@ The full detail is in `INTEGRATION_TESTING_CHECKLIST.md`, which opens with the s
 | Interactive interface test | In pull request #1 as `npm run test:ui`. Latest run, November 30: 205 results, 189 passed, 0 failed, 16 observations. Of 20 findings, 12 are fixed and 8 are open. |
 | Integration testing checklist | On `main` (`INTEGRATION_TESTING_CHECKLIST.md`). It includes the resume order. Updated December 4 with wider-check results, findings A11 and B11, and iPhone checks, in pull request #6. |
 | Integration procedure, submission checklist, presentation evidence | Written December 4: `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, `presentation-evidence/`. In pull request #6. |
-| Latest test run, December 4 | 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build. All of it is committed code in pull request #1. |
-| Reusable loading, error, and delete-confirmation pieces | Built December 4, with a development-only preview page. Approved by George and committed to pull request #1 (`8a6a6b7`). Not yet used on a page. |
+| Latest test run, December 4 | 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build. All of it is on `main` since pull request #1 was merged. |
+| Reusable loading, error, and delete-confirmation pieces | Built December 4, with a development-only preview page. Approved by George, committed (`8a6a6b7`), and on `main` since pull request #1 was merged. Not yet used on a page. |
 
-The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) are on the `feature/library-ui-layout` branch until pull request #1 is merged.
+The interface files named in this log (everything under `src/components/`, `src/pages/`, `src/styles/`, `src/config/`, and `src/data/`) have been on `main` since pull request #1 was merged on December 4.
 
 **Outstanding tasks:**
 
 - [ ] Receive the backend repository link from Asha. *(blocker)*
 - [ ] Install Docker Desktop on the frontend computer and confirm it runs. *(blocker, found December 4)*
-- [ ] Read the official Module 6 brief and correct `SUBMISSION_READINESS.md`. *(added December 4)*
+- [x] Read the official Module 6 brief and correct `SUBMISSION_READINESS.md`. *Done December 4 from George's summary of the Canvas instructions. Eleven points are still listed there as not stated.*
 - [ ] Send Asha the eight questions in `BACKEND_INTEGRATION_PROCEDURE.md`. *(added December 4)*
 - [ ] Run the sixteen iPhone checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11. *(added December 4)*
 - [ ] Confirm finding B11 (iPhone zoom on form fields) on George's iPhone, then decide whether to fix it. Look at the Loans tabs under a real Windows contrast theme: that part of finding A11 was fixed on December 4 and has only been seen in emulation. *(added December 4)*
 - [ ] Decide whether the test script should use phone-style emulation at phone widths. *(added December 4. The browser version is now recorded: George chose to keep it.)*
-- [ ] Review and merge pull request #1 (interface). It has had no reviews or comments since it was opened on November 23.
+- [x] Review and merge pull request #1 (interface). *Merged December 4 with George's approval.*
 - [x] Review and merge pull request #2 (this log). *Merged November 30.*
 - [x] Push the local merge commit `0248d15` on `feature/library-ui-layout`. *Pushed November 30 with George's approval.*
 - [x] Commit the log updates written after pull request #2 was merged. *Committed November 30 in pull request #3.*
@@ -128,7 +128,11 @@ The interface files named in this log (everything under `src/components/`, `src/
 - [x] Review and merge pull request #5 (checkpoint record, stopping-point summary, and resume order). *Merged November 30 with George's approval.*
 - [x] Review the Dashboard redesign in a browser. *Approved by George and committed to pull request #1 on December 4.*
 - [x] Review the reusable pieces at `/preview/components` and the rewritten test script, then decide whether to commit them to pull request #1. *Approved by George and committed December 4.*
-- [ ] Decide whether pull request #1 is merged, after reading the official assignment instructions. *(George's decision, December 4)*
+- [x] Approve merging pull request #1. *Approved by George and merged December 4 (`7ceed30`).*
+- [ ] When the backend arrives, create the integration feature branch from `main`. *(George's decision, December 4)*
+- [ ] Rework the Books page to page and search ten thousand books through the backend, as its specification provides. *(added December 4; cannot start before the backend arrives)*
+- [ ] Confirm Asha's GitHub username and send a new collaborator invitation. The one from November 23 expired. *(required by the assignment; found December 4)*
+- [x] Find out which operations must work. *Settled December 4: the instructions name none. The goal is to support the appropriate operations that Asha's actual API provides.*
 - [ ] Clone the backend into a sister folder and start it with Docker.
 - [ ] Read the backend's `openapi.json` and compare its real field names with the placeholder names used in the sample data.
 - [ ] Settle how the browser reaches the backend during development (backend CORS setting or a Vite dev proxy). This can only be decided once the backend runs.
@@ -191,6 +195,11 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `fec3b50` | Dec 4, 2026 | `feature/library-ui-layout` | Make interface checks independent of the sample records; add 13 checks | 1 file, 221 lines added, 46 removed |
 | `951b6e4` | Dec 4, 2026 | `feature/library-ui-layout` | Document the reusable pieces and the development-only preview page | 1 file, 43 lines added, 2 removed |
 | `481c734` | Dec 4, 2026 | `docs/pre-integration-readiness` | Record pre-integration readiness: procedure, submission checklist, evidence, and log | 28 files, 2,057 lines added, 35 removed |
+| `09db449` | Dec 4, 2026 | `docs/pre-integration-readiness` | Correct documentation after review; record code approval and commits | 5 files, 108 lines added, 30 removed |
+| `cb64c53` | Dec 4, 2026 | `main` | Merge pull request #6 (pre-integration readiness documents) | Merge commit |
+| `beb06f6` | Dec 4, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
+| `b2cb4aa` | Dec 4, 2026 | `feature/library-ui-layout` | Update README with the official requirements, status, and integration steps | 1 file. Documentation only. |
+| `7ceed30` | Dec 4, 2026 | `main` | Merge pull request #1 (the whole interface) | Merge commit. `main` holds the application from here on. |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -200,8 +209,9 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `23a2ef1` | Project setup, this log, and the integration checklist |
-| `feature/library-ui-layout` | last code commit `951b6e4` | All interface work, twelve fixes, the test script, the Dashboard redesign, the reusable pieces, and the record-independent checks. `main` is merged into it after each documentation pull request; see the Git history for the newest merge commit. |
+| `main` | `7ceed30`, then the merge of pull request #7 | The application (merged from pull request #1 on December 4) and the documents. |
+| `feature/library-ui-layout` | `b2cb4aa`, then a merge of `main` | **Merged into `main` on December 4** through pull request #1. Kept, and not to be used for new work: integration gets a new feature branch created from `main`. |
+| `docs/official-requirements` | see pull request #7 | Created December 4 from `main`. Documentation only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -212,12 +222,13 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | PR | Title | Opened | State |
 |---|---|---|---|
-| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script, and on Dec 4 with the Dashboard redesign: and with the reusable pieces, the Loans tab fix, and the rewritten checks: 16 commits and 38 files before the documentation sync. George decided on Dec 4 that it is not to be merged until the official assignment instructions have been reviewed. |
+| [#1](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/1) | Add library UI layout: Dashboard, Books, Members, and Loans pages | Nov 23, 2026 | Open. Not merged. No reviews or comments. Updated three times on Nov 30 with twelve fixes and the test script, and on Dec 4 with the Dashboard redesign: and with the reusable pieces, the Loans tab fix, and the rewritten checks: 18 commits and 38 files. **Merged** into `main` on Dec 4, 2026 (`7ceed30`), with George's approval, after a final verification on the development server and the production build. The branch is kept. |
 | [#2](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/2) | Add development log (November 23-30, 2026) | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Added only `DEVELOPMENT_LOG.md`. |
 | [#3](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/3) | Add integration testing checklist and update development log | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after one correction commit. Documentation only. |
 | [#4](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/4) | Record second round of fixes in development log and checklist | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after a clean review. Documentation only. |
 | [#5](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/5) | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Documentation only. |
-| [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | Reviewed on Dec 4 and corrected in a second commit. George approved merging it provided the review passed. This line was written just before the merge; the Git history shows the merge itself. Documentation only. |
+| [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`cb64c53`), with George's approval, after a review and one correction commit. Documentation only. |
+| [#7](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/7) | Record the official requirements, the merge of the interface, and the schedule | Dec 4, 2026 | Documentation only. George approved merging it provided its review passed. This line was written before the merge; the Git history shows the merge itself. |
 
 ---
 
@@ -1888,11 +1899,238 @@ No application code changed between the last test run and these commits. Lint wa
 - A description of someone's computer is also a personal detail. Leave it out of public documents unless it is needed.
 - Write the status tables last. A table that describes the present goes stale faster than a dated entry.
 
+#### Fifth part: the official requirements
+
+**Carried over from the fourth part.** That part was committed before the actions it described were finished, so three results were missing from it:
+
+| Item | Result |
+|---|---|
+| Pull request #6 | Merged into `main` as `cb64c53`, after the review corrections in `09db449`. Its branch was kept. |
+| Documentation synchronized into the feature branch | `beb06f6`, a merge of `main` that changed no code file. Pushed. Pull request #1 then had 17 commits and 38 files. |
+| Full test on the synchronized feature branch | 225 results, 209 passed, 0 failed, 16 observations. All 225 identical to the run before committing. Lint and build passed. Console errors: 0. |
+
+Everything approved up to that point was verified on GitHub: both branches identical locally and remotely, a clean working folder, and all seven branches present.
+
+**The official requirements arrived.** George retrieved the Module 6 instructions from Canvas and gave a summary of them. The assignment is due Wednesday, December 9, at 11:59 PM, and is presented in Module 8. The full text is not in this repository; the summary is recorded in `SUBMISSION_READINESS.md`, Part A.
+
+**What the requirements changed**
+
+| Before | After |
+|---|---|
+| Five requirements confirmed, fourteen questions open | Twelve required deliverables listed. Four of the fourteen questions were answered. After regrouping, eleven points are still not stated, above all which operations must work. |
+| The backend's address unknown | The specification is at `http://localhost:8000/openapi.json`. |
+| How the backend starts unknown | Through `docker-compose.yml`, with a README covering Windows and Mac. |
+| Sample data of eight books | The Goodbooks-10k `books.csv` dataset: about ten thousand books. |
+| Whether to merge pull request #1 undecided | The requirements call for feature branches merged into `main`. |
+| Collaborators not considered | Collaborator invitations are required. |
+
+**Verification against the requirements**
+
+| Requirement | Checked how | Result |
+|---|---|---|
+| Repository name | Asked GitHub | Exactly `language-of-computation-week6-assignment-frontend` |
+| Public | Asked GitHub | Public |
+| React and Vite | `package.json` | Yes |
+| Nothing of the backend inside the frontend repository | Searched the tracked files and looked for nested repositories | None |
+| Sister-folder structure | Looked at the parent folder | The frontend folder is in place. No backend folder yet, as expected. |
+| Collaborators | Asked GitHub | **None besides George. An invitation sent on November 23 was never accepted and has expired.** |
+| Backend repository | Asked GitHub | Not visible yet |
+| Ports 8000 and 5432 free on this computer | Listed listening ports | Both free |
+| Feature branches merged into `main` | Git history | Documentation branches merged. The code branch is not. |
+
+**Review of pull request #1 for merge readiness**
+
+| Check | Result |
+|---|---|
+| Conflicts with `main` | None. `main` is fully contained in the feature branch. |
+| GitHub's verdict | Mergeable, clean |
+| Tests, lint, build on the branch | 225 results, 209 passed, 0 failed, 16 observations. Lint and build pass. |
+| Files that should not be committed | None |
+| Secrets, leftover debugging code, API calls, invented endpoints | None found |
+| Reviews or automated checks on GitHub | None exist |
+| `README.md` status list | Slightly behind: it does not yet give the backend's address from the requirements |
+
+The pull request is ready. **It was not merged.** George asked for the review and reserved the decision.
+
+**A new concern raised by the dataset.** The Books page was designed around eight sample books: it shows every record at once and searches in the browser. Ten thousand books cannot be handled that way comfortably. How the list is paged and searched depends entirely on what the backend's specification offers, so nothing was built. The questions are now in phase 3 of the integration procedure and in the list for Asha.
+
+**Documents updated**
+
+- `SUBMISSION_READINESS.md`: rewritten around the twelve required deliverables, with what is still not stated and what is optional kept apart, and a draft of the Canvas submission.
+- `BACKEND_INTEGRATION_PROCEDURE.md`: a table of what the requirements fix in advance; phase 1 rewritten for the sister folder, Docker Compose, FastAPI, and PostgreSQL, with a table of common Windows problems; the specification's real address in phase 2; dataset questions in phase 3; a prioritized schedule for a Saturday or a Sunday delivery.
+- This log.
+
+No application code was changed. Nothing was installed, and the computer was not restarted.
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The requirements are recorded as "George's summary", not as the instructions themselves | The full text has not been seen in the recorded sessions. Eleven points are listed as not stated instead of being inferred. |
+| PostgreSQL is checked through the API, not with a database tool | The frontend never talks to the database. If FastAPI returns the books, the database is running, loaded, and reachable. |
+| The procedure warns against `docker compose down -v` | It deletes the database's stored data, and it is easy to type by habit. |
+| Problems in the backend are reported, not patched locally | It is Asha's repository, and a local patch would hide a problem the grader would then meet. |
+| Nothing was built for ten thousand books | Paging and search belong to the backend's specification. Building for a guess would be inventing an API. |
+| The schedule aims to submit before the evening of December 9 | A deadline of 11:59 PM leaves no room if something fails at 11 PM. |
+| The collaborator invitation was not re-sent by the AI | It goes to another person's account, and which username is Asha's has to be confirmed by George first. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 15 | **The AI never checked the repository's collaborators,** in any session since November 23, although one command shows them. The invitation sent that day sat unaccepted until it expired, and nobody knew. | Checked today. Recorded as lesson 60. |
+| 16 | **This log has named a GitHub username for Asha since November 30 without anyone having confirmed it.** | Flagged to George. The log is left as it is until George confirms the username. |
+| 17 | **While revising the procedure the AI wrote "checked December 4: both free" about two ports before running the check.** The check was run immediately afterward and both were free. The statement was true by luck when written. | The check is recorded in the verification table above. "Checked" is written only after the check (lesson 47). |
+| 18 | **Three earlier documents treated the frontend's merge into `main` as optional,** as a recommendation to George. The requirements make it a deliverable. | Moved to Part A of the submission checklist. This is what comes of planning without the instructions (lesson 1). |
+
+**Wins and trophies**
+
+- **The repository already met the requirements that were in George's hands:** the exact name, public, React and Vite.
+- **The rule set on November 23 turned out to be the assignment's own rule:** build from the real specification, with the backend in a sister folder.
+- **The expired invitation was found five days before the deadline.**
+- **Pull request #1 passed its merge review** with nothing to fix in the code.
+
+**Struggles**
+
+- The requirement that matters most for the schedule, which operations must work, is still not known.
+- Three things George must do are still waiting: Docker, the collaborator invitation, and the merge decision.
+- The interface was sized for eight books and will meet ten thousand.
+
+**Collaboration between George and Asha**
+
+No contact inside the recorded session. The list of questions for Asha grew by three: the GitHub usernames for the invitations, how `books.csv` is loaded, and how ten thousand books are paged and searched. *George to add whether the questions were sent and what came back.*
+
+**Commits, branches, and pull requests in this part**
+
+None. The document changes above are uncommitted and wait for George's approval.
+
+**Lessons from this part** (also added to the running list)
+
+- Check what a deliverable looks like from the outside. Collaborators, visibility, and the repository's name are all one command away.
+- A dataset's size is a requirement too. Eight sample records hid a question that ten thousand make unavoidable.
+
+#### Sixth part: the interface is merged into `main`
+
+**George's decisions**
+
+| Decision | Result |
+|---|---|
+| Pull request #1 | **Approved for merging** after a final verification of the code and the test results. |
+| The collaborator invitation | Verify its status and report the username. **Do not re-send anything yet.** |
+| Today's documentation | Commit it in a separate documentation pull request, #7. Review it; merge if the review passes. |
+| `README.md` | Add the official requirements, the expected backend address, the current status, and integration instructions, with confirmed information kept apart from pending backend details. |
+| The instructions | **They are complete as George provided them.** They do not name which individual operations must work. |
+| The goal for operations | **Support the appropriate operations available through Asha's actual API.** |
+| Ten thousand books | Document the need for paging and search, subject to the actual backend specification. |
+| Integration branch | When the backend arrives, **a separate integration feature branch is created from `main`.** |
+| Not to be done | No invented endpoints, no substitute backend, no Docker installation, no restart, no further visual changes. |
+
+**Correction to the fifth part.** That part says the full instructions had not been seen and lists eleven points as "still not stated", to be checked. George has now confirmed that the instructions as provided are complete. Those points are therefore not open questions: the instructions simply do not ask for them. `SUBMISSION_READINESS.md`, Part B, now says so.
+
+**Final verification before the merge**
+
+The development server was restarted first, and the code in the working folder was confirmed identical to the branch on GitHub.
+
+| Check | Result |
+|---|---|
+| Interface test, development server | 225 results: 209 passed, 0 failed, 16 observations. All 225 identical to the previous run. |
+| Interface test, production build | 213 results: 197 passed, 0 failed, 16 observations. All 213 identical to the previous run. The 12 preview-page checks are skipped there on purpose. |
+| Observations | 16 in both: nine need the backend, six a real device, one human judgment. |
+| Browser console errors or warnings | 0 |
+| `npm run lint` | Passed |
+| `npm run build` | Passed, 49 modules |
+| Pull request head matches the tested code | Yes (`b2cb4aa`) |
+
+**The merge**
+
+| Commit | Branch | Summary |
+|---|---|---|
+| `b2cb4aa` | `feature/library-ui-layout` | Update README with the official requirements, status, and integration steps. Documentation only. |
+| `7ceed30` | `main` | Merge pull request #1: the whole interface |
+
+- Pull request #1 was open for eleven days, from November 23 to December 4. It ended with 18 commits and 38 files.
+- After the merge, `main` and the feature branch were confirmed to contain exactly the same files.
+- The feature branch was kept.
+- **For the first time, `main` holds the application.**
+
+**The collaborator invitation**
+
+| Fact | Value |
+|---|---|
+| Collaborators on the frontend repository | George only |
+| Invitations on record | One |
+| Sent | November 23, 2026, by George, with write permission |
+| State | **Expired.** Never accepted. |
+| Sent to | A GitHub account whose display name is Asha's |
+| Invitations waiting for George from other repositories | None |
+
+Two GitHub accounts could be Asha's. The invitation went to one; this project's documents have named the other since November 30. The usernames were reported to George in the session and are not repeated here, because which one is Asha's has not been confirmed. Nothing was re-sent. The frontend `README.md` no longer gives a username for Asha.
+
+**`README.md` on `main` now has**
+
+- A table of the eleven official requirements with the state of each.
+- A current status list.
+- "Confirmed": FastAPI and PostgreSQL through Docker Compose, the specification's address, the sister folder, the dataset.
+- "Pending": every endpoint, field, operation, paging rule, and error format.
+- A section on ten thousand books.
+- Six steps for running the two halves together.
+
+**Ten thousand books: what was decided and what was not**
+
+Decided: the Books page will load books a page at a time and search through the backend. The present "show everything and search in the browser" code will be replaced during integration.
+
+Not decided, because it cannot be: how a page is requested, how large it is, whether a total is given, and how a search is sent. Those are in the backend's specification. Nothing was built.
+
+**Technical decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The README change went into pull request #1 before the merge | `main` should describe the project correctly from the moment the application lands there. It is documentation and changes no code. |
+| Both the development and the production build were tested immediately before merging | The merge is what a grader will see. The earlier production run was from before the last commits. |
+| The pull request's head was compared with the tested commit before merging | It proves that what was merged is what was tested. |
+| The feature branch was kept after the merge | George's standing rule: no branch is deleted. |
+| Asha's username was removed from the README, not replaced | Neither candidate has been confirmed. A wrong username in a public file is worse than none. |
+| "Support the operations the actual API provides" replaces a fixed list | The instructions name none, and the frontend cannot offer what the backend does not. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 19 | **The fifth part treated George's account of the instructions as a partial summary** and listed eleven points as still to be checked. George had provided the complete instructions. The AI assumed incompleteness without asking. | Corrected above and in the submission checklist. |
+| 20 | **A command meant to count invitations waiting for George printed "1" when there were none.** The cause was a quirk in how the terminal counts an empty list. The AI noticed that it contradicted an earlier result and checked the raw answer, which was empty. | The raw answer was read before anything was reported. |
+
+**Wins and trophies**
+
+- **The interface is on `main`.** Eleven days after the pull request was opened, with 225 checks passing on the development server and 213 on the production build.
+- **What was merged is exactly what was tested.**
+- **Every approval George gave today was carried out and verified on GitHub.**
+- **The rules held to the end:** no invented endpoint, no mock backend, no branch deleted, nothing merged without approval.
+
+**Challenges**
+
+- The required collaborator invitation cannot be completed until Asha's username is confirmed.
+- Docker is still not installed, and the backend may arrive tomorrow.
+- The Books page will need real rework for ten thousand books, and none of it can start early.
+
+**Collaboration between George and Asha**
+
+No contact inside the recorded session. *George to add: which GitHub account is Asha's, whether the questions were sent, and what came back.*
+
+**A limit of this record.** This part is committed in pull request #7 before that pull request is merged and before `main` is synchronized back into the feature branch. Those two results, and the final verification on GitHub, belong at the start of the next entry (lesson 43).
+
+**Lessons from this part** (also added to the running list)
+
+- Ask whether what was provided is the whole thing before treating it as a summary.
+- Compare what is about to be merged with what was tested. A hash settles it.
+- When two results disagree, read the raw answer before reporting either.
+
 #### Status at the end of December 4
 
-- **Pull request #1 (code):** open, not merged, on George's instruction, until the official Canvas assignment requirements have been reviewed. It holds the Dashboard redesign, the reusable pieces, the Loans tab fix, and the record-independent checks.
-- **Pull request #6 (documentation):** reviewed, corrected, and approved for merging.
-- **Uncommitted work:** none intended. See the Git history.
+- **`main`:** holds the application (`7ceed30`) and the documents.
+- **Pull request #1 (code):** **merged.** Its branch is kept.
+- **Pull request #6 (documentation):** merged (`cb64c53`).
+- **Pull request #7 (documentation):** holds the fifth and sixth parts of this entry and the updated checklists and procedure. Approved for merging if its review passes.
+- **Collaborator invitation:** expired. Not re-sent. George to confirm Asha's username.
 - **Tests:** 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build.
 - **Findings:** 12 fixed, 10 open. A11 is partly fixed (the Loans tab). B11 waits for George's iPhone.
 - **Docker:** the computer meets the requirements. Installation is postponed by George. It still has to happen before the backend can run on this computer.
@@ -1962,6 +2200,11 @@ No application code changed between the last test run and these commits. Lint wa
 57. **Know how the platform behaves before testing against it.** A browser's own dialog lets the Tab key reach the toolbar; that is correct, and the first check called it a failure. *(Added December 4.)*
 58. **A description of someone's computer is also a personal detail.** Leave it out of public documents unless it is needed. *(Added December 4.)*
 59. **Write the status tables last.** A table that describes the present goes stale faster than a dated entry. *(Added December 4.)*
+60. **Check what a deliverable looks like from the outside.** Collaborators, visibility, and a repository's name are each one command away; an invitation expired unnoticed for want of that command. *(Added December 4.)*
+61. **A dataset's size is a requirement too.** Eight sample records hid a question that ten thousand make unavoidable. *(Added December 4.)*
+62. **Ask whether what was provided is the whole thing before treating it as a summary.** *(Added December 4.)*
+63. **Compare what is about to be merged with what was tested.** A hash settles it. *(Added December 4.)*
+64. **When two results disagree, read the raw answer before reporting either.** *(Added December 4.)*
 
 ---
 

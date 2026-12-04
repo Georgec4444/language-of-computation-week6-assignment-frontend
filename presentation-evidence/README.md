@@ -88,7 +88,7 @@ What the records show:
 - Roles were split by repository on November 23: George the frontend, Asha the backend.
 - George set the rule that the frontend uses only Asha's real API.
 - The backend was expected after Thanksgiving break. On December 4 George reported that Asha is working on it, with delivery expected December 5 or 6.
-- George reviewed and approved every commit, push, and merge. Five pull requests; four documentation ones merged; the code one still open.
+- George reviewed and approved every commit, push, and merge. Pull request #1 (the interface) was merged into `main` on December 4 after a final verification; the documentation pull requests were merged as each was reviewed.
 - A list of eight questions for Asha was written on December 4, before the backend was finished.
 
 What the records do **not** show, and George should add:
@@ -96,7 +96,7 @@ What the records do **not** show, and George should add:
 - Conversations between George and Asha outside the recorded sessions.
 - Asha's side of the story: what was hard in the backend, and why the schedule moved.
 - How the two halves were first run together. *To capture.*
-- Whether pull request #1 was ever reviewed by anyone but George. As of December 4 it has no reviews or comments.
+- Whether pull request #1 was ever reviewed by anyone but George. It was merged on December 4 with no reviews or comments from anyone else.
 
 Asha should read this section, and the journal, before either is presented.
 
