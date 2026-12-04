@@ -85,7 +85,7 @@ George confirmed on December 4 that the instructions as provided are complete. T
 
 ## Part C. Optional enhancements (not required)
 
-None of the following appears in the summary of the requirements. They were chosen by the team or recommended by the AI assistant. If time runs short, required deliverables in Part A come first.
+None of the following appears in the official instructions. They were chosen by the team or recommended by the AI assistant. If time runs short, required deliverables in Part A come first.
 
 **Already done**
 

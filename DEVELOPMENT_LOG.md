@@ -25,7 +25,7 @@ Conversations between George and Asha that happened outside the recorded session
 
 Frontend work is paused here on purpose. Everything that can be built and verified without the backend is done. Work resumes when Asha's backend repository and its OpenAPI specification (`openapi.json`) are available.
 
-> **Update, December 4, 2026.** The stopping point was checked and is intact. The backend is expected December 5 or 6, and the deadline is December 9. The baseline with the uncommitted Dashboard work is 212 results: 196 passed, 0 failed, 16 observations. Two findings were added (A11, B11), making 10 open; the Loans tab part of A11 was fixed the same day. The Dashboard redesign was approved and committed to pull request #1. **Docker is not installed on the frontend computer and must be before integration can start.** Reduced motion, high-contrast mode, keyboard reach, and the production build now have results, by emulation or script; a second browser, a real phone, and a screen reader still do not. The step-by-step procedure is in `BACKEND_INTEGRATION_PROCEDURE.md`. See the December 4 entry.
+> **Update, December 4, 2026.** The stopping point was checked and is intact. The backend is expected December 5 or 6, and the deadline is December 9. By the end of the day the baseline was 225 results: 209 passed, 0 failed, 16 observations (213, 197, 0, 16 on the production build). Two findings were added (A11, B11), making 10 open; the Loans tab part of A11 was fixed the same day. The official requirements arrived, and **pull request #1 was merged: `main` now holds the application.** The required collaborator invitation has expired and must be re-sent. **Docker is not installed on the frontend computer and must be before integration can start.** Reduced motion, high-contrast mode, keyboard reach, and the production build now have results, by emulation or script; a second browser, a real phone, and a screen reader still do not. The step-by-step procedure is in `BACKEND_INTEGRATION_PROCEDURE.md`. See the December 4 entry.
 
 **Where things are**
 
@@ -37,7 +37,7 @@ Frontend work is paused here on purpose. Everything that can be built and verifi
 | Observations still to verify | 9 need the backend, 6 need a real device, 1 needs human judgment |
 | Lint and build | Both pass |
 | Backend connection | None. No API code, no endpoints, no mock backend. |
-| Code | Pull request #1, open, not merged. Last code commit `ad08969`. |
+| Code | Pull request #1, open, not merged. Last code commit `ad08969`. *(Merged into `main` on December 4.)* |
 | Documentation | On `main` through pull requests #2, #3, #4, and #5 |
 | Uncommitted or unpushed work | None at the checkpoint. The Dashboard redesign was made afterward, approved by George on December 4, and committed to pull request #1. |
 
