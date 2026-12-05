@@ -200,6 +200,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `beb06f6` | Dec 4, 2026 | `feature/library-ui-layout` | Merge main into feature/library-ui-layout | Merge commit. Documentation only. |
 | `b2cb4aa` | Dec 4, 2026 | `feature/library-ui-layout` | Update README with the official requirements, status, and integration steps | 1 file. Documentation only. |
 | `7ceed30` | Dec 4, 2026 | `main` | Merge pull request #1 (the whole interface) | Merge commit. `main` holds the application from here on. |
+| `a1da83d` | Dec 4, 2026 | `docs/official-requirements` | Record the official requirements, the merge of the interface, and the schedule | 5 files, 517 lines added, 127 removed |
+| `251bdb1` | Dec 4, 2026 | `docs/official-requirements` | Correct three stale statements found in review | 2 files, 3 lines changed |
+| `bbf1b7c` | Dec 4, 2026 | `main` | Merge pull request #7 (official requirements and schedule) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -209,9 +212,10 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 
 | Branch | Points to | Notes |
 |---|---|---|
-| `main` | `7ceed30`, then the merge of pull request #7 | The application (merged from pull request #1 on December 4) and the documents. |
-| `feature/library-ui-layout` | `b2cb4aa`, then a merge of `main` | **Merged into `main` on December 4** through pull request #1. Kept, and not to be used for new work: integration gets a new feature branch created from `main`. |
-| `docs/official-requirements` | see pull request #7 | Created December 4 from `main`. Documentation only. |
+| `main` | `bbf1b7c` | The application (merged from pull request #1 on December 4) and the documents. |
+| `feature/library-ui-layout` | `b2cb4aa` | **Merged into `main` on December 4** through pull request #1. Kept, and not to be used for new work: integration gets a new feature branch created from `main`. |
+| `docs/official-requirements` | `251bdb1` | Merged into `main` on December 4 (pull request #7). Kept. |
+| `docs/module8-presentation-notes` | see pull request #8 | Created December 4 from `main`. Documentation only. Approved for merging on December 5. Kept. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -228,7 +232,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#4](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/4) | Record second round of fixes in development log and checklist | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval, after a clean review. Documentation only. |
 | [#5](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/5) | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Documentation only. |
 | [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`cb64c53`), with George's approval, after a review and one correction commit. Documentation only. |
-| [#7](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/7) | Record the official requirements, the merge of the interface, and the schedule | Dec 4, 2026 | Documentation only. George approved merging it provided its review passed. This line was written before the merge; the Git history shows the merge itself. |
+| [#7](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/7) | Record the official requirements, the merge of the interface, and the schedule | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`bbf1b7c`), with George's approval, after a review and one correction commit (`251bdb1`). Documentation only. |
+| [#8](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/8) | Add Module 8 presentation notes | Dec 4, 2026 | Documentation only: `MODULE8_PRESENTATION_NOTES.md`, the seventh part of the December 4 entry, and the December 5 entry. Reviewed on Dec 5, 2026, and corrected in one commit. George approved merging it provided the review passed. This line was written before the merge; the Git history shows the merge itself. |
 
 ---
 
@@ -2124,18 +2129,178 @@ No contact inside the recorded session. *George to add: which GitHub account is 
 - Compare what is about to be merged with what was tested. A hash settles it.
 - When two results disagree, read the raw answer before reporting either.
 
+#### Seventh part: closing the day, and the Module 8 requirements
+
+**Carried over from the sixth part.** That part was committed inside pull request #7, so it could not record what followed.
+
+| Item | Result |
+|---|---|
+| Review of pull request #7 | No privacy problems and nothing missing. Three stale statements were found and corrected in `251bdb1`. |
+| Pull request #7 | Merged into `main` as `bbf1b7c`. Its branch, `docs/official-requirements`, was kept. |
+| Pull request #1 | Merged into `main` as `7ceed30` (recorded in the sixth part). |
+| Local working folder | Switched from `feature/library-ui-layout` to `main` and brought up to date. The code on `main` was confirmed identical to the tested commit `b2cb4aa`. |
+| Final test on `main` | **225 results: 209 passed, 0 failed, 16 observations** (nine need the backend, six a real device, one human judgment). All 225 identical to the run before the merge. Console errors: 0. Lint passed. Build passed, 49 modules. Browser: Microsoft Edge 158.0.4370.33. |
+| Production build | Last run immediately before pull request #1 was merged: 213 results, 197 passed, 0 failed, 16 observations. Not run again afterward; the code did not change. |
+| GitHub at the stopping point | All seven pull requests merged, none open. Eight branches, none deleted. `main` identical locally and on GitHub. Nothing uncommitted, nothing unpushed, no stashes. |
+| Development server | Stopped at George's request. |
+
+George declared an approved stopping point before backend integration and set the next priorities: Docker installation, confirming Asha's collaborator access, and integrating the actual backend when it arrives.
+
+**The Module 8 presentation requirements arrived.** As George provided them:
+
+- The presentation is Thursday, December 10. Each team member uploads the team's PowerPoint or PDF to Canvas before 5:30 PM.
+- A short demonstration of the frontend running against the actual backend on localhost.
+- Who did what, and how separating the frontend and backend allowed simultaneous development.
+- Getting the backend running on each computer: Mac versus Windows, Docker, and any shortcomings in the README.
+- GitHub collaboration, branches, pull requests, and conflicts.
+- Participation by every team member.
+
+**What was done**
+
+`MODULE8_PRESENTATION_NOTES.md` was written, in the ten sections George asked for. It is source material for the slides. George is preparing the PowerPoint separately, and none was made here. No application code was changed, no server was started, and no backend work was begun.
+
+**How the notes handle what has not happened yet**
+
+Three of the professor's five requirements depend on work that has not been done: the demonstration, the backend on each computer, and Asha's half of "who did what". Those sections are marked PENDING and list what to record when the time comes. Nothing in them is filled in.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The notes say there were no merge conflicts in the frontend repository | It is true, and the professor asks about conflicts. The notes explain why there were none, and describe three near misses that were recorded at the time. |
+| The notes say the two halves were not developed at the same pace | The professor asks how separation allowed simultaneous development. The honest answer is that it allowed independent work on independent schedules, and moved the risk to the moment the halves meet. |
+| The expired collaborator invitation is in the notes | It is the project's clearest lesson about collaboration tools, and the assignment requires the invitations. |
+| Asha's section is a list of questions | Nothing about the backend is in the frontend's records. Writing it for Asha would be inventing it. |
+| Docker notes are to be taken while it happens | The professor asks for specifics. Specifics written from memory a week later are not reliable. |
+| The count of findings open was corrected while writing | See the mistakes below. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 21 | **The first draft of the notes said five open findings wait on the backend and four on a device.** Counting them by name gave four, four, one waiting on a real Windows contrast theme, and one on a decision. The AI had written the sentence from a general impression. | Counted by name and corrected before committing. |
+| 22 | **The first draft said the schedule moved because of travel.** George said only that Asha had returned to the country. The cause was the AI's inference about another person. | Reworded to ask Asha for what moved the schedule. |
+| 23 | **A fact-gathering command printed two wrong counts** (94 lessons, and no mention of the word "conflict" in this log). Both came from how the command counted. | Neither was used. The lesson count was taken from the numbered list, which ends at 64. |
+
+**Collaboration between George and Asha**
+
+No contact inside the recorded session. The notes ask Asha to supply the backend section and to review what is said about the backend and about Asha. *George to add: when the notes were shared with Asha, and Asha's corrections.*
+
+**Commits, branches, and pull requests in this part**
+
+The notes and this part of the log are on a new branch, `docs/module8-presentation-notes`, in a documentation pull request for George's review. It is not merged.
+
 #### Status at the end of December 4
 
 - **`main`:** holds the application (`7ceed30`) and the documents.
 - **Pull request #1 (code):** **merged.** Its branch is kept.
 - **Pull request #6 (documentation):** merged (`cb64c53`).
-- **Pull request #7 (documentation):** holds the fifth and sixth parts of this entry and the updated checklists and procedure. Approved for merging if its review passes.
+- **Pull request #7 (documentation):** merged (`bbf1b7c`).
+- **Pull request #8 (documentation):** `MODULE8_PRESENTATION_NOTES.md` and the seventh part of this entry. Open, waiting for George's review.
+- **Module 8 presentation:** Thursday, December 10; file uploaded by each team member before 5:30 PM. Three of its five required topics depend on the backend and are pending.
 - **Collaborator invitation:** expired. Not re-sent. George to confirm Asha's username.
 - **Tests:** 225 results, 209 passed, 0 failed, 16 observations on the development server; 213, 197, 0, 16 on the production build.
 - **Findings:** 12 fixed, 10 open. A11 is partly fixed (the Loans tab). B11 waits for George's iPhone.
 - **Docker:** the computer meets the requirements. Installation is postponed by George. It still has to happen before the backend can run on this computer.
 - **Backend:** not received. Integration has not begun.
 - **Next actions:** read the official Canvas instructions and decide on pull request #1; install WSL 2 and Docker when George is ready; send Asha the eight questions; run the iPhone checks.
+
+*Correction, December 5:* the first of those next actions was already done on December 4 (the instructions were reviewed and pull request #1 was merged). The line was left over from an earlier part of the day.
+
+### December 5, 2026 — Review of the presentation notes, and the collaborator account check
+
+**Session type:** AI-assisted (Claude Code), directed by George. Documentation and verification only. No application code was changed, no server was started, nothing was installed, no branch was deleted, and backend integration was not begun.
+
+#### Activities
+
+George asked for six things: a final review of pull request #8 for accuracy, completeness, and privacy; its merge if the review passed; the local folder synchronized with GitHub; a check that the username `aabdulkadir2024` matches the earlier collaboration records, before any invitation is re-sent; a record of all of it here; and confirmation that the work is preserved on GitHub.
+
+#### Review of pull request #8
+
+Every count in `MODULE8_PRESENTATION_NOTES.md` that can be checked against the repository or GitHub was checked again.
+
+| Statement in the notes | Checked against | Result |
+|---|---|---|
+| 35 commits on `main`, 12 of them merges; 2, 19, and 14 by day | Git history | Matches |
+| 7 pull requests merged; #1 open November 23 to December 4 with 18 commits and 38 files | GitHub | Matches |
+| 31 source files, 14 components, test script of 899 lines | Files on `main` | Matches |
+| Every screenshot named in section 7 | `presentation-evidence/screenshots/` | All 22 exist under the names given |
+| Three documentation pull requests corrected by review | Pull request table in this log (#3, #6, #7) | Matches |
+| Test history and findings counts | Earlier entries in this log, by reading | Consistent, apart from problem 1 below. No test was run again today. |
+| Private details: email addresses, folder paths, network addresses, credentials | A search of both files | None |
+| Pronouns for people | A search of both files | None |
+
+**Three problems were found and corrected before the merge:**
+
+1. Section 9 of the notes said "five findings that waited on the backend". The number is four (B4, B5, B6, B8), as section 5 of the same notes says.
+2. The counts of pull requests and branches in sections 4 and 10 would have been out of date the moment this pull request merged. A sentence now says where the counts stop.
+3. The status list at the end of the December 4 entry still gave "read the official Canvas instructions and decide on pull request #1" as a next action. A dated correction was added under it.
+
+**Completeness:** all ten sections George asked for are present. Sections 2, 8, and 9 remain marked PENDING, which is correct: none of that work has happened.
+
+**A privacy point left for George to decide.** Section 8 of the notes lists what was found on George's computer about Docker readiness: the Windows edition, that virtualization is on, that WSL 2 is not installed, and that two ports are free. The same facts are already in the December 4 entry of this log on `main`, and the professor asks for exactly this topic, so they were left in. They can be removed if George prefers.
+
+#### The collaborator account check
+
+**Result: the records do not agree with each other.** No invitation was sent.
+
+| Record | Account it names |
+|---|---|
+| GitHub's own record of the invitation sent November 23 (write permission, never accepted, expired) | `aabdulkadir2024` |
+| The header of this log, written November 30 | `AshaAbdulkadir` |
+| The username George gave on December 5 | `aabdulkadir2024` |
+
+Both accounts exist on GitHub, and they are different accounts.
+
+| | `aabdulkadir2024` | `AshaAbdulkadir` |
+|---|---|---|
+| Name shown on the profile | Asha Abdulkadir | none |
+| Account created | May 2024 | June 2022 |
+| Public repositories named for this course | none found | two: `language-of-computation-week3-assignment` and `language-of-computation-week4-assignment` |
+| Backend repository for this assignment | not found | not found |
+
+So the username George gave matches the invitation that was sent. It does not match the header of this log, and the other account is the one with this course's earlier assignments in it. That may be why the first invitation was never accepted, but that is a guess, and only Asha can say which account Asha uses. The only collaborator on the frontend repository is still George.
+
+**Decision:** nothing is re-sent until Asha confirms the account. The header of this log was left as it is until then.
+
+#### Wins and trophies
+
+- **The review earned its place again.** The same miscount that was corrected in one section of the notes on December 4 had survived in another.
+- **The account check was run before the invitation, not after.** Sending to the same account a second time could have cost another seven days.
+- Four of the seven documentation pull requests (#3, #6, #7, #8) have now been corrected by the review before merging.
+
+#### AI mistakes and corrections
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A corrected number was corrected in only one place.** Mistake 21 of December 4 fixed "five findings wait on the backend" in section 5 of the notes. The same wrong number was still in section 9. The AI had fixed the sentence it was looking at and had not searched for the others. | Found in this review and corrected. After correcting a number, search the whole document for it. |
+| 2 | **Three GitHub queries in one command failed on the quoting rules of Windows PowerShell,** a problem this log has recorded more than once. Nothing was changed by them: all three only read from GitHub. | Run again in a different shell. |
+| 3 | **A next action that was already done stayed in the December 4 status list.** | Dated correction added. |
+
+#### Collaboration between George and Asha
+
+No contact inside the recorded session. *George to add: Asha's answer about which GitHub account to invite, and when the new invitation was sent and accepted.*
+
+#### Commits, branches, and pull requests
+
+This entry and the corrections were committed to `docs/module8-presentation-notes` as one correction commit on top of `2ea02cf`. Pull request #8 is merged after that commit, so this entry cannot record its own merge. The merge commit is in the Git history, and the next entry will record it.
+
+#### Testing and verification
+
+No tests were run. No application code changed in this session or in this pull request.
+
+#### Status at the end of this entry
+
+- **Pull request #8:** reviewed, corrected, approved by George for merging.
+- **Collaborator invitation:** expired, not re-sent. Waiting for Asha to confirm the account.
+- **Docker:** not installed. George's decision when.
+- **Backend:** not received. Integration has not begun.
+- **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 file before 5:30 PM on Thursday, December 10.
+
+#### Lessons from this session (also added to the running list)
+
+- After correcting a fact, search the whole document for the same fact.
+- When two records name a person's account differently, ask the person.
 
 ---
 
@@ -2205,6 +2370,8 @@ No contact inside the recorded session. *George to add: which GitHub account is 
 62. **Ask whether what was provided is the whole thing before treating it as a summary.** *(Added December 4.)*
 63. **Compare what is about to be merged with what was tested.** A hash settles it. *(Added December 4.)*
 64. **When two results disagree, read the raw answer before reporting either.** *(Added December 4.)*
+65. **After correcting a fact, search the whole document for the same fact.** A miscount fixed in one section of the presentation notes survived in another. *(Added December 5.)*
+66. **When two records name a person's account differently, ask the person.** The invitation went to one account and the log named another. *(Added December 5.)*
 
 ---
 

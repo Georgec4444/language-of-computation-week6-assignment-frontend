@@ -1,0 +1,408 @@
+# Module 8 Presentation Notes
+
+**Course:** MSAI-5523, Language of Computation, Lipscomb University
+**Project:** Module 6 library application (books, members, loans)
+**Team:** George (frontend) and Asha Abdulkadir (backend)
+**Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
+**These notes written:** December 4, 2026, before the backend was received.
+
+## How to use these notes
+
+This is source material for the slides, not the slides. George is preparing the PowerPoint separately.
+
+**Everything here can be traced** to the Git history, a GitHub pull request, a saved test result, a screenshot, or a dated entry in `DEVELOPMENT_LOG.md`. Nothing is reconstructed from memory.
+
+**Three sections cannot be written yet,** because the work has not happened: Asha's backend (section 2), Docker on each computer (section 8), and integration with the live demonstration (section 9). Each is marked **PENDING** and lists exactly what to record when the time comes. Nothing in them is filled in with a guess.
+
+### What the professor requires, and where it is covered
+
+| Requirement | Section | State |
+|---|---|---|
+| A short demonstration of the frontend running against the actual backend on localhost | 9 | **PENDING**: no backend yet |
+| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half pending |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **PENDING**: Docker not yet installed on George's computer |
+| GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
+| Participation by every team member | 10 | A suggested split is given; the team decides |
+
+---
+
+## 1. George's frontend development accomplishments
+
+**What was built** (all on `main` since December 4, 2026)
+
+| Item | Detail | Evidence |
+|---|---|---|
+| React + Vite application in JavaScript | Four pages plus "Page not found": Dashboard, Books, Members, Loans | `src/pages/` |
+| Shared components | 14, including the layout, data table, form panel, search, status badges, and empty state | `src/components/` |
+| Size | 31 source files; about 3,900 lines across source and tests | Git |
+| Purple-and-gold design from shared design values | One file of colors, type sizes, and spacing | `src/styles/tokens.css` |
+| Responsive layouts | No sideways scrolling from 320px to 1920px wide; tables turn into cards when their own frame is too narrow; phone menu | Test results; screenshots 10 to 15, 30, 31 |
+| Accessibility | Skip link, visible keyboard focus, focus moved into forms and back, Escape closes forms and menu, row buttons named for their row, contrast raised to 4.5:1, reduced-motion rule | Findings A1 to A8; screenshots 20, 21 |
+| Redesigned Dashboard | Eight cards visible on a 1080p screen; progress bar computed from the real checklist | Screenshots 01, 02 |
+| Pieces prepared for integration | Loading indicator, error message, delete confirmation. All wording is passed in; none contains an endpoint or a rule | Screenshots 16, 17 |
+| A repeatable interface test with no added packages | Drives a real browser: clicks, types, tabs, resizes | `tests/ui-check.mjs`, 899 lines |
+
+**What was deliberately not built**
+
+- No API code, no invented endpoint, no mock or substitute backend. The rule was set by George on November 23, the first day, and the official instructions later turned out to require the same thing: integrate from the actual specification at `http://localhost:8000/openapi.json`.
+- The interface says so on every page: a "Backend not connected" indicator, a notice on the sample data, and every action that would change data switched off with a visible reason (screenshots 03 to 06).
+
+**Documents George directed**
+
+`DEVELOPMENT_LOG.md` (the permanent journal), `INTEGRATION_TESTING_CHECKLIST.md`, `BACKEND_INTEGRATION_PROCEDURE.md`, `SUBMISSION_READINESS.md`, and `presentation-evidence/`.
+
+**How George worked with the AI assistant**
+
+George set the scope and the rules, reviewed every stage in a real browser, and approved every commit, push, and merge. The AI assistant (Claude Code) wrote code and documents and ran the checks. Several of the project's real bugs were found by George looking at the screen, not by the AI's checks (section 6).
+
+**PENDING for this section:** the API layer, real data on each page, the operations Asha's API provides, and paging and search for about ten thousand books.
+
+---
+
+## 2. Asha's backend development section
+
+**PENDING. To be written by Asha, or from Asha's own account.** Nothing below is known to the frontend records, and none of it should be filled in by anyone else.
+
+What the official instructions require of the backend (the only facts available today):
+
+- A public repository named `language-of-computation-week6-assignment-backend`.
+- Python FastAPI with PostgreSQL running in Docker through `docker-compose.yml`.
+- A README with startup instructions for Windows and Mac.
+- The Goodbooks-10k `books.csv` dataset.
+
+For Asha to provide:
+
+- [ ] What was built: the tables, the endpoints, and the rules the backend enforces.
+- [ ] How `books.csv` is loaded into PostgreSQL.
+- [ ] Design decisions and the reasons for them.
+- [ ] What was hard, what went wrong, and how it was resolved.
+- [ ] How the backend was tested.
+- [ ] How Asha used AI tools, and any mistakes they made.
+- [ ] Asha's side of the timeline, including what moved the schedule.
+- [ ] Asha's commits, branches, and pull requests.
+- [ ] Which computer and operating system Asha develops on.
+
+**Asha should read sections 1, 3, 4, and 10 before the presentation** and correct anything said about the backend or about Asha.
+
+---
+
+## 3. Development timeline
+
+Dates and counts are from the Git history and the journal.
+
+| Date | What happened |
+|---|---|
+| **Mon, Nov 23** | Roles split: George the frontend, Asha the backend, in two repositories. First plan by the AI guessed the scope and was corrected by George from the official brief. React + Vite set up on `main`. Interface for four pages built on a feature branch. Pull request #1 opened. Collaborator invitation sent. 2 commits. |
+| Nov 24 to 29 | No recorded activity. Thanksgiving break. The backend was expected afterward. |
+| **Mon, Nov 30** | Development journal started. First interactive test of the interface: **20 findings**. Twelve fixed in three reviewed rounds. Test script added to the project. Frontend checkpoint declared: everything that could be done without the backend was done. Four documentation pull requests merged. Dashboard redesign begun. 19 commits. |
+| Dec 1 to 3 | No recorded activity. |
+| **Fri, Dec 4** | Readiness review. Wider testing produced two new findings. Dashboard approved. Interface checks rewritten so they survive real data. Loading, error, and confirmation pieces built. Official Module 6 requirements received. **Pull request #1 merged: the application reached `main`.** Two more documentation pull requests merged. 14 commits. |
+| Sat, Dec 5 or Sun, Dec 6 | **PENDING.** Backend expected. |
+| Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
+| Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
+
+**How the separation worked, stated plainly.** The two halves share one agreed boundary: the backend's `openapi.json`. Because of that, the frontend could be designed, built, tested, and merged without a single line of the backend existing. That is the benefit, and it is real. But the two halves were not developed at the same pace: the frontend was complete on sample data on November 30, and the backend is arriving in the last days. So the separation allowed **independent** work on **independent** schedules, and it moved all the risk to one place: the moment the two meet. *Update this paragraph after integration with what actually happened at that moment.*
+
+---
+
+## 4. GitHub collaboration and workflow
+
+**The frontend repository, in numbers** (as of December 4)
+
+| | |
+|---|---|
+| Repository | Public, named as the instructions require |
+| Commits on `main` | 35, of which 12 are merges |
+| Branches | 8, none deleted: `main`, one code branch, six documentation branches |
+| Pull requests | 7, all merged |
+| Code pull request (#1) | Open 11 days, November 23 to December 4; 18 commits, 38 files |
+
+These counts stop before the pull request that added these notes (#8, on a ninth branch, reviewed and approved for merging on December 5). Take the final numbers from GitHub before the presentation.
+
+**The workflow George set**
+
+1. Nothing is done on `main`. Every change starts on a branch.
+2. Code and documentation go in separate pull requests.
+3. Nothing is committed, pushed, or merged until George has reviewed it.
+4. Each pull request is reviewed for accuracy and privacy before it is merged. Three of the documentation pull requests were corrected by that review before merging.
+5. After a documentation merge, `main` is merged back into the code branch, so the two never drift.
+6. No branch is deleted.
+
+**Conflicts: what can honestly be said**
+
+- **There were no merge conflicts in the frontend repository.** Git never had to stop and ask which version to keep. Three things explain it: one person changed the code; code and documents were kept in separate branches that touched different files; and `main` was merged into the code branch after every documentation merge.
+- **There were near misses,** and they are more instructive than a conflict would have been:
+  - A commit failed because of how Windows PowerShell handled quotation marks, while the push chained after it ran anyway. Since then, every commit message goes in a file, and each step is checked before the next.
+  - Pushing a branch publishes every unpushed commit on it, not only the newest. One held-back merge commit went up with later work.
+  - Uncommitted document files in the working folder would have blocked a merge of the same files from `main`. They were compared with `main`, confirmed identical, and only then replaced.
+- **PENDING:** whether integration produces a real conflict, in either repository. Record it if it does: which file, why, and how it was settled.
+
+**Collaboration between the two partners: what the records show, and do not**
+
+- Roles were split by repository on the first day.
+- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. *As of these notes, a new one has not been sent: which GitHub account to invite is being confirmed. A check on December 5 found that the records name two different accounts (see the December 5 entry in `DEVELOPMENT_LOG.md`).*
+- Pull request #1 was merged with no review or comment from anyone but George.
+- Conversations between George and Asha outside the recorded sessions are not in the records. **George and Asha should add them.**
+
+**PENDING:** the backend repository's branches and pull requests; each partner's access to the other's repository; any issues reported across repositories during integration.
+
+---
+
+## 5. Automated testing and quality assurance
+
+**The test.** `npm run test:ui` drives a real copy of Microsoft Edge with no visible window through every page. It clicks, types, presses keys, hovers, and resizes the window, then reports what passed and failed. It needs no added packages.
+
+**The numbers, in order**
+
+| When | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Nov 30, first run | 166 | 123 | 9 | 34 |
+| After round 1 of fixes | 180 | 139 | 7 | 34 |
+| After round 2 | 193 | 159 | 0 | 34 |
+| After round 3, and turning every measurable observation into a check | 205 | 189 | 0 | 16 |
+| After the Dashboard redesign | 212 | 196 | 0 | 16 |
+| Dec 4, after the rewrite and 13 new checks | 225 | 209 | 0 | 16 |
+| Dec 4, production build | 213 | 197 | 0 | 16 |
+| Dec 4, on `main` after the merge | 225 | 209 | 0 | 16 |
+
+The production build has 12 fewer on purpose: a development-only preview page is left out of it, and the script says it skipped those checks.
+
+**What "0 failed" does and does not mean.** Every check a script can judge passes. The 16 observations are measurements a script cannot judge. Each is tagged by who can: nine need the backend, six need a real device, one needs a person's judgment. They stand for findings that are still open.
+
+**Findings**
+
+| | Count |
+|---|---|
+| Found on November 30 | 20 |
+| Found on December 4 | 2 |
+| Fixed | 12, plus one of the December 4 findings in part |
+| Open | 10: four wait on the backend, four on a real phone, one on a real Windows contrast theme, one on a decision |
+
+**Points worth making to the class**
+
+1. **Lint and build passed for a week while two serious bugs sat in the interface.** A form opened out of sight, and keyboard users could tab onto an invisible menu. Loading a page is not testing it.
+2. **A fix created a bug.** The fix for sideways scrolling hid the form. A saved baseline and a before-and-after comparison is what catches that.
+3. **"0 failed" once hid 21 records of open problems.** George asked what the other results were. Every category has been reported since.
+4. **A check has to be seen failing.** On December 4 search was broken on purpose for one run: 14 search checks failed. Then it was put back.
+5. **The first failure of a new check was the check's fault.** It expected the Tab key never to leave a dialog. A browser's own dialog lets it reach the toolbar, correctly.
+6. **Two measurements changed when no code had.** The cause was the test environment. The results file now records the browser's version.
+7. **The checks no longer name sample records.** They read what the page shows and work out the expected answer, so they will survive real data.
+
+**Not tested, and said so:** any browser but Microsoft Edge; a real phone; a screen reader; a real Windows contrast theme. Phone and contrast results so far come from emulation.
+
+**PENDING:** tests of the API layer; the interface test against real data; time to load and search about ten thousand books.
+
+---
+
+## 6. Significant challenges, mistakes, corrections, and lessons learned
+
+### Challenges
+
+| Challenge | What happened | How it was handled |
+|---|---|---|
+| No backend for the whole build | The frontend was finished on labeled sample data. Integration is compressed into the last days. | Honest labels in the interface; a written procedure and checklist ready for the day it arrives |
+| The assignment brief was not in the workspace until December 4 | The first plan guessed the scope. Later, a submission checklist could confirm only five requirements. | George corrected the scope on day one, and supplied the official instructions on December 4 |
+| Stale development server | Correct code looked broken more than once. George may have reviewed an out-of-date page. | Restart before every test; confirm the newest change is being served; ask for a full refresh before a review |
+| Windows PowerShell quoting | A failed commit, with a push running after it | Messages go in files; each step is checked before the next |
+| A public repository | Documents had to be checked for private details and for fairness to a teammate | A review before every documentation merge |
+| Docker missing | The plan said "start it with Docker" for days on a computer without Docker | Found December 4. **PENDING**: installation |
+| Eight sample books, ten thousand real ones | The Books page shows everything and searches in the browser | Nothing built on a guess; paging and search will follow the backend's specification |
+
+### AI mistakes and corrections
+
+The journal records **60 numbered AI mistakes**, each with its correction: 40 through November 30 and 20 on December 4. A selection by kind:
+
+| Kind | Example | What caught it |
+|---|---|---|
+| Guessing the requirements | The first plan assumed a books-only application with invented endpoints | George, reading the official brief |
+| Overclaiming | "0 failed" reported in a way that hid 21 open records | George, asking about the other numbers |
+| Assuming about a person | A person's pronouns assumed in documentation | George. Now a written rule: names or roles only |
+| Unfair wording | The first journal draft was unfair to a teammate | Review before publishing |
+| Trusting a weak check | A measuring script that could only ever report "all visible" | Measuring a second way |
+| A wrong number, then repeated | "Everything fits on a 2560 x 1440 monitor" | Re-measuring against the real limit |
+| Not applying its own lesson | The PowerShell quoting lesson, broken a week after it was written | The failure itself |
+| Acting past the request | Trying to open the development server to the local network unasked | A permission check stopped it |
+| Private detail in a public file | The memory and disk space of George's computer | The review before the merge |
+| Never looking | The repository's collaborators were not checked for eleven days | The official requirements |
+| Assuming incompleteness | Treating George's complete instructions as a partial summary | George |
+
+**The point for the class is not that the AI made mistakes.** It is what caught them: a person looking at the real screen, a saved baseline, a review before every merge, and a rule that failures are written down.
+
+### Lessons learned
+
+The journal's running list has **64**. Twelve that travel beyond this project, with their numbers:
+
+*Requirements and planning*
+- Get the real requirements before planning. (1)
+- Build against the real contract. (2)
+- Do the work that has no dependencies first. (3)
+- Check the tools a plan depends on when the plan is written, not when they are needed. (48)
+
+*Testing*
+- Loading a page is not the same as testing it. (16)
+- Every fix needs a test of what it might break. (17)
+- A failing test has three suspects: the code, the test, and the environment. (22)
+- See a new test fail before trusting it. (35)
+
+*Honest reporting*
+- Report every category in a result, not only the good-looking totals. (30)
+- Emulation predicts. It does not confirm. (50)
+
+*Working with AI and with people*
+- Review AI-written documentation as carefully as AI-written code. (11)
+- Writing a lesson down does not mean it will be applied. (40)
+
+---
+
+## 7. Before-and-after visual evidence
+
+All files are in `presentation-evidence/screenshots/`. All were taken by script in Microsoft Edge, on sample data. "Phone size" means Edge emulating a phone, **not a real phone**.
+
+| Pair | Before | After | What it shows |
+|---|---|---|---|
+| Dashboard | `01-dashboard-before-redesign-nov30.png` | `02-dashboard-after-redesign-1920x940.png` | Small cards and empty space, then eight cards filling a 1080p screen |
+| Books on a 320px screen | `30-books-320px-before-fixes-nov30.png` | `31-books-320px-after-fixes.png` | The narrowest phone layout before and after the fixes |
+| Keyboard access | *(none taken before)* | `20-skip-link-focused.png`, `21-keyboard-focus-outline.png` | The skip link and the focus outline that did not exist before |
+| High-contrast mode | `22-high-contrast-dashboard-progress-bar-missing.png`, `23-high-contrast-loans-selected-tab-unclear.png` | *(not yet taken)* | A finding caught by emulation. The Loans tab part was fixed on December 4; no "after" screenshot exists yet |
+
+**Supporting screenshots**
+
+| File | Use |
+|---|---|
+| `03` to `05`: Books, Members, Loans on a desktop | The interface, with its "sample data" and "Backend not connected" labels |
+| `06-books-edit-form.png` | A form that says plainly that saving is switched off |
+| `07`, `08`: page not found, empty state | States beyond the happy path |
+| `10` to `15`: four pages, the menu, and a form at phone size | Responsive design |
+| `16`, `17`: loading, error, empty, and delete confirmation | Prepared for integration without inventing an API |
+
+**PENDING, the most important pair of the presentation:** each page **before** (sample data, "Backend not connected") and **after** (real Goodbooks-10k data from Asha's backend). Take the "after" set as soon as integration works, at the same window size as the "before" set (1920 x 940).
+
+---
+
+## 8. Docker and cross-platform installation experiences
+
+**PENDING. Docker is not yet installed on George's computer, and the backend has not been received.** The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README, so this section should be written from notes taken *while it happens*, not afterward.
+
+**What is known today (George's computer, checked December 4)**
+
+- Windows 11 Home, 64-bit. Supported by Docker Desktop through WSL 2.
+- Virtualization is on.
+- WSL 2 is **not** installed. It needs administrator rights and one restart.
+- No earlier Docker installation.
+- Ports 8000 and 5432 are free.
+
+**To record during installation and first start, on each computer**
+
+| Record | George (Windows) | Asha |
+|---|---|---|
+| Operating system and version | Windows 11 Home | *pending* |
+| Steps actually taken to install Docker | *pending* | *pending* |
+| How long it took, start to "hello-world" | *pending* | *pending* |
+| Restarts needed | *pending* | *pending* |
+| Anything that failed, with the exact message | *pending* | *pending* |
+| Time from `git clone` to the backend answering | *pending* | *pending* |
+| Time for the first `docker compose` start (image download, build, loading `books.csv`) | *pending* | *pending* |
+
+**To record about the backend README**
+
+- [ ] Followed exactly as written, did the Windows instructions work? The Mac ones?
+- [ ] Every step that had to be guessed, looked up, or done differently.
+- [ ] Anything missing: a prerequisite, an environment file, a port, how to stop it, how to reset the data.
+- [ ] Each shortcoming reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
+
+**Windows problems to watch for** (listed in `BACKEND_INTEGRATION_PROCEDURE.md` so they are recognized, not as predictions): Docker Desktop not running; a port already in use; scripts failing inside a container because Git changed their line endings; the API starting before the database is ready.
+
+---
+
+## 9. Backend integration and live demonstration
+
+**PENDING. Integration has not begun.** It starts when Asha's repository and its `openapi.json` are available, on a new feature branch created from `main`.
+
+**The plan, already written:** `BACKEND_INTEGRATION_PROCEDURE.md`. In short: clone into the sister folder; start with Docker Compose; save `http://localhost:8000/openapi.json`; build the requests from it; show real lists first, then switch on the operations the API provides; remove the sample data and preview pieces; merge into `main`.
+
+**To record during integration**
+
+- [ ] The date and time the frontend first showed a real book from the backend. Take a screenshot.
+- [ ] Every difference between the sample data's placeholder field names and the real ones.
+- [ ] Which operations the API provides, and which the interface supports.
+- [ ] How ten thousand books are paged and searched, and how fast.
+- [ ] Whether the browser could reach the backend directly, or a development proxy was needed.
+- [ ] Each of the four findings that waited on the backend (B4, B5, B6, B8), and how it was settled.
+- [ ] Every problem, with the exact error, who fixed it, and in which repository.
+- [ ] The test results before and after.
+
+**Live demonstration: a draft to adjust once it works**
+
+The professor asks for a *short* demonstration of the frontend running against the actual backend on localhost. Suggested length: three minutes.
+
+1. Show two terminals: the backend running through Docker Compose, the frontend running with `npm run dev`.
+2. Open the backend's documentation page (FastAPI's default address is `http://localhost:8000/docs`; confirm it): this is Asha's API. *(Asha speaks.)*
+3. Open `http://localhost:5173`: the Dashboard shows real counts, and the indicator says connected. *(George speaks.)*
+4. Books: real Goodbooks-10k records. Search for one title. Move to the next page.
+5. One operation that changes data, chosen from what the API provides. Then show the same change in Asha's documentation page.
+6. Stop the backend. The frontend says it cannot reach the server instead of going blank. Start it again.
+
+**Protect the demonstration**
+
+- [ ] Rehearse it on the computer that will present, the day before.
+- [ ] Start Docker and both halves **before** the presentation, not during it.
+- [ ] Record a short video of the working demonstration as soon as it works. If the live one fails, show the recording and say so.
+- [ ] Have the "after" screenshots from section 7 in the slides either way.
+- [ ] Decide in advance which computer presents, and confirm the backend runs on it.
+
+---
+
+## 10. Recommended speaking points
+
+Arranged by the professor's five requirements. Names in brackets are suggestions so that **every team member takes part**; the team decides.
+
+**Opening (30 seconds)** [George]
+- Two people, two repositories, one application: a library with books, members, and loans, on the Goodbooks-10k dataset.
+- George built the frontend in React and Vite. Asha built the backend in FastAPI with PostgreSQL in Docker.
+
+**1. Demonstration** [George and Asha together]
+- *Pending.* Follow section 9. Keep it short. Let the application do the talking.
+
+**2. Who did what, and how the separation helped** [Asha, then George]
+- Asha: *pending, from section 2.*
+- George: the one thing both sides agreed on was the contract, the backend's `openapi.json`. George's rule from the first day was to build only from the real one: no invented endpoints, no mock backend.
+- That let the frontend be designed, built, tested, and merged before the backend existed.
+- Say the cost as well as the benefit: independent schedules moved all the risk to the moment the two halves met. *Then tell the class what happened at that moment.*
+- The interface never pretended: "Backend not connected", labeled sample data, switched-off actions with a reason.
+
+**3. Getting the backend running on each computer** [Asha, then George]
+- *Pending, from section 8.* Mac or Windows for each; what Docker needed; how long it took; what failed.
+- George, on Windows: WSL 2 had to be installed first, with a restart. *Complete after it happens.*
+- README shortcomings: say them plainly, and say which were fixed. A README is tested by someone who did not write it.
+- One finding to tell now: the plan said "start it with Docker" for days on a computer that had no Docker. Check the tools when the plan is written.
+
+**4. GitHub collaboration, branches, pull requests, conflicts** [George, then Asha]
+- Branch for every change; code and documents in separate pull requests; nothing merged without review. Seven pull requests on the frontend merged by December 4, an eighth for these notes; no branch deleted. *Use the final numbers.*
+- Three documentation pull requests were corrected by review before merging. Once it was a private detail about a computer in a public file.
+- Conflicts: none in the frontend repository, and why. Then the near misses, which taught more.
+- The invitation that expired unnoticed. Collaboration tools only help if someone looks.
+- Asha: *pending.* The backend's branches and pull requests, and anything that came up across the two repositories.
+
+**5. What we learned** [both]
+- Testing: lint and build passed for a week over two serious bugs. Interacting with the page found twenty findings in one session.
+- Working with AI: sixty recorded mistakes, each with what caught it. The safeguards were a person looking at the real screen, a baseline, a review, and writing failures down.
+- One lesson each. George's might be: get the real requirements before planning. *Asha's: pending.*
+
+**Closing (20 seconds)** [whoever did not open]
+- What we would do differently: agree the contract earlier, run each other's half sooner, and check the tools on day one. *Revise after integration.*
+
+**Timing guide,** if the slot is about ten minutes: opening 0:30; demonstration 3:00; who did what 1:30; backend on each computer 1:30; GitHub 1:30; lessons 1:30; closing 0:20. *Confirm the allowed length.*
+
+---
+
+## Still to gather before December 10
+
+- [ ] Everything marked PENDING above.
+- [ ] Asha's review of what these notes say about the backend and about Asha.
+- [ ] Docker installation notes from both computers, written as it happens.
+- [ ] The first-real-data screenshot, and the full "after" set.
+- [ ] A recording of the working demonstration.
+- [ ] iPhone results, if the checks are run (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+- [ ] The final numbers: tests, findings fixed and open, pull requests in both repositories.
+- [ ] The allowed length of the presentation.
+- [ ] Each team member's upload to Canvas before 5:30 PM on December 10.
