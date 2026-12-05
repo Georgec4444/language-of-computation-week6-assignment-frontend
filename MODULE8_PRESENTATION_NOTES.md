@@ -117,6 +117,8 @@ Dates and counts are from the Git history and the journal.
 | Pull requests | 7, all merged |
 | Code pull request (#1) | Open 11 days, November 23 to December 4; 18 commits, 38 files |
 
+These counts stop before the pull request that added these notes (#8, on a ninth branch, reviewed and approved for merging on December 5). Take the final numbers from GitHub before the presentation.
+
 **The workflow George set**
 
 1. Nothing is done on `main`. Every change starts on a branch.
@@ -138,7 +140,7 @@ Dates and counts are from the Git history and the journal.
 **Collaboration between the two partners: what the records show, and do not**
 
 - Roles were split by repository on the first day.
-- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. *As of these notes, a new one has not been sent: which GitHub account to invite is being confirmed.*
+- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. *As of these notes, a new one has not been sent: which GitHub account to invite is being confirmed. A check on December 5 found that the records name two different accounts (see the December 5 entry in `DEVELOPMENT_LOG.md`).*
 - Pull request #1 was merged with no review or comment from anyone but George.
 - Conversations between George and Asha outside the recorded sessions are not in the records. **George and Asha should add them.**
 
@@ -325,7 +327,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 - [ ] Which operations the API provides, and which the interface supports.
 - [ ] How ten thousand books are paged and searched, and how fast.
 - [ ] Whether the browser could reach the backend directly, or a development proxy was needed.
-- [ ] Each of the five findings that waited on the backend, and how it was settled.
+- [ ] Each of the four findings that waited on the backend (B4, B5, B6, B8), and how it was settled.
 - [ ] Every problem, with the exact error, who fixed it, and in which repository.
 - [ ] The test results before and after.
 
@@ -375,7 +377,7 @@ Arranged by the professor's five requirements. Names in brackets are suggestions
 - One finding to tell now: the plan said "start it with Docker" for days on a computer that had no Docker. Check the tools when the plan is written.
 
 **4. GitHub collaboration, branches, pull requests, conflicts** [George, then Asha]
-- Branch for every change; code and documents in separate pull requests; nothing merged without review. Seven pull requests on the frontend, all merged; eight branches, none deleted.
+- Branch for every change; code and documents in separate pull requests; nothing merged without review. Seven pull requests on the frontend merged by December 4, an eighth for these notes; no branch deleted. *Use the final numbers.*
 - Three documentation pull requests were corrected by review before merging. Once it was a private detail about a computer in a public file.
 - Conflicts: none in the frontend repository, and why. Then the near misses, which taught more.
 - The invitation that expired unnoticed. Collaboration tools only help if someone looks.
