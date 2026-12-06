@@ -153,15 +153,17 @@ Each stage ends with the same four checks: lint, build, the interface check, and
 
 ### Stage 2. Real data on every page (about 4 hours) — Required
 
+*Built and tested December 6 (about 30 minutes including testing). Waiting for George's review before commit.*
+
 Order: Dashboard (smallest, proves the pattern), Books (the hardest), Loans, Members.
 
-- [ ] **Dashboard:** the four cards from `GET /api/dashboard`: `books.titles`, `members.total`, `loans.active`, `loans.overdue`. The project checklist on the page is updated to the real state.
-- [ ] **Books:** list, paging, and search as in section 3. BCE and unknown years shown correctly.
-- [ ] **Loans:** list from `GET /api/loans`; the four tabs send `status=all`, `active`, `overdue`, `returned`; the tab counts come from the response's `counts`, which follow the search text (finding B6).
-- [ ] **Members:** cards from `GET /api/members`; "Suspended" label; phone and overdue count.
-- [ ] Every page shows `LoadingIndicator` while waiting, `ErrorMessage` with "Try again" on failure, and `EmptyState` when the backend returns nothing.
-- [ ] The sample-data banner and the "Sample data / Empty state" switch are removed from these pages.
-- [ ] Actions that change data stay switched off, with their visible reason, until stage 3.
+- [x] **Dashboard:** the four cards from `GET /api/dashboard`: `books.titles`, `members.total`, `loans.active`, `loans.overdue`. The project checklist on the page is updated to the real state.
+- [x] **Books:** list, paging, and search as in section 3. BCE and unknown years shown correctly.
+- [x] **Loans:** list from `GET /api/loans`; the four tabs send `status=all`, `active`, `overdue`, `returned`; the tab counts come from the response's `counts`, which follow the search text (finding B6).
+- [x] **Members:** cards from `GET /api/members`; "Suspended" label; phone and overdue count.
+- [x] Every page shows `LoadingIndicator` while waiting, `ErrorMessage` with "Try again" on failure, and `EmptyState` when the backend returns nothing.
+- [x] The sample-data banner and the "Sample data / Empty state" switch are removed from these pages.
+- [x] Actions that change data stay switched off, with their visible reason, until stage 3.
 
 **Milestone A, "submittable".** At the end of stage 2 the application shows the real Goodbooks-10k data on all four pages, from the actual specification, with paging and search. Requirements R6 and R9 are met. **This is committed, pushed, and could be merged and submitted as it stands.** Target: end of Monday, December 7.
 
