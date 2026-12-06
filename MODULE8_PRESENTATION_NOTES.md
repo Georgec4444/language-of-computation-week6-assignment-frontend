@@ -112,7 +112,8 @@ Dates and counts are from the Git history and the journal.
 | Sat, Dec 5 | Presentation notes reviewed, corrected, and merged (pull request #8). A check found that the records named two different GitHub accounts for Asha. |
 | **Sun, Dec 6** | **Backend received from Asha,** reported complete, with 223 passing tests and an integration guide. Asha's academic account confirmed. Frontend invitation re-sent to it; backend invitation received by George. Frontend baseline confirmed again: 225 results, 0 failed. **WSL 2 and Docker Desktop installed on George's Windows computer** and verified. |
 | **Sun, Dec 6, afternoon** | **Backend cloned, started, and verified on Windows in about two minutes.** 223 of 223 tests pass, as on Asha's Mac. Specification read: 17 operations. |
-| Dec 7 to 9 | **PENDING.** Integration plan, integration, submission. |
+| Sun, Dec 6, evening | Integration plan written from the actual specification, in six stages with two milestones. Waiting for George's approval. |
+| Dec 7 to 9 | **PENDING.** Integration by the plan (Monday: real data on every page; Tuesday: operations; Wednesday: testing and submission). |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -384,13 +385,13 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 **README shortcomings: what can honestly be said**
 
-The Windows instructions worked exactly as written, with nothing guessed. Three additions would help the next Windows user, and one question remains:
+The Windows instructions worked exactly as written, with nothing guessed. Three additions would help the next Windows user:
 
 - [x] Followed exactly as written, the Windows instructions worked. *December 6.*
 - [ ] The status table still says "Tested on Windows: Not yet". *To report to Asha.*
 - [ ] The troubleshooting table does not mention opening a new terminal after installing Docker, the error George met. *To report to Asha.*
 - [ ] Nothing warns that the test command fails in Git Bash. *To report to Asha.*
-- [ ] Question: the README says 23 source columns are kept; one book's detail showed 22. *To ask Asha.*
+- [x] A fourth point was withdrawn: a question about 23 source columns and 22 fields turned out to be answered in the backend's own `docs/API_CONTRACT.md`. *A lesson for section 6: read all of a teammate's documents before reporting a problem with them.*
 - [ ] Each point reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
 - [ ] The Mac instructions: Asha's own account.
 
@@ -412,7 +413,9 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 - One name changes: the interface's "inactive" member is "suspended" in the backend.
 - **For the demonstration:** the sample loans' statuses move day by day, so Thursday's counts will differ from today's. Rehearse on the day.
 
-**The plan, already written:** `BACKEND_INTEGRATION_PROCEDURE.md`. In short: clone into the sister folder; start with Docker Compose; save `http://localhost:8000/openapi.json`; build the requests from it; show real lists first, then switch on the operations the API provides; remove the sample data and preview pieces; merge into `main`.
+**The plan:** `INTEGRATION_PLAN.md`, written December 6 from the actual specification and waiting for George's approval. In short: a connection check; real data on all four pages with paging and search (milestone "submittable"); then checkout and return, member operations, and book operations (milestone "complete"); then removal of the sample data, testing, and submission. `BACKEND_INTEGRATION_PROCEDURE.md` remains the record of how the backend was brought up.
+
+**A point for the presentation.** The plan maps each of the backend's 17 operations to the frontend piece that uses it. It could be written in one sitting because the frontend's placeholder names and the backend's real names had already been set side by side in Asha's guide.
 
 **To record during integration**
 

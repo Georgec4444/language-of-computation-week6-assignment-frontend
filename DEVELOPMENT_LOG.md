@@ -210,6 +210,8 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `b7dc3ea` | Dec 6, 2026 | `docs/backend-received` | Record the Docker installation on Windows; bring all documents up to date | 6 files. Documentation only. |
 | `8548baf` | Dec 6, 2026 | `docs/backend-received` | Mark requirement R3 as met | 1 file. Documentation only. |
 | `e570bdd` | Dec 6, 2026 | `main` | Merge pull request #9 (arrival of the backend, Docker installation) | Merge commit |
+| `c7f8618` | Dec 6, 2026 | `docs/backend-verified-on-windows` | Record the backend verified on Windows: 223 of 223 tests pass | 5 files. Documentation only. |
+| `2d3ac3d` | Dec 6, 2026 | `main` | Merge pull request #10 (backend verified on Windows) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -224,7 +226,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/official-requirements` | `251bdb1` | Merged into `main` on December 4 (pull request #7). Kept. |
 | `docs/module8-presentation-notes` | `80d0a19` | Merged into `main` on December 5 (pull request #8, `19b088d`). Kept. |
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
-| `docs/backend-verified-on-windows` | see pull request #10 | Created December 6 from `main`. Documentation only. |
+| `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
+| `docs/integration-plan` | see pull request #11 | Created December 6 from `main`. Documentation only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -244,7 +247,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#7](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/7) | Record the official requirements, the merge of the interface, and the schedule | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`bbf1b7c`), with George's approval, after a review and one correction commit (`251bdb1`). Documentation only. |
 | [#8](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/8) | Add Module 8 presentation notes | Dec 4, 2026 | **Merged** into `main` on Dec 5, 2026 (`19b088d`), with George's approval, after a review and one correction commit (`80d0a19`). Documentation only. |
 | [#9](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/9) | Record the arrival of the backend and the Docker installation | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`e570bdd`), with George's approval. Three commits. Documentation only. |
-| [#10](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/10) | Record the backend verified on Windows | Dec 6, 2026 | Open when this line was written. Documentation only. Waiting for George's review. |
+| [#10](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/10) | Record the backend verified on Windows | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`2d3ac3d`), with George's approval. Documentation only. |
+| [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | Open when this line was written. Documentation only: `INTEGRATION_PLAN.md` and the fourth part of the December 6 entry. Waiting for George's approval of the plan. |
 
 ---
 
@@ -2395,7 +2399,7 @@ Estimates, not measurements. The actual times will be recorded beside them.
 |---|---|---|---|
 | A | Install WSL 2 and Docker Desktop on George's computer, one restart, verify with `hello-world` | 45 to 90 minutes | **Done December 6** (second part of this entry). Duration not recorded. *George to add.* |
 | B | Accept the invitation, clone the backend into the sister folder, first start with Docker Compose, confirm the documentation page and `openapi.json`, run the backend's tests | 30 to 60 minutes; one to two hours more if Windows-specific problems appear | **About 2 minutes of running time** (third part of this entry), from the clone to both test suites passing. No Windows-specific problem in the backend. The invitation is still to be accepted by George. |
-| C | Read the specification and the integration guide; compare with the frontend's questions, findings, and checklist; write the prioritized plan | 1 to 1.5 hours | *pending* |
+| C | Read the specification and the integration guide; compare with the frontend's questions, findings, and checklist; write the prioritized plan | 1 to 1.5 hours | **Done December 6** (third and fourth parts of this entry): the reading and comparison, then `INTEGRATION_PLAN.md`. Not timed separately. |
 | D1 | Integration branch; the request layer; real lists on all four pages; paging and search for about ten thousand books | 3 to 4 hours | *pending* |
 | D2 | The operations the API provides that change data, with loading, error, and confirmation states | 3 to 4 hours | *pending* |
 | D3 | Remove the sample data and the preview page; update the interface check for real data; lint, build, full check | 2 to 3 hours | *pending* |
@@ -2550,7 +2554,7 @@ They worked as written. Nothing had to be guessed. No environment file, no Pytho
 1. The README's status table says "Tested on Windows: Not yet". It can now say yes, with the figures above.
 2. The troubleshooting row for "`docker`: command not found" says Docker is not installed or not running. On Windows there is a third cause, the one George met: a terminal opened before Docker was installed. "Open a new terminal" would help the next Windows user.
 3. The README says to use PowerShell on Windows, and that matters: in Git Bash, the Module 4 test command fails, because Git Bash rewrites the folder `/app/module4` into a Windows path. One sentence saying so would save someone the confusion (AI mistake 1).
-4. A question, not a fault: the README says all 23 source columns are kept, and the detail of book 1 showed 22 original fields. Possibly one column is used as the book's own number. *To ask Asha.*
+4. A question, not a fault: the README says all 23 source columns are kept, and the detail of book 1 showed 22 original fields. Possibly one column is used as the book's own number. *To ask Asha.* **Answered the same day, without asking:** see AI mistake 1 in the fourth part.
 
 **The integration guide compared with the frontend's own questions**
 
@@ -2609,13 +2613,62 @@ This part and the matching updates to the other documents are on a new branch, `
 4. The prioritized integration plan is written from the specification and the guide, for George's review.
 5. Only then: `feature/backend-integration` from `main`.
 
+#### Fourth part: the integration plan
+
+George approved merging pull request #10 and asked for a prioritized integration plan built only on Asha's actual specification, guide, and the backend verified on Windows; then to stop for approval before any application code.
+
+**Carried over.** Pull request #10 was merged into `main` as `2d3ac3d`. Local `main` and GitHub `main` both at `2d3ac3d`. No open pull requests, eleven branches, application code identical to the tested baseline.
+
+**What was done**
+
+- Read the backend's `docs/API_CONTRACT.md` and `docs/BUSINESS_RULES.md` in full, in addition to the guide and the specification read in the third part.
+- Read the frontend's four pages and shared pieces again, to map each one to the operations it will use.
+- Wrote **`INTEGRATION_PLAN.md`**: all 17 operations with the frontend piece that uses each; field mappings and wording corrections; paging and search for ten thousand books; six stages in priority order with two milestones; loading, errors, validation, and accessibility; removal of the temporary pieces; automated and manual testing; times; GitHub, Canvas, and presentation readiness; and six decisions for George.
+- Prepared a short summary of the Windows results and the README points for George to send to Asha.
+
+No application code was written. Asha's repository was not changed. The backend was still running and healthy.
+
+**Decisions and reasoning in the plan**
+
+| Decision | Reasoning |
+|---|---|
+| Two milestones: "submittable" after real data is on every page, "complete" after the operations | The official instructions name no required operations. Real data, paging, and search from the actual specification are what must exist. Committing that first means the assignment is never one bug away from having nothing to submit. |
+| Read first; no request that changes data until George approves that stage | The backend's database is also Thursday's demonstration data, and loans can never be deleted. |
+| Operations in the order loans, members, books | Checkout and return are the centre of a library. Adding a book to a catalog of ten thousand is the least missed if time runs out. |
+| Imported books get no Edit or Delete button | The backend makes them read-only. A button that always fails is worse than a sentence that explains. |
+| The checkout form's two drop-down lists become search boxes | A list cannot hold ten thousand books. The guide gives the exact requests to use. |
+| No new packages | The browser's own `fetch` is enough, and every added package is something else to explain and to break. |
+| The automated check sends no request that changes data unless asked | It must be safe to run at any time, including the morning of the presentation. |
+| The development proxy plan is retired | The backend allows the frontend's address directly. The plan written on December 4 was preparation for a problem that Asha removed. |
+| One database reset, on the morning of the presentation, by George only | It clears test records and gives the sample loans fresh dates. It also deletes everything, so it is never done as a side effect. |
+
+**What the plan could not settle, and says so**
+
+Six decisions are left to George at the end of the plan: approval itself; the test-data and reset question; imported books; the Dashboard's project checklist; whether to ask Asha to review the code pull request; and which computer presents.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The report to George listed four README points, and the fourth was a question the backend's own documents already answered.** The README says 23 source columns are kept; a book's detail showed 22. The AI reported this as something to ask Asha. `docs/API_CONTRACT.md` says it plainly: the 22 fields are the supplier's columns "besides `book_id`", which is shown separately. The AI raised a question about a teammate's work before reading all of the teammate's documents. | Read while writing this plan, and withdrawn before anything was sent to Asha. The summary for Asha has three points, not four. The third part of this entry and the presentation notes are corrected. |
+| 2 | **A script to update the documents was too long to run in one piece** and was refused by the tool. Nothing was changed by the failed attempt. | Saved as files and run from there. |
+
+**Lessons from this part (also added to the running list)**
+
+- Read all of a teammate's documents before reporting a problem with them.
+- Decide what must exist before deciding what would be good to have, and commit the first before starting the second.
+
+**Commits, branches, and pull requests in this part**
+
+`INTEGRATION_PLAN.md` and this part are on a new branch, `docs/integration-plan`, in documentation pull request #11. It is not merged: merging it is how George approves the plan.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
 - **Frontend:** `main` at `19b088d`. Baseline 225 results, 209 passed, 0 failed, 16 observations.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** not begun. The backend runs locally and its specification has been read. The plan is to be written and reviewed by George first.
+- **Integration:** not begun. `INTEGRATION_PLAN.md` is written and waits for George's approval. No application code has been changed.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -2625,6 +2678,8 @@ This part and the matching updates to the other documents are on a new branch, `
 - After installing a command-line tool, open a new terminal before deciding it failed.
 - "Follow the instructions exactly" includes which terminal to type them into.
 - A README is tested by someone who did not write it, on a computer the author does not have.
+- Read all of a teammate's documents before reporting a problem with them.
+- Decide what must exist before deciding what would be good to have.
 
 ---
 
@@ -2701,6 +2756,8 @@ This part and the matching updates to the other documents are on a new branch, `
 69. **After installing a command-line tool, open a new terminal before deciding it failed.** A terminal reads the list of command folders once, when it opens. Docker was installed correctly and still "not recognized", twice, in two windows that had been open before the installation. *(Added December 6.)*
 70. **"Follow the instructions exactly" includes which terminal to type them into.** The backend README said PowerShell. The same command typed into Git Bash failed, because Git Bash rewrites folder names. *(Added December 6.)*
 71. **A README is tested by someone who did not write it, on a computer the author does not have.** Asha's had never been run on Windows. It worked the first time, and the test still found three things worth adding. *(Added December 6.)*
+72. **Read all of a teammate's documents before reporting a problem with them.** A "question for Asha" about 23 columns and 22 fields was answered in a document of Asha's that had not yet been read. *(Added December 6.)*
+73. **Decide what must exist before deciding what would be good to have, and commit the first before starting the second.** The integration plan has a "submittable" milestone before any operation that changes data. *(Added December 6.)*
 
 ---
 

@@ -92,21 +92,23 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 ## 2. Endpoint inventory (fill in from `openapi.json`)
 
+*Filled in December 6 from the running specification (backend commit `473c12f`). Five more operations exist: health, book detail, member detail, loan detail, and ingestion runs. `INTEGRATION_PLAN.md` section 1 maps all 17 to the frontend.*
+
 | What the frontend needs to do | Endpoint and method (per `openapi.json`) | Exists? | Notes |
 |---|---|---|---|
-| List books | | | |
-| Add a book | | | |
-| Edit a book | | | |
-| Delete a book | | | |
-| List members | | | |
-| Add a member | | | |
-| Edit a member | | | |
-| Remove a member | | | |
-| List loans | | | |
-| Check out a book | | | |
-| Mark a loan returned | | | |
-| Dashboard counts | | | |
-| Search or filtering done by the backend, if any | | | |
+| List books | `GET /api/books` | Yes | Paged (`page`, `page_size` up to 100) and searched (`q`) by the backend |
+| Add a book | `POST /api/books` | Yes | Creates one copy |
+| Edit a book | `PATCH /api/books/{book_id}` | Yes | Only the fields in the book's `editable_fields`; imported books are read-only |
+| Delete a book | `DELETE /api/books/{book_id}` | Yes | Only when `deletable` is true |
+| List members | `GET /api/members` | Yes | Paged and searched by the backend |
+| Add a member | `POST /api/members` | Yes |  |
+| Edit a member | `PATCH /api/members/{member_id}` | Yes | Also sets `status`: `active` or `suspended` |
+| Remove a member | `DELETE /api/members/{member_id}` | Yes | Only when `deletable` is true; otherwise suspend |
+| List loans | `GET /api/loans` | Yes | Returns `counts` for the tabs |
+| Check out a book | `POST /api/loans` | Yes | Sends `book_id` and `member_id` only; the server sets the dates |
+| Mark a loan returned | `POST /api/loans/{loan_id}/return` | Yes |  |
+| Dashboard counts | `GET /api/dashboard` | Yes |  |
+| Search or filtering done by the backend, if any | `q` on every list; also `year`, `available`, `status`, `member_id`, `book_id` | Yes |  |
 
 - [ ] Anything the interface offers that the backend does not support is listed, with a decision for each: remove it from the interface, or ask for it in the backend.
 - [ ] Anything the backend supports that the interface does not show is listed, with a decision for each.
