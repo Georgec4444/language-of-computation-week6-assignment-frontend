@@ -172,9 +172,11 @@ Order: Dashboard (smallest, proves the pattern), Books (the hardest), Loans, Mem
 Needs George's go-ahead on the data question below. In this order, most central to a library first, so that trimming removes the least important:
 
 **3a. Loans: check out and return (about 1.5 hours)**
-- [ ] Checkout form: a search box for the book (`GET /api/books?q=…&available=true&page_size=10`) and one for the member (`GET /api/members?q=…&status=active`), replacing the two drop-down lists that cannot hold ten thousand books. Sends `book_id` and `member_id` only.
-- [ ] The four refusals the backend can give (member not active, limit of five reached, already borrowing this book, no copy available) are shown in the form, in the backend's own words.
-- [ ] "Mark returned" asks for confirmation, sends the return, and refreshes the list and counts.
+
+*Built and tested December 6 (about 20 minutes, including three test runs that made real transactions). Waiting for George's review before commit. Records created by testing: member 7 and loans 11 to 13, all returned (`presentation-evidence/stage-3a-real-transactions.md`).*
+- [x] Checkout form: a search box for the book (`GET /api/books?q=…&available=true&page_size=10`) and one for the member (`GET /api/members?q=…&status=active`), replacing the two drop-down lists that cannot hold ten thousand books. Sends `book_id` and `member_id` only.
+- [x] The four refusals the backend can give (member not active, limit of five reached, already borrowing this book, no copy available) are shown in the form, in the backend's own words.
+- [x] "Mark returned" asks for confirmation, sends the return, and refreshes the list and counts.
 
 **3b. Members: add, edit, suspend, remove (about 1.5 hours)**
 - [ ] Add and edit with `first_name`, `last_name`, `email`, `phone`.

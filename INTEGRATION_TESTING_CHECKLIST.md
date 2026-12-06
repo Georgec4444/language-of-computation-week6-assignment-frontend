@@ -162,14 +162,14 @@ For each action: do it in the interface, then confirm the change in the backend'
 - [ ] Remove a member, with confirmation.
 
 **Loans**
-- [ ] Check out a book to a member. The loan appears, and the book's availability changes.
-- [ ] Mark a loan returned. Its status changes, and the book's availability changes back.
+- [x] Check out a book to a member. The loan appears, and the book's availability changes. *December 6, stage 3A: through the interface, confirmed by the backend's records and counts, and on the Books page.*
+- [x] Mark a loan returned. Its status changes, and the book's availability changes back. *December 6, stage 3A.*
 
 **All forms**
-- [ ] The Save button is disabled or shows progress while a request is in flight, so a double click cannot create two records.
-- [ ] After a successful save, the form closes and a success message is shown.
-- [ ] After a failed save, the form stays open with everything the user typed still in it.
-- [ ] Cancel discards the changes and sends nothing to the backend.
+- [x] The Save button is disabled or shows progress while a request is in flight, so a double click cannot create two records. *Checkout form and return confirmation, December 6.*
+- [x] After a successful save, the form closes and a success message is shown. *Checkout and return, December 6.*
+- [x] After a failed save, the form stays open with everything the user typed still in it. *Checkout form, December 6; member and book forms in stages 3B and 3C.*
+- [x] Cancel discards the changes and sends nothing to the backend. *Checked for the return confirmation by comparing the backend's counts, December 6.*
 
 ## 6. Validation and errors
 

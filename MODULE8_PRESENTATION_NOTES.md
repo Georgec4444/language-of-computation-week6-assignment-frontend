@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, and integration reached real data on every page (sections 3, 5, 7, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, and the first real checkouts and returns were made (sections 3, 5, 7, and 9).
 
 ## How to use these notes
 
@@ -18,7 +18,7 @@ This is source material for the slides, not the slides. George is preparing the 
 
 | Requirement | Section | State |
 |---|---|---|
-| A short demonstration of the frontend running against the actual backend on localhost | 9 | **All four pages show the backend's real data** (December 6, stage 2). Changing data (checkout, return, add, edit) is stage 3. Demonstration not yet rehearsed |
+| A short demonstration of the frontend running against the actual backend on localhost | 9 | Real data on all four pages; **checkout and return work** (December 6, stage 3A). Adding, editing, and removing books and members: stages 3B and 3C. Demonstration not yet rehearsed |
 | Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
 | Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for Windows:** Docker installed and the backend running, with times, one error, and README notes recorded. Asha's Mac account pending |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
@@ -115,7 +115,8 @@ Dates and counts are from the Git history and the journal.
 | Sun, Dec 6, evening | Integration plan written from the actual specification, in six stages with two milestones. Waiting for George's approval. |
 | **Sun, Dec 6, 15:18** | **The frontend talked to the backend for the first time in a browser.** Stages 0 and 1: the connection indicator now reads the backend's real health check, "Backend connected · 10,000 books". Interface check 236 results, 0 failed. Waiting for George's review before commit. |
 | **Sun, Dec 6, about 15:37** | **The first real book on screen.** Stage 2: all four pages read the backend. Books pages through 10,000 titles 25 at a time, searched by the backend. Interface check 247 results, 0 failed; all nine "needs the backend" observations turned into passing checks. Waiting for George's review before commit. |
-| Dec 7 to 9 | **PENDING.** Operations (stage 3), clean-up and testing (stage 4), submission (stage 5). |
+| **Sun, Dec 6, 16:01** | **The first real checkout and return through the interface.** Stage 3A: books are lent and returned in Asha's database, refusals shown in the backend's own words. Every test record listed; the shelf and the loans out back where they started. |
+| Dec 7 to 9 | **PENDING.** Member and book operations (stages 3B, 3C), clean-up and testing (stage 4), submission (stage 5). |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -223,7 +224,11 @@ Beside the frontend's 225 interface results (209 passed, 0 failed, 16 observatio
 
 **Speed of the 10,000-book catalog**, measured in the browser: a page of 25 books in 14 to 21 milliseconds; a search with 4,791 matches in 21 to 34.
 
-**PENDING:** tests of the operations that change data (stage 3).
+**Testing operations that change data, safely** (December 6, stage 3A). The ordinary test run cannot change data: anything the interface tries to save is answered inside the test browser. Real transactions run only with `--write`, only against the backend on this computer, for one clearly named test member, and every record they create is listed. Write run: **279 results, 272 passed, 0 failed**, including 20 real-transaction checks (a checkout, a refusal at the 5-loan limit, five business rules confirmed at the backend, a return). Evidence: `presentation-evidence/stage-3a-real-transactions.md`.
+
+**A point for the class:** a test that writes leaves permanent records. Here, loans can never be deleted, so the tests were designed to leave as few as possible and to say exactly which: member 7 and loans 11 to 13, all returned.
+
+**PENDING:** tests of the member and book operations (stages 3B, 3C).
 
 ---
 
@@ -328,7 +333,18 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 **Details worth a slide:** `70-books-bce-year-1440.png` ("The Epic of Gilgamesh", 1750 BCE: finding B4); `71-books-loading-1440.png`; `72-books-error-simulated-1440.png` ("Cannot reach the library server", with Try again); `73-loans-checkout-no-due-date-1440.png` (the due date is the server's: finding B8).
 
-*Still to take:* the operations of stage 3 (a checkout, a return, a refusal shown in the backend's own words).
+**The operations, on the real backend** (December 6, stage 3A)
+
+| File | What it shows |
+|---|---|
+| `80-checkout-filled-real-1440.png` | The checkout form: the book and the member found by searching the backend, and the due date the server will set |
+| `81-checkout-success-real-1440.png` | The loan saved: "Checked out … Due Dec 20, 2026." |
+| `82-checkout-refused-at-limit-real-1440.png` | A member with 5 loans refused, in the backend's own words |
+| `83-return-confirm-real-1440.png` | The return confirmation |
+| `84-return-success-real-1440.png` | The return saved |
+| `85-return-refused-simulated-1440.png` | A refused return (simulated in the test browser) |
+
+*Still to take:* member and book operations (stages 3B, 3C); a recording of the demonstration.
 
 ---
 
@@ -427,7 +443,7 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 ## 9. Backend integration and live demonstration
 
-**Integration has reached real data on every page (December 6).** Stages 0 to 2 of `INTEGRATION_PLAN.md` are built and tested on `feature/backend-integration`; stage 2 waits for George's review before commit. Operations that change data are stage 3.
+**Integration has reached real data on every page and working checkout and return (December 6).** Stages 0 to 2 are committed (milestone A, "submittable"); stage 3A waits for George's review before commit. Member and book operations are stages 3B and 3C.
 
 **What the specification settles, before any code** (read December 6 from the running backend)
 
