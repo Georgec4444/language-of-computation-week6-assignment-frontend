@@ -37,7 +37,7 @@ Record every run in `DEVELOPMENT_LOG.md`.
 | Loading, error, and delete-confirmation pieces | Built December 4, in pull request #1, not yet used on a page. Reviewed at `/preview/components` on the development server. |
 | Wider checks done without the backend | Phone-size emulation, reduced motion, high-contrast emulation, keyboard reach, Back and Forward, browser zoom, production build (section 10) |
 | Docker on the frontend computer | **Installed and verified December 6:** Docker 29.10.1, Docker Compose v5.8.1, on WSL 2. Ports 8000, 5432, and 5173 free. |
-| Backend | **Received December 6**, public, under Asha's academic account. Reported complete with 223 passing tests and an integration guide. Not yet cloned, run, or read on the frontend computer. |
+| Backend | **Running on the frontend computer since December 6**, cloned into the sister folder at commit `473c12f`. 223 of 223 of its tests pass on Windows. 17 operations. Integration guide read and compared with sections 3 and 8. |
 | Collaborator invitations | Asha's to George (backend) and George's to Asha (frontend) both sent December 6. Both pending acceptance. |
 | Baseline before integration | December 6, `main` at `19b088d`: 225 results, 209 passed, 0 failed, 16 observations. |
 | Step-by-step procedure with commands and a time plan | `BACKEND_INTEGRATION_PROCEDURE.md` |
@@ -47,8 +47,8 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 *Priority 1. Before changing any code*
 - [x] **1.** Decide whether to merge the open pull requests, so `main` holds the interface and the checkpoint record. *Done December 4: pull request #1 merged. Integration starts on a new feature branch from `main`.*
-- [ ] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)* *Partly done December 6: the repository exists and Docker is ready. Still to do: accept the invitation, clone, start. If `docker` is "not recognized", open a new terminal.*
-- [ ] **3.** Save a copy of `openapi.json`, with the date and the backend commit it came from. *(Section 1)*
+- [x] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)* *Done December 6: about two minutes, no Windows problem. Use PowerShell, as the README says; one command fails in Git Bash.*
+- [ ] **3.** Save a copy of `openapi.json`, with the date and the backend commit it came from. *(Section 1)* *December 6: the running specification is identical to `docs/openapi.json` in the backend repository at `473c12f`. The copy goes into this repository with the first integration commit.*
 - [ ] **4.** On the frontend, run `npm install`, `npm run dev`, and `npm run test:ui`. Confirm the baseline above still holds. Save `test-results/ui-check-results.json` as the "before integration" record. *(Section 9)*
 
 *Priority 2. Understand the real API before writing to it*
@@ -77,12 +77,12 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 ## 1. Before connecting
 
-- [ ] The backend repository is cloned into a sister folder next to this one.
+- [x] The backend repository is cloned into a sister folder next to this one. *December 6, `week6-assignment-backend`.*
 - [x] Docker and Docker Compose are installed and answer on the frontend computer. *December 6.*
-- [ ] The backend starts with Docker by following its own README.
-- [ ] The backend's own tests are run on the frontend computer, and the result is recorded beside the 223 Asha reported.
-- [ ] Asha's integration guide is compared with sections 3 and 8 of this checklist before any code is written.
-- [ ] The backend's interactive documentation page opens in a browser.
+- [x] The backend starts with Docker by following its own README. *December 6: 30 seconds for the first start, healthy with 10,000 books.*
+- [x] The backend's own tests are run on the frontend computer, and the result is recorded beside the 223 Asha reported. *December 6: 164 + 59 = 223 passed on Windows.*
+- [x] Asha's integration guide is compared with sections 3 and 8 of this checklist before any code is written. *December 6: all 13 questions in section 3 are answered in the guide's section 8, and findings B4, B5, B6, and B8 in its section 7. The answers still have to be written into section 3 and the interface changed.*
+- [x] The backend's interactive documentation page opens in a browser. *December 6: `http://localhost:8000/docs` answers. George to look at it.*
 - [ ] A copy of `openapi.json` has been saved, with the date and the backend commit it came from.
 - [ ] Every endpoint the frontend needs is listed in the table in section 2, copied from `openapi.json`.
 - [ ] The real field names for books, members, and loans are written down and compared with the placeholder names in `src/data/sampleData.js`. Every difference is listed.
@@ -112,6 +112,8 @@ Record every run in `DEVELOPMENT_LOG.md`.
 - [ ] Anything the backend supports that the interface does not show is listed, with a decision for each.
 
 ## 3. Questions to answer from the specification (do not assume)
+
+*December 6: every question below is answered in section 8 of the backend's `docs/FRONTEND_INTEGRATION.md`, and the answers on paging, search, operations, statuses, errors, and login were confirmed against the running specification. They are ticked here when the integration plan writes each answer down beside its question.*
 
 - [ ] Does the backend return list results in pages? If so, how does the interface ask for the next page, and is a total count given? *The assignment uses the Goodbooks-10k dataset, about ten thousand books, so this decides how the Books page works. The interface must page and search through the backend in whatever way the specification provides. (Added December 4.)*
 - [ ] Is search done by the backend or in the browser? *With ten thousand books, searching in the browser is only possible if every book is loaded first, which would be slow. (Added December 4.)*
