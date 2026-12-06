@@ -217,6 +217,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `95c0765` | Dec 6, 2026 | `docs/integration-stage-1` | Record integration stages 0 and 1; preserve the Mac and Windows test evidence | 10 files. Documentation and evidence only. |
 | `73a1ba9` | Dec 6, 2026 | `feature/backend-integration` | Connect to the backend: stages 0 and 1 of the integration plan | 13 files. **The first code commit of the integration.** Reviewed and approved by George before commit. |
 | `07a3a24` | Dec 6, 2026 | `main` | Merge pull request #12 (stages 0 and 1 recorded) | Merge commit |
+| `ec352fd` | Dec 6, 2026 | `docs/integration-stage-2` | Record integration stage 2: real data on every page; before-and-after evidence | 25 files. Documentation and evidence only. |
+| `5a614be` | Dec 6, 2026 | `feature/backend-integration` | Show the backend's real data on every page: stage 2 of the integration plan | 13 files. **Milestone A, "submittable".** Reviewed and approved by George before commit. |
+| `490aef5` | Dec 6, 2026 | `main` | Merge pull request #13 (stage 2 recorded) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -233,9 +236,10 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `73a1ba9`, plus uncommitted stage 2 work | Created December 6 from `main` for the integration. Stages 0 and 1 committed and pushed after George's review. **Stage 2 is not committed yet:** it waits for George's review. |
+| `feature/backend-integration` | `5a614be`, plus uncommitted stage 3A work | Created December 6 from `main` for the integration. Stages 0 to 2 committed and pushed after George's reviews. **Stage 3A is not committed yet:** it waits for George's review. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
-| `docs/integration-stage-2` | see pull request #13 | Created December 6 from `main`. Documentation and evidence only. |
+| `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
+| `docs/integration-stage-3a` | see pull request #14 | Created December 6 from `main`. Documentation and evidence only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -258,7 +262,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#10](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/10) | Record the backend verified on Windows | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`2d3ac3d`), with George's approval. Documentation only. |
 | [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`412a530`), with George's approval. Merging it was George's approval of the plan. Documentation only. |
 | [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`07a3a24`), with George's approval, after verification. Documentation and evidence only. |
-| [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`490aef5`), with George's approval, after verification. Documentation and evidence only. |
+| [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -2879,13 +2884,107 @@ Lint and build pass. No check that passed before stage 2 fails now.
 - When the backend answers a question, let the test ask the backend too. A check that works out the answer itself can be wrong in the same way as the page.
 - Before believing a timing, find out what the timer measured.
 
+#### Seventh part: stage 3A, the first real checkouts and returns
+
+George reviewed stage 2, approved committing it and merging pull request #13 after verification, and asked for stage 3A: checkout and return through Asha's actual API. George set seven safeguards: write only to the local development database; use clearly identifiable test records; document every permanent loan record; never delete, reset, or destroy the database or its volumes; do not modify Asha's repository; keep everything that passed; and test successful transactions, refusals, business rules, validation, loading, and errors.
+
+**Carried over** (15:51 to 15:53)
+
+| Item | Result |
+|---|---|
+| Stage 2 | Committed as `5a614be` and pushed. **Milestone A ("submittable") reached:** real data on every page, from the actual specification, with paging and search. |
+| Pull request #13 | Contents checked (25 files, documentation and evidence only, no private details), then merged as `490aef5`. Local `main` brought up to date. |
+
+**Safeguard 1, checked before any write.** The API is published only on this computer (`127.0.0.1:8000`). The database is the local `db` container, reachable only inside Docker's private network, with its data in the volume `week6-library_pgdata`. Docker's context is the local Docker Desktop. The frontend has no `.env` file overriding its `http://localhost:8000` default. The test script itself refuses to write unless the backend's address is this computer and the backend is answering.
+
+**What was built** (15:53 to 15:57)
+
+| Piece | What it does |
+|---|---|
+| `checkOutBook` and `returnLoan` in `src/api/library.js` | `POST /api/loans` with `book_id` and `member_id` only; `POST /api/loans/{id}/return` with no body. The two operations that change data. |
+| `src/components/RecordPicker.jsx` (new) | Choose a book or a member by searching the backend: up to ten matches as ordinary buttons, the number of matches announced, then the choice shown with "Change". Replaces the two drop-down lists, which could not hold 10,000 books. |
+| Checkout form | Books are searched among the available ones only; members among the active ones only (so the interface never offers what the backend would refuse for those reasons). The due date the server will set is shown read-only, worked out from the server's date. Nothing chosen: a message beside each field, focus on the first, nothing sent. Every refusal is shown in the backend's own words; the form stays open with both choices. A 422 message is placed beside the field it names. |
+| "Mark returned" | A real button again, behind a confirmation that names the book, the member, and the checkout date. Focus starts on Cancel. If the backend refuses or cannot be reached, the confirmation stays open and says why. |
+| `FormPanel` and `ConfirmDialog` | Can now submit for real: "Checking out…" / "Returning…" while waiting, no second press, Cancel switched off while busy, an alert for errors, and the form keeps what was entered. |
+| After success | A green message above the list, announced to screen readers: "Checked out “…” to … Due …" or "Returned “…” from … on …". The list and counts reload from the backend. |
+
+Books and members still cannot be added, edited, or removed: those are stages 3B and 3C.
+
+**Safeguard 2: one clearly named test member.** The real transactions are made for **UI Check Test Member** (`ui-check.test-member@example.edu`), created once by the test script and reused. The book is the available imported book with the highest number (10000, "The First World War"), far from the demonstration loans.
+
+**Two kinds of test run.**
+
+- **The ordinary run changes nothing.** Any checkout or return the interface tries to send is answered, held, or refused inside the test browser and never reaches the backend. The backend's counts are compared before and after.
+- **`npm run test:ui -- --write`** makes real transactions, and only against the backend on this computer. It prints and saves every record it creates.
+
+**Safeguard 3: every permanent record created** (full list in `presentation-evidence/stage-3a-real-transactions.md`)
+
+| Record | When | State now |
+|---|---|---|
+| Member 7, UI Check Test Member | 16:01 | Active, no loans out. Kept for later runs. Because it now has a loan history, the backend will not let it be removed. |
+| Loan 11, book 10000 to member 7 | 16:01, write run 1 | Returned the same day, through the interface |
+| Loan 12, the same | 16:04, write run 2 | Returned the same day, by run 3 before it started, through the backend (see AI mistake 3) |
+| Loan 13, the same | 16:06, write run 3 | Returned the same day, through the interface |
+
+The backend's own summary afterwards: 7 members (was 6), 13 loans in the history (was 10), 5 returned (was 2), **8 loans out and 9,992 copies on the shelf, exactly as before.** Nothing was deleted or reset. Asha's repository is unchanged (checked: clean).
+
+**Testing**
+
+| Run | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|
+| Stage 2 (committed) | 247 | 240 | 0 | 7 | 0 |
+| Stage 3A, ordinary run (no writes) | 259 | 252 | 0 | 7 | 0 |
+| **Stage 3A, write run 3** (real checkout and return) | **279** | **272** | **0** | **7** | **0** |
+| Stage 3A, production build (no writes) | 247 | 240 | 0 | 7 | 0 |
+
+Lint and build pass. No check that passed before fails now.
+
+**What the 20 real-transaction checks covered:** a successful checkout (dates set by the server, counts moved by exactly one loan and one copy, the loan in the list, the Books page showing the copy as lent); a refusal through the interface (a member who already has 5 loans, in the backend's own words, nothing saved); five rules confirmed at the backend and not offered by the interface (the same book twice, no copy on the shelf, a suspended member, a book that does not exist, a checkout that sends its own due date); a successful return (dates, counts back, focus on the message); and the rules after a return (not twice; 404 for a loan that does not exist).
+
+**What the 16 checks without writes covered:** the working form, searching both choices against the backend, the messages when nothing is chosen, "Checking out…" with no second press, a refusal, a 422 beside its field, a request that never arrives, the return confirmation and its Cancel, and a refused or unreachable return.
+
+**A real layout bug found by real data.** The test member's long email address made the Members page 7 pixels too wide on a 320-pixel screen. The cause was the email's tooltip: invisible until hovered, but still counted in the page width. The sample data never had an address that long. The tooltip now wraps within the screen.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The book and member are chosen by search, showing only available books and active members | A list cannot hold 10,000 books. Showing only what can be lent means two of the backend's four refusals cannot happen through the interface. The backend still enforces them, and the tests confirm it does. |
+| A member at the 5-loan limit is still offered | The member is active and can return books. The backend's refusal, in its own words, is the clearest explanation. Warning before submitting is an optional enhancement. |
+| The return asks for confirmation; the checkout does not | A return cannot be undone (a loan cannot be "unreturned"). A checkout is reviewed in the form before it is sent. |
+| The confirmation button is purple, not red | A return is not a deletion. |
+| Real transactions only with `--write`, and one test member | So the ordinary run is always safe, including on the morning of the presentation, and every test loan is easy to find. |
+| The test member is kept, not suspended | Later stages need an active member to test with. George can decide its fate before Thursday. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The first ordinary run reported one console error.** It was the checkout request the test deliberately failed, logged by the browser a moment after the test had stopped counting expected errors. The check's timing, not the app. | The check now waits for the browser's log before closing its window. |
+| 2 | **After a return, focus did not move to the message.** The code moved focus in a timer; the closing dialog then gave focus back to the "Mark returned" button, which disappeared from the row a moment later, leaving focus nowhere. Found by the first real return. | Focus now moves in an effect that runs after the dialog has finished closing. Confirmed by write run 3. |
+| 3 | **Write run 2 left a loan out.** The check found "the new loan" by its book title; on the second run the same member had the same book twice, and it picked the earlier, returned loan. The run then stopped before its return step, leaving loan 12 on loan and the book's only copy off the shelf. | The check now picks the row that still has a "Mark returned" button. Write mode now first returns any loan an interrupted run left out, and logs it. Run 3 returned loan 12, then made and returned loan 13. One more permanent loan than intended; all are documented. |
+| 4 | **The real refusal at the 5-loan limit was counted as a console error.** The browser logs every 409 answer, even an expected one. | Counted as an expected network message, like the simulated ones. |
+
+**Collaboration.** For Asha, from this stage:
+
+- The limit refusal says "Member 1 already has 5 unreturned loans, the maximum." The member's name would read better than the number in the interface. *A suggestion, not a fault.*
+- The backend refused every rule exactly as `docs/BUSINESS_RULES.md` describes.
+
+Both collaborator invitations were still pending at 16:10.
+
+**Lessons from this part (also added to the running list)**
+
+- Make the ordinary test run unable to change data. Make writing a separate, deliberate choice.
+- A test that writes must find its own records by something unique, not by a name that can repeat.
+- Real data finds the layout bugs that sample data hides: a long name, a long email, a long title.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `07a3a24`. On `feature/backend-integration`: stages 0 and 1 committed (`73a1ba9`); **stage 2 built and tested (247 results: 240 passed, 0 failed, 7 observations), not yet committed,** waiting for George's review.
+- **Frontend:** `main` at `490aef5`. On `feature/backend-integration`: stages 0 to 2 committed (`5a614be`, milestone A). **Stage 3A built and tested (write run: 279 results, 272 passed, 0 failed), not yet committed,** waiting for George's review.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0, 1, and 2 of `INTEGRATION_PLAN.md` done and tested. All four pages show the real data, with paging and search for the 10,000 books. **Milestone A ("submittable") is reached once stage 2 is committed.** Stage 3 (operations that change data) waits for George's approval.
+- **Integration:** stages 0 to 2 and 3A of `INTEGRATION_PLAN.md` done and tested. Books can be checked out and returned through the interface. Stages 3B (members) and 3C (books) wait for George's approval. Test records in the database: member 7 and loans 11 to 13, all returned.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -2902,6 +3001,9 @@ Lint and build pass. No check that passed before stage 2 fails now.
 - Take the "before" picture before changing anything.
 - When the backend answers a question, let the test ask the backend too.
 - Before believing a timing, find out what the timer measured.
+- Make the ordinary test run unable to change data.
+- A test that writes must find its own records by something unique.
+- Real data finds the layout bugs that sample data hides.
 
 ---
 
@@ -2985,6 +3087,9 @@ Lint and build pass. No check that passed before stage 2 fails now.
 76. **Take the "before" picture before changing anything.** The before-and-after pair for the presentation was taken first on December 6; afterwards it could not have been. *(Added December 6.)*
 77. **When the backend answers a question, let the test ask the backend too.** A check that works out the answer itself can be wrong in the same way as the page. *(Added December 6.)*
 78. **Before believing a timing, find out what the timer measured.** 220 milliseconds per request was `curl` waiting on IPv6; the browser took 5 to 34. *(Added December 6.)*
+79. **Make the ordinary test run unable to change data. Make writing a separate, deliberate choice.** The interface check answers write requests inside the test browser unless `--write` is given, and then writes only to a backend on this computer. *(Added December 6.)*
+80. **A test that writes must find its own records by something unique, not by a name that can repeat.** Finding "the new loan" by book title picked an older loan and left a new one out. *(Added December 6.)*
+81. **Real data finds the layout bugs that sample data hides.** A long test email widened the page at 320 pixels through an invisible tooltip. *(Added December 6.)*
 
 ---
 

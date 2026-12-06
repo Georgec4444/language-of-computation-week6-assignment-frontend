@@ -40,10 +40,14 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `70-books-bce-year-1440.png` | "The Epic of Gilgamesh", 1750 BCE | Finding B4 resolved |
 | `71-books-loading-1440.png`, `72-books-error-simulated-1440.png` | Loading, and "Cannot reach the library server" with Try again (simulated in the test browser) | Error handling |
 | `73-loans-checkout-no-due-date-1440.png` | The checkout form: the due date is the server's | Finding B8 resolved |
+| `80` to `84-*-real-1440.png` | December 6, stage 3A: a real checkout (form, success), a refusal at the 5-loan limit, a real return (confirmation, success) | **The operations working** |
+| `85-return-refused-simulated-1440.png` | A refused return, simulated in the test browser | Error handling |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 
 `wider-checks-2026-12-04.json` holds the raw measurements from the December 4 wider checks.
+
+`stage-3a-real-transactions.md` lists every record created by testing the checkout and return (member 7, loans 11 to 13), where the writes went, and what they tested.
 
 `backend-tests-mac-and-windows/` holds the evidence that **the backend's 223 tests pass on both team members' computers, test for test**: the raw Windows output from December 6 and a table comparing it with Asha's Mac run.
 
