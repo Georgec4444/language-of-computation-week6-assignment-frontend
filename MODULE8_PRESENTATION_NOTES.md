@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived and the day Docker was installed on Windows (sections 2, 3, 4, 8, and 10).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, and the backend was verified there (sections 2, 3, 5, 8, and 9).
 
 ## How to use these notes
 
@@ -18,9 +18,9 @@ This is source material for the slides, not the slides. George is preparing the 
 
 | Requirement | Section | State |
 |---|---|---|
-| A short demonstration of the frontend running against the actual backend on localhost | 9 | **PENDING**: no backend yet |
+| A short demonstration of the frontend running against the actual backend on localhost | 9 | Backend running on George's computer since December 6. Frontend not yet connected: **PENDING** |
 | Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
-| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | Docker installed on George's Windows computer December 6, with one error and its fix recorded. Running the backend on it: **PENDING** |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for Windows:** Docker installed and the backend running, with times, one error, and README notes recorded. Asha's Mac account pending |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
 | Participation by every team member | 10 | A suggested split is given; the team decides |
 
@@ -61,28 +61,24 @@ George set the scope and the rules, reviewed every stage in a real browser, and 
 
 ## 2. Asha's backend development section
 
-**Received Sunday, December 6, 2026. Reported by Asha; not yet verified from the frontend side; still to be told in Asha's own words.**
+**Received Sunday, December 6, 2026. Reported by Asha, and since verified on George's Windows computer where the table says so. Still to be told in Asha's own words.**
 
 **What Asha reported on delivery** (through George, December 6)
 
 | Asha's reported result | Status |
 |---|---|
-| Backend development complete and merged into `main` | **Reported.** |
-| All 223 backend automated tests pass | **Reported.** To be repeated on George's Windows computer. |
-| Docker setup instructions for Mac and Windows | **Reported.** To be followed exactly as written on Windows (section 8). |
-| OpenAPI specification available | **Reported.** To be read before any integration. |
-| A frontend integration guide answering all 22 of the frontend's documented questions, including findings B4, B5, B6, and B8 | **Reported.** To be compared with the frontend's own lists. |
-| API field mappings, business rules, error handling, and an integration checklist | **Reported.** |
+| Backend development complete and merged into `main` | **Verified December 6:** `main` at commit `473c12f` is a merge of the API pull request; 17 operations answer. |
+| All 223 backend automated tests pass | **Verified December 6 on Windows:** 164 + 59 = 223 passed, 0 failed (section 8). |
+| Docker setup instructions for Mac and Windows | **Windows verified December 6:** followed exactly, worked as written. Mac: Asha's own result. |
+| OpenAPI specification available | **Verified December 6:** OpenAPI 3.1.0, 17 operations, 24 schemas. The running specification is identical to the copy in the repository. |
+| A frontend integration guide answering all 22 of the frontend's documented questions, including findings B4, B5, B6, and B8 | **Verified December 6:** the 22 are the 9 questions in the frontend's procedure plus the 13 in its checklist; all are answered. The four findings' answers were each checked against the running backend. |
+| API field mappings, business rules, error handling, and an integration checklist | **Present, read.** Field names, paging, statuses, and the error shape match the specification. Rules for changing data were read, not exercised. |
 | Validated on Asha's Mac | **Reported.** Asha's own result. |
-| Windows verification | **Pending**, by Asha's own account. George's computer will be the test. |
+| Windows verification | **Done December 6** on George's computer. |
 
-**What has been independently verified so far** (December 6, on GitHub only)
+**How it was verified.** George's computer cloned the public repository, followed the README's Windows steps, started the backend with Docker Compose, read from every area of the API, and ran both test suites. Only read requests were sent. Details and times are in section 8.
 
-- The backend repository exists, is public, is under Asha's academic account `AshaAbdulkadir`, and has exactly the name the instructions require.
-- Asha's collaborator invitation to George exists, with write permission.
-- Nothing else. The repository's contents had not been read when this was written.
-
-**When each reported result is verified, move it to a "verified" line here with the date, who ran it, and on which computer.** Do not delete the "reported" line: the difference between the two is part of the story.
+**For the presentation:** on the morning of December 6 all of these were Asha's reports. By the afternoon most had been repeated on a different operating system and a different kind of processor. That is what a report becoming a verified result looks like.
 
 **A point for the presentation.** Asha wrote the integration guide against the frontend's written questions and findings. That is the separation of frontend and backend working as intended: the frontend's documents told the backend what the frontend needed to know.
 
@@ -115,7 +111,8 @@ Dates and counts are from the Git history and the journal.
 | **Fri, Dec 4** | Readiness review. Wider testing produced two new findings. Dashboard approved. Interface checks rewritten so they survive real data. Loading, error, and confirmation pieces built. Official Module 6 requirements received. **Pull request #1 merged: the application reached `main`.** Two more documentation pull requests merged. 14 commits. |
 | Sat, Dec 5 | Presentation notes reviewed, corrected, and merged (pull request #8). A check found that the records named two different GitHub accounts for Asha. |
 | **Sun, Dec 6** | **Backend received from Asha,** reported complete, with 223 passing tests and an integration guide. Asha's academic account confirmed. Frontend invitation re-sent to it; backend invitation received by George. Frontend baseline confirmed again: 225 results, 0 failed. **WSL 2 and Docker Desktop installed on George's Windows computer** and verified. |
-| Dec 6 to 9 | **PENDING.** The backend running locally on Windows, review of the specification, integration. |
+| **Sun, Dec 6, afternoon** | **Backend cloned, started, and verified on Windows in about two minutes.** 223 of 223 tests pass, as on Asha's Mac. Specification read: 17 operations. |
+| Dec 7 to 9 | **PENDING.** Integration plan, integration, submission. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -209,6 +206,16 @@ The production build has 12 fewer on purpose: a development-only preview page is
 
 **Not tested, and said so:** any browser but Microsoft Edge; a real phone; a screen reader; a real Windows contrast theme. Phone and contrast results so far come from emulation.
 
+**The backend's tests, run on both computers** (December 6)
+
+| Suite | Asha's Mac | George's Windows computer |
+|---|---|---|
+| Module 6 tests | 164 passed, 41.53 s | 164 passed, 30.54 s |
+| Module 4 regression tests | 59 passed, 6.21 s | 59 passed, 5.97 s |
+| **Total** | **223 passed, 0 failed** | **223 passed, 0 failed** |
+
+Beside the frontend's 225 interface results (209 passed, 0 failed, 16 observations), nothing in either half is failing. *Recount after integration.*
+
 **PENDING:** tests of the API layer; the interface test against real data; time to load and search about ten thousand books.
 
 ---
@@ -300,7 +307,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 ## 8. Docker and cross-platform installation experiences
 
-**George's Windows installation: DONE, December 6. Running Asha's backend on it: PENDING.** Asha reports the backend validated on a Mac and Windows verification pending, so George's computer is the team's Windows test. The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README.
+**George's Windows computer: DONE, December 6.** Docker installed, Asha's backend running, all tests passing. Asha's Mac account: *pending, from Asha.* The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README.
 
 **Before** (checked December 4): Windows 11 Home, 64-bit; virtualization on; WSL 2 not installed; no Docker.
 
@@ -343,24 +350,67 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | How long it took, start to "hello-world" | *Not recorded. George to add.* | *pending* |
 | Restarts needed | One | *pending* |
 | Anything that failed, with the exact message | `docker` "is not recognized as the name of a cmdlet, function, script file, or operable program". Fixed by a new terminal. | *pending* |
-| Time from `git clone` to the backend answering | *pending* | *pending* |
-| Time for the first `docker compose` start (image download, build, loading `books.csv`) | *pending* | *pending* |
+| Time from `git clone` to the backend answering | **About 50 seconds** (clone under 1 s; `docker compose up --build` 30 s; healthy at 32 s) | *pending* |
+| Time for the first `docker compose` start (image download, build, loading `books.csv`) | **30 seconds,** including downloading the base images | 17 s with images already downloaded (from the backend's records) |
 
-**To record about the backend README**
+**Running Asha's backend on Windows** (December 6, times from the clock)
 
-- [ ] Followed exactly as written, did the Windows instructions work? The Mac ones?
-- [ ] Do the Windows instructions say to open a new terminal after installing Docker? George met that error on December 6.
-- [ ] Every step that had to be guessed, looked up, or done differently.
-- [ ] Anything missing: a prerequisite, an environment file, a port, how to stop it, how to reset the data.
-- [ ] Each shortcoming reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
+| Time | Step | Result |
+|---|---|---|
+| 14:59:03 | `git clone` into the sister folder | Under one second |
+| 14:59:21 | `docker compose up --build -d` | 30 seconds |
+| 14:59:53 | Health check | `"status":"ok"`, `"books":10000` |
+| 15:00:21 | 164 Module 6 tests | All passed, 30.54 s |
+| 15:00:54 | 59 Module 4 tests, typed into Git Bash | **Failed to start** (see below) |
+| 15:01:07 | The same command in PowerShell, as the README says | All passed, 5.97 s |
 
-**Windows problems to watch for** (listed in `BACKEND_INTEGRATION_PROCEDURE.md` so they are recognized, not as predictions): Docker Desktop not running; a port already in use; scripts failing inside a container because Git changed their line endings; the API starting before the database is ready.
+**Two minutes from nothing to a verified backend, on a computer and operating system the backend had never run on.**
+
+| | Asha's Mac | George's Windows computer |
+|---|---|---|
+| Processor type | Apple silicon (arm64) | Intel-compatible (amd64) |
+| What Docker needed first | *Asha to say* | WSL 2, administrator rights, one restart |
+| Docker Desktop, Engine | 4.90.0, 29.7.2 | 4.101.0, 29.10.1 |
+| Tests | 223 passed | 223 passed |
+
+**Why it was this smooth: decisions in Asha's backend** (from the repository; *Asha to tell this part*)
+
+- No shell scripts start the container, so Windows line endings cannot break it.
+- Git is told to keep line endings the same on every computer.
+- No environment file, no Python, and no dataset download are needed. Docker and Git are enough.
+- The images exist for both processor types.
+
+**The one failure, and whose it was.** The README says to use PowerShell on Windows. The AI assistant typed the second test command into Git Bash, which rewrote the folder name `/app/module4` into a Windows path, and Docker refused it. Typed into PowerShell, as written, it passed. The backend was not at fault; the instruction had not been followed.
+
+**README shortcomings: what can honestly be said**
+
+The Windows instructions worked exactly as written, with nothing guessed. Three additions would help the next Windows user, and one question remains:
+
+- [x] Followed exactly as written, the Windows instructions worked. *December 6.*
+- [ ] The status table still says "Tested on Windows: Not yet". *To report to Asha.*
+- [ ] The troubleshooting table does not mention opening a new terminal after installing Docker, the error George met. *To report to Asha.*
+- [ ] Nothing warns that the test command fails in Git Bash. *To report to Asha.*
+- [ ] Question: the README says 23 source columns are kept; one book's detail showed 22. *To ask Asha.*
+- [ ] Each point reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
+- [ ] The Mac instructions: Asha's own account.
+
+**Windows problems that were on the watch list, and what happened:** Docker Desktop not running (did not happen); a port already in use (did not happen: both were free); scripts failing because Git changed their line endings (did not happen: designed out); the API starting before the database is ready (did not happen: the API waits for the database).
 
 ---
 
 ## 9. Backend integration and live demonstration
 
-**PENDING. Integration has not begun.** It starts when Asha's repository and its `openapi.json` are available, on a new feature branch created from `main`.
+**PENDING. Integration has not begun.** The backend is running on George's computer and its specification has been read (December 6). Integration starts after George reviews the plan, on a new feature branch created from `main`.
+
+**What the specification settles, before any code** (read December 6 from the running backend)
+
+- 17 operations: lists, details, add, edit, and delete for books and members; list, detail, checkout, and return for loans; a dashboard; a list of ingestion runs; a health check.
+- Lists come in pages of up to 100, with totals, and the backend does the searching and sorting. This answers the ten-thousand-book question.
+- The backend decides loan status, availability, and due dates. The browser does not compute them.
+- Every error has one shape, with a plain-language message.
+- The frontend's address is allowed directly. No development proxy is needed.
+- One name changes: the interface's "inactive" member is "suspended" in the backend.
+- **For the demonstration:** the sample loans' statuses move day by day, so Thursday's counts will differ from today's. Rehearse on the day.
 
 **The plan, already written:** `BACKEND_INTEGRATION_PROCEDURE.md`. In short: clone into the sister folder; start with Docker Compose; save `http://localhost:8000/openapi.json`; build the requests from it; show real lists first, then switch on the operations the API provides; remove the sample data and preview pieces; merge into `main`.
 
@@ -371,7 +421,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 - [ ] Which operations the API provides, and which the interface supports.
 - [ ] How ten thousand books are paged and searched, and how fast.
 - [ ] Whether the browser could reach the backend directly, or a development proxy was needed.
-- [ ] Each of the four findings that waited on the backend (B4, B5, B6, B8), and how it was settled.
+- [ ] Each of the four findings that waited on the backend (B4, B5, B6, B8), and how it was settled. *Asha's guide answers all four, and each answer was confirmed on the running backend on December 6. The interface changes are still to be made.*
 - [ ] Every problem, with the exact error, who fixed it, and in which repository.
 - [ ] The test results before and after.
 

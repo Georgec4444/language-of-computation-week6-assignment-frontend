@@ -25,11 +25,11 @@ From the official Module 6 instructions.
 | Public frontend repository named `language-of-computation-week6-assignment-frontend` | Met |
 | React and Vite frontend | Met |
 | Public backend repository named `language-of-computation-week6-assignment-backend` | Asha's repository; received December 6. Verified public and named as required |
-| Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Asha's repository; received December 6, not yet run on the frontend computer |
-| Backend README with startup instructions for Windows and Mac | Asha's repository; reported provided, not yet followed on Windows |
+| Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Asha's repository; verified running on the frontend's Windows computer December 6 |
+| Backend README with startup instructions for Windows and Mac | Asha's repository; Windows instructions followed and working December 6 |
 | Library application with books, members, and loans, using the Goodbooks-10k `books.csv` dataset | Interface built; real data pending integration |
 | GitHub collaborator invitations | Sent both ways December 6; acceptance pending |
-| Backend cloned into a sister folder, never inside the frontend repository | Pending the backend |
+| Backend cloned into a sister folder, never inside the frontend repository | Done December 6 |
 | Frontend integration based on the actual backend specification at `http://localhost:8000/openapi.json` | Pending the backend |
 | Development on separate feature branches, followed by merging into `main` | Followed |
 | Both repository links submitted in Canvas, one per line | Pending |
@@ -48,7 +48,7 @@ that Asha's actual API provides.
 - [x] Loading, error, empty, and delete-confirmation pieces prepared for
       integration
 - [x] Docker installed on the frontend development computer (December 6)
-- [ ] Backend cloned into a sister folder and running
+- [x] Backend cloned into a sister folder and running (December 6; all 223 backend tests pass on Windows)
 - [ ] API layer built from the backend's real `openapi.json`
 - [ ] Books, Members, and Loans showing real data
 - [ ] The operations the backend provides, switched on

@@ -25,12 +25,12 @@ The document has three parts, and they should not be confused:
 | R1 | A **public** frontend repository named `language-of-computation-week6-assignment-frontend` | George | **Met.** Verified: the name matches exactly and the repository is public. |
 | R2 | The frontend is built with **React and Vite** | George | **Met.** |
 | R3 | A **public** backend repository named `language-of-computation-week6-assignment-backend` | Asha | **Met, verified on GitHub December 6:** the repository is public, under Asha's academic account, with exactly this name. |
-| R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | **Received December 6.** Reported complete by Asha. Not yet run or checked on George's computer. |
-| R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | Received December 6; Asha reports instructions for both. Not yet followed on Windows. George's computer runs Windows, so George can try the Windows instructions and report back. |
+| R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | **Met, verified December 6 on George's Windows computer:** FastAPI and PostgreSQL 17 start with `docker compose up --build`. 223 of 223 backend tests pass there. |
+| R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | **Met.** The Windows instructions were followed exactly on December 6 and worked as written. Three small additions were noted for Asha. The Mac instructions are Asha's own result. |
 | R6 | A library application with **books, members, and loans**, using the **Goodbooks-10k `books.csv`** dataset | Both | **Not met yet.** The interface for all three exists, but it shows labeled sample data, not the dataset. Met only when the frontend shows the backend's real data. |
 | R7 | **GitHub collaborator invitations** | Both | **Sent, both ways, December 6. Not yet accepted.** Asha invited George to the backend. George invited Asha's academic account, `AshaAbdulkadir`, to the frontend. The November 23 invitation had gone to a different account of Asha's and expired. See below. |
-| R8 | The backend is **cloned into a sister folder, never inside the frontend repository** | George | Not yet possible. Prepared: the frontend's parent folder is ready, and the frontend repository contains no backend files (verified). |
-| R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | Not started, by design. The frontend contains no API code, no invented endpoints, and no mock backend (verified). |
+| R8 | The backend is **cloned into a sister folder, never inside the frontend repository** | George | **Met December 6:** cloned into `week6-assignment-backend`, beside the frontend folder. The frontend repository contains no backend files. |
+| R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | Not started, by design. The specification was read from the running backend on December 6 (17 operations). The frontend still contains no API code, no invented endpoints, and no mock backend. |
 | R10 | **Development on separate feature branches, followed by merging into `main`** | Both | **Met for the work so far.** All frontend work was done on feature branches. Pull request #1 (the interface) was merged into `main` on December 4 with George's approval, after a final verification. Integration will be done on a new feature branch created from `main`, and merged the same way. |
 | R11 | **Both repository links submitted in Canvas, one per line** | George and Asha | Not yet. Draft text is at the end of this document. |
 | R12 | Submitted by **Wednesday, December 9, 11:59 PM** | Both | Five days away. |
@@ -60,7 +60,7 @@ Pull request #1 was reviewed for merge readiness on December 4, verified once mo
 ### Required of the frontend at integration (from R6, R8, R9)
 
 - [ ] The backend is cloned into a sister folder beside the frontend.
-- [ ] The backend runs through Docker Compose on George's computer. *Docker and Docker Compose were installed and verified on December 6. The backend has not been started yet.*
+- [x] The backend runs through Docker Compose on George's computer. *December 6.*
 - [ ] `http://localhost:8000/openapi.json` is read and saved, and the frontend's requests are built from it.
 - [ ] Books, members, and loans come from the backend, and the books are the Goodbooks-10k books.
 - [ ] The integration work is done on a feature branch and merged into `main`.
