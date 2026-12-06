@@ -12,9 +12,11 @@
 // By default it sends no request that changes data: a checkout or return the
 // interface tries to send is answered (or refused) inside the test browser and
 // never reaches the backend. Only with --write does it make real checkouts and
-// returns, against the backend on this computer, for one clearly named test
-// member (see TEST_MEMBER below). Each --write run leaves one returned loan in
-// the history, which cannot be deleted; the run prints and saves its id. An outage is simulated inside the
+// returns and member changes, against a backend on this computer that is NOT
+// the presentation backend on port 8000 (George, December 6: write tests use
+// an isolated test database). Each --write run leaves one returned loan in the
+// test database's history, which cannot be deleted; the run prints and saves
+// every record it creates. An outage is simulated inside the
 // test browser, so the backend's containers are never stopped.
 //
 // Usage:
@@ -23,7 +25,12 @@
 //   2. Start the app in another terminal:   npm run dev
 //   3. Run the checks:                      npm run test:ui
 //   3. Compare with an earlier run:         npm run test:ui -- --compare path/to/earlier-results.json
-//   4. Real checkout and return (writes):   npm run test:ui -- --write
+//   4. Real changes (writes), against the ISOLATED test backend only:
+//        start it in the backend folder (PowerShell):
+//          $env:API_PORT='8001'; docker compose -p week6-library-test up --build -d; Remove-Item Env:API_PORT
+//        serve the app against it on an address the backend allows:
+//          VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
+//        then:  UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
 //
 // Results are written to test-results/ (ignored by Git).
 // Exit code: 0 = no failures, 1 = at least one FAIL or ERROR, 2 = could not run.
@@ -97,11 +104,17 @@ if (WRITE) {
     console.error(`Refusing --write: the backend address ${API} is not on this computer.`)
     process.exit(2)
   }
+  // Port 8000 is the presentation database. Writes go to the isolated test
+  // backend (port 8001) unless George explicitly allows otherwise.
+  if ((new URL(API).port || '80') === '8000' && !process.argv.includes('--allow-presentation-db')) {
+    console.error(`Refusing --write: ${API} is the presentation database. Start the isolated test backend on port 8001 and set UI_API_URL (see the top of this file).`)
+    process.exit(2)
+  }
   if (!backendHealth) {
     console.error(`Refusing --write: the backend is not answering at ${API}.`)
     process.exit(2)
   }
-  console.warn(`WRITE MODE: real checkouts and returns at ${API} for the test member ${TEST_MEMBER.email}. Each run leaves one returned loan in the history.`)
+  console.warn(`WRITE MODE: real checkouts, returns, and member changes at ${API} (not the presentation database). Test records use names starting "UI Check". Each run leaves one returned loan in that database's history.`)
 }
 if (!backendHealth) console.warn(`NOTE: the backend is not answering at ${API}. The checks expect the indicator to say "${EXPECTED_STATUS}".`)
 if (COMPARE && !existsSync(COMPARE)) {
@@ -758,15 +771,75 @@ try {
     expect(M, 'a search with no match shows a clear message', z.cards === 0 && z.empty === 'No matching members', z)
     await search('')
 
-    await ev(`T.btn('Add member').click(); await T.tick()`)
+    // Stage 3B, without changing data: every request that would change a
+    // member is answered inside the test browser, and the backend's counts
+    // are compared before and after.
+    const beforeM = await apiGet('/api/dashboard')
+    const memberFields = () => `['first_name','last_name','email','phone'].map(f=>document.getElementById('member-'+f)?.value)`
+    await ev(`T.btn('Add member').focus(); T.btn('Add member').click(); await T.tick()`)
     const a = await ev(`return {...T.panel(),labels:T.qa('.form-panel .field__label').map(l=>l.textContent)}`)
-    expect(M, 'Add member opens an empty, disabled form with first name, last name, email, and phone', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled && a.notice && a.labels.join() === 'First name,Last name,Email,Phone', a)
+    expect(M, 'Add member opens an empty form with first name, last name, email, and phone, ready to save', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled === false && !a.notice && a.labels.join() === 'First name,Last name,Email,Phone', a)
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const req = await ev(`return {errors:T.qa('.form-panel .field__error').map(e=>e.id+': '+e.textContent),focus:document.activeElement?.id,invalid:T.qa('.form-panel [aria-invalid=true]').map(i=>i.name)}`)
+    expect(M, 'saving an empty form names each required field beside it, marks it invalid, and focuses the first; nothing is sent', req.errors.join('|') === 'member-first_name-error: Enter a first name.|member-last_name-error: Enter a last name.|member-email-error: Enter an email address.' && req.focus === 'member-first_name' && req.invalid.join() === 'first_name,last_name,email', req)
+    await ev(`T.set(T.q('#member-first_name'),'Sim'); T.set(T.q('#member-last_name'),'Ulated'); T.set(T.q('#member-email'),'sim.ulated@example.edu'); await T.tick()`)
+    for (const [why, mode, response, check] of [
+      ['an email already in use (409 email_taken) is shown beside the email field', 'respond', { status: 409, body: { error: { code: 'email_taken', message: 'Simulated: another member already uses this email.', details: [] } } }, (r) => r.emailError === 'Simulated: another member already uses this email.' && r.focus === 'member-email'],
+      ['a validation message (422) is shown beside the field it names', 'respond', { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'last_name', message: 'Simulated: too long.' }] } } }, (r) => r.lastError === 'Simulated: too long.'],
+      ['a save that never reaches the server shows an alert and keeps everything typed', 'refused', null, (r) => /cannot reach/i.test(r.formError || '') && r.values.join('|') === 'Sim|Ulated|sim.ulated@example.edu|'],
+    ]) {
+      await withIntercept('/api/members*', mode, async () => {
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(500)
+        const r = await ev(`return {emailError:document.getElementById('member-email-error')?.textContent||null,lastError:document.getElementById('member-last_name-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null,focus:document.activeElement?.id,open:!!T.q('.form-panel'),values:${memberFields()}}`)
+        expect(M, `adding a member: ${why}; the form stays open`, r.open && check(r), r)
+      }, { method: 'POST', response })
+    }
+    await withIntercept('/api/members*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,fieldsDisabled:T.qa('.form-panel input').every(i=>i.disabled)}`)
+      expect(M, 'while a member is being saved the button says "Saving…", cannot be pressed twice, and the fields are locked', busy.text === 'Saving…' && busy.disabled && busy.fieldsDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(300)
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
+
     await ev(`T.qa('.member-card')[${Math.min(1, total - 1)}].querySelector('.member-card__actions button').click(); await T.tick()`)
     const ed = await ev(`return T.panel()`)
     expect(M, 'Edit pre-fills the form with that member\'s values from the backend', ed.title === 'Edit member' && JSON.stringify(ed.values) === JSON.stringify([pickM.first_name, pickM.last_name, pickM.email, pickM.phone ?? '']), { form: ed.values, backend: [pickM.first_name, pickM.last_name, pickM.email, pickM.phone] })
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const same = await ev(`return {formError:T.q('.form-panel .form-error')?.textContent||null,open:!!T.q('.form-panel')}`)
+    expect(M, 'saving an edit with nothing changed says so and sends nothing', same.open && same.formError === 'Nothing has changed.', same)
     await ev(`T.btn('Cancel').click(); await T.tick()`)
-    const rm = await ev(`const b=T.qa('.member-card')[0].querySelectorAll('.member-card__actions button')[1]; b.click(); await T.tick(); return {cards:T.qa('.member-card').length,aria:b.getAttribute('aria-disabled')}`)
-    expect(M, 'Remove is switched off and does nothing', rm.cards === total && rm.aria === 'true', rm)
+
+    // Suspend: asks first. Cancel sends nothing.
+    const activeCard = api.items.findIndex((m) => m.status === 'active')
+    await ev(`T.qa('.member-card')[${activeCard}].querySelector('[aria-label^="Suspend: "]').click(); await T.tick(200)`)
+    const sus = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),focus:document.activeElement?.textContent.trim()}`)
+    expect(M, 'Suspend asks first, names the member, and says what suspension means; focus starts on Cancel', sus.open && sus.title === `Suspend ${api.items[activeCard].full_name}?` && /cannot be able|not be able to borrow/.test(sus.message) && sus.buttons.join() === 'Cancel,Suspend' && sus.focus === 'Cancel', sus)
+    await withIntercept('/api/members/*', 'refused', async () => {
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      await sleep(500)
+      const r = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,error:d.querySelector('.confirm-dialog__error')?.textContent||null}`)
+      expect(M, 'if the suspension never reaches the server, the confirmation stays open and says so', r.open && /cannot reach/i.test(r.error || ''), r)
+    }, { method: 'PATCH' })
+    await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+
+    // Remove: the backend is asked whether the member can be deleted (a read).
+    const withHistory = api.items.findIndex((m) => m.active_loans > 0)
+    if (withHistory >= 0) {
+      await ev(`T.qa('.member-card')[${withHistory}].querySelector('[aria-label^="Remove: "]').click()`)
+      await sleep(500)
+      const h = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const m = api.items[withHistory]
+      expect(M, `removing a member who has borrowed books (${m.full_name}) is not offered: the reason is given, with "Suspend instead"`, h.open && h.title === `${m.full_name} cannot be removed` && /borrowed books before/.test(h.message) && h.buttons.join() === (m.status === 'active' ? 'Cancel,Suspend instead' : 'Close'), h)
+      await shot('members-remove-history-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+    } else {
+      rec(M, 'removing a member who has borrowed books is not offered', 'ERROR', 'no member with loans in the current data')
+    }
+    const afterM = await apiGet('/api/dashboard')
+    expect(M, 'none of these checks changed the backend: its member and loan counts are unchanged', JSON.stringify(afterM.members) === JSON.stringify(beforeM.members) && JSON.stringify(afterM.loans) === JSON.stringify(beforeM.loans), { before: beforeM.members, after: afterM.members })
 
     // Real mouse hover on the email
     const box = await ev(`const r=T.q('.member-card__email-wrap').getBoundingClientRect(); return {x:r.left+20,y:r.top+r.height/2}`)
@@ -1110,6 +1183,127 @@ try {
     })
   }
 
+  // ------------------------------------------------------------ MEMBER WRITES (only with --write, isolated database)
+  if (WRITE) {
+    await section('member-writes', async () => {
+      const W = 'member-writes'
+      const send2 = async (method, path, body) => {
+        const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const findByEmail = async (email) => (await apiGet('/api/members' + qs({ q: email, page_size: 5 }))).items.find((m) => m.email === email.toLowerCase())
+      const cardButton = (label) => `T.qa('.member-card button').find(b=>(b.getAttribute('aria-label')||'')===${JSON.stringify(label)})`
+      const waitNotice = async (re) => {
+        for (let i = 0; i < 50; i++) {
+          await sleep(100)
+          const n = await ev(`const n=T.q('.notice--success'); return n?{text:n.textContent.trim(),focus:document.activeElement===n}:null`)
+          if (n && re.test(n.text)) return n
+        }
+        return null
+      }
+      const stamp = new Date().toISOString().replace(/\D/g, '').slice(4, 14)
+      const NEW = { first_name: 'UI Check', last_name: `Member ${stamp}`, email: `ui-check.member-${stamp}@example.edu`, phone: '615-555-0100' }
+      const fullName = `${NEW.first_name} ${NEW.last_name}`
+      const before = await apiGet('/api/dashboard')
+
+      // 1. Add, through the interface.
+      await vp(1440, 900)
+      await goto('/members')
+      await ev(`T.btn('Add member').focus(); T.btn('Add member').click(); await T.tick()`)
+      await ev(`T.set(T.q('#member-first_name'),${JSON.stringify(NEW.first_name)}); T.set(T.q('#member-last_name'),${JSON.stringify(NEW.last_name)}); T.set(T.q('#member-email'),${JSON.stringify(NEW.email.toUpperCase())}); T.set(T.q('#member-phone'),${JSON.stringify(NEW.phone)}); await T.tick()`)
+      await shot('write-member-add-filled-1440')
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const added = await waitNotice(/^Added /)
+      const created = await findByEmail(NEW.email)
+      if (created) writeLog.push({ what: 'member created through the interface', member_id: created.member_id, email: created.email })
+      expect(W, 'adding a member through the interface: the form closes and a message names the new member', !!added && added.text === `Added ${fullName} to the directory.` && !(await ev(`return !!T.q('.form-panel')`)), added)
+      expect(W, 'the backend stored the member: active, joined today, email in lower case, phone kept', !!created && created.status === 'active' && created.member_since === before.as_of && created.email === NEW.email && created.phone === NEW.phone && created.first_name === NEW.first_name, created)
+      await shot('write-member-added-1440')
+
+      // 2. Refusals through the interface: an email already in use, and an address that is not one.
+      const totalBefore = (await apiGet('/api/dashboard')).members.total
+      for (const [why, email, wantCode] of [
+        ['an email already in use, typed in capitals', NEW.email.toUpperCase(), 'email_taken'],
+        ['an address that is not an email address', 'not-an-email', 'validation_error'],
+      ]) {
+        await ev(`T.btn('Add member').click(); await T.tick()`)
+        await ev(`T.set(T.q('#member-first_name'),'UI Check'); T.set(T.q('#member-last_name'),'Refused'); T.set(T.q('#member-email'),${JSON.stringify(email)}); await T.tick()`)
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(700)
+        simulatingOutage = false
+        const r = await ev(`return {open:!!T.q('.form-panel'),emailError:document.getElementById('member-email-error')?.textContent||null,focus:document.activeElement?.id}`)
+        const direct = await send2('POST', '/api/members', { first_name: 'UI Check', last_name: 'Refused', email })
+        const wantMsg = direct.body?.error?.code === 'validation_error' ? direct.body.error.details.find((d) => d.field === 'email')?.message : direct.body?.error?.message
+        expect(W, `adding a member with ${why} is refused (${wantCode}); the backend's message is shown beside the email field`, r.open && direct.body?.error?.code === wantCode && r.emailError === wantMsg && r.focus === 'member-email', { page: r, backend: direct.body?.error })
+        if (wantCode === 'email_taken') await shot('write-member-email-taken-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      }
+      expect(W, 'the refused members were not saved', (await apiGet('/api/dashboard')).members.total === totalBefore)
+
+      // 3. Edit, through the interface: a new surname, the phone removed.
+      await search(NEW.email)
+      await ev(`${cardButton(`Edit: ${fullName}`)}.click(); await T.tick()`)
+      const newLast = `${NEW.last_name} Edited`
+      await ev(`T.set(T.q('#member-last_name'),${JSON.stringify(newLast)}); T.set(T.q('#member-phone'),''); await T.tick()`)
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const saved = await waitNotice(/^Saved the changes/)
+      const edited = await findByEmail(NEW.email)
+      expect(W, 'editing through the interface: the backend has the new surname and no phone, and a message says the changes were saved', !!saved && edited?.last_name === newLast && edited?.phone === null && edited?.first_name === NEW.first_name, { message: saved?.text, backend: edited && { last_name: edited.last_name, phone: edited.phone } })
+      const editedName = `${NEW.first_name} ${newLast}`
+
+      // 4. Suspend and reactivate, through the interface.
+      await settle()
+      await ev(`${cardButton(`Suspend: ${editedName}`)}.click(); await T.tick(200)`)
+      await shot('write-member-suspend-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const suspendedMsg = await waitNotice(/^Suspended /)
+      await settle()
+      const afterSuspend = await findByEmail(NEW.email)
+      const badge = await ev(`const c=T.qa('.member-card').find(c=>c.querySelector('.member-card__name').textContent===${JSON.stringify(editedName)}); return c?{badge:c.querySelector('.badge').textContent,button:c.querySelectorAll('.member-card__actions button')[1].textContent.trim()}:null`)
+      expect(W, 'suspending through the interface: the backend says suspended, the card says "Suspended", and its button now offers "Reactivate"', !!suspendedMsg && afterSuspend?.status === 'suspended' && badge?.badge === 'Suspended' && badge?.button === 'Reactivate', { message: suspendedMsg?.text, backend: afterSuspend?.status, card: badge })
+      await shot('write-member-suspended-1440')
+      const refusedLoan = await send2('POST', '/api/loans', { book_id: (await apiGet('/api/books' + qs({ available: true, page_size: 1 }))).items[0].book_id, member_id: created.member_id })
+      expect(W, 'a suspended member cannot borrow: the backend refuses the checkout (409 member_not_active)', refusedLoan.status === 409 && refusedLoan.body?.error?.code === 'member_not_active', refusedLoan.body?.error)
+      await ev(`${cardButton(`Reactivate: ${editedName}`)}.click()`)
+      const reactivated = await waitNotice(/^Reactivated /)
+      expect(W, 'reactivating through the interface: the backend says active again', !!reactivated && (await findByEmail(NEW.email))?.status === 'active', reactivated?.text)
+
+      // 5. Remove a member who never borrowed, through the interface.
+      await settle()
+      await ev(`${cardButton(`Remove: ${editedName}`)}.click()`)
+      await sleep(600)
+      const rmDlg = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),danger:!!d.querySelector('.btn--danger')}`)
+      expect(W, 'removing a member who never borrowed asks first, in red, and says it cannot be undone', rmDlg.title === `Remove ${editedName}?` && rmDlg.buttons.join() === 'Cancel,Remove' && rmDlg.danger, rmDlg)
+      await shot('write-member-remove-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const removed = await waitNotice(/^Removed /)
+      const gone = await send2('GET', `/api/members/${created.member_id}`)
+      if (gone.status === 404) writeLog.push({ what: 'member removed through the interface', member_id: created.member_id })
+      expect(W, 'removing through the interface: the backend no longer has the member, and focus moves to the message', !!removed && removed.focus && gone.status === 404 && (await apiGet('/api/dashboard')).members.total === before.members.total, { message: removed?.text, focus: removed?.focus, backendStatus: gone.status })
+
+      // 6. A member with a loan history cannot be removed: suspend instead, then reactivate.
+      const tester = await findByEmail(TEST_MEMBER.email)
+      const testerName = `${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}`
+      await search(TEST_MEMBER.email)
+      await ev(`${cardButton(`Remove: ${testerName}`)}.click()`)
+      await sleep(600)
+      const hist = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const direct = await send2('DELETE', `/api/members/${tester.member_id}`)
+      expect(W, 'a member with a loan history is not offered for removal; the backend refuses it too (409 member_has_loan_history)', hist.title === `${testerName} cannot be removed` && hist.buttons.join() === 'Cancel,Suspend instead' && direct.status === 409 && direct.body?.error?.code === 'member_has_loan_history', { dialog: hist, backend: direct.body?.error })
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const instead = await waitNotice(/^Suspended /)
+      expect(W, '"Suspend instead" suspends the member', !!instead && (await findByEmail(TEST_MEMBER.email))?.status === 'suspended', instead?.text)
+      await settle()
+      await ev(`${cardButton(`Reactivate: ${testerName}`)}.click()`)
+      await waitNotice(/^Reactivated /)
+      expect(W, 'the test member is reactivated for later runs', (await findByEmail(TEST_MEMBER.email))?.status === 'active')
+      const after = await apiGet('/api/dashboard')
+      expect(W, 'at the end, the member counts are back where this part started', JSON.stringify(after.members) === JSON.stringify(before.members), { before: before.members, after: after.members })
+    })
+  }
+
   // ------------------------------------------------------------ RESPONSIVE
   await section('responsive', async () => {
     const pages = ['/', '/books', '/members', '/loans']
@@ -1228,7 +1422,7 @@ try {
       if (w === 1024) await shot('books-cards-1024')
     }
     await vp(375, 667)
-    for (const p of ['/books', '/members']) {
+    for (const p of ['/books']) {
       await goto(p)
       const n = await ev(`const e=T.q('.disabled-note'); if(!e) return null; const r=e.getBoundingClientRect(); return {text:e.textContent,fitsWidth:r.right<=window.innerWidth&&r.left>=0}`)
       expect('tablewidth', `${p} at 375px: the "turned off" explanation is shown and fits the screen`, !!n && n.fitsWidth, n)
@@ -1284,7 +1478,7 @@ try {
       if (['/books', '/members', '/loans'].includes(p)) {
         expect('a11y', `${p}: no button or link name is repeated more than twice`, r.repeatedNames.length === 0, r.repeatedNames.join(', '))
         const d = await ev(`const bs=T.qa('[aria-disabled=true]'); const ok=bs.filter(b=>{const n=document.getElementById(b.getAttribute('aria-describedby'));return n&&n.offsetParent!==null&&/backend/i.test(n.textContent)}); return {disabled:bs.length,explained:ok.length,example:bs[0]?.getAttribute('aria-label'),note:T.q('.disabled-note')?.textContent||null}`)
-        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled === d.explained && (p !== '/members' || d.disabled > 0), d)
+        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled === d.explained, d)
       }
     }
 
@@ -1300,7 +1494,7 @@ try {
     const pairs = {
       '/': ['.stat-card__detail', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.checklist li:not(.is-done)', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
       '/books': ['.data-table th', '.cell-primary__sub', '.table-footnote', '.badge--success', '.read-only-label', '.disabled-note', '.pagination__status', '.pagination .btn--secondary:not(:disabled)', '.btn--primary', '.data-table td.mono'],
-      '/members': ['.member-card__email', '.member-card__meta dt', '.btn--ghost:not([aria-disabled])', '.btn[aria-disabled=true]', '.badge--warning', '.text-danger'],
+      '/members': ['.member-card__email', '.member-card__meta dt', '.btn--ghost:not([aria-disabled])', '.badge--warning', '.text-danger'],
       '/loans': ['.badge--danger', '.badge--warning', '.badge--brand', '.text-danger', '.tabs__tab[aria-pressed=false]', '.tabs__tab[aria-pressed=true]', '.tabs__count'],
     }
     const contrast = []
@@ -1453,7 +1647,7 @@ const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs =
 console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
 console.log(`BACKEND ${backendHealth ? `answering at ${API}: ${backendHealth.books} books, server date ${backendHealth.as_of}` : `not answering at ${API}`}`)
 if (WRITE) {
-  console.log(`WRITES made in this run (local development database at ${API}):`)
+  console.log(`WRITES made in this run (isolated test database at ${API}):`)
   for (const w of writeLog) console.log('  ' + JSON.stringify(w))
   if (!writeLog.length) console.log('  none')
 }

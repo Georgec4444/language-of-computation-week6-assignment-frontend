@@ -3,7 +3,7 @@ import { apiRequest } from './client'
 // The operations the four pages use, exactly as described in
 // docs/openapi-473c12f.json. Reads first; the two operations that change data
 // (checkout and return, stage 3a) are at the end. Add, edit, and delete for
-// books and members arrive in stages 3b and 3c.
+// books arrive in stage 3c. Member operations (stage 3b) follow the loans.
 
 // GET /api/dashboard -> { as_of, books: {titles, copies, available_copies},
 //   members: {total, active, suspended},
@@ -45,4 +45,30 @@ export function checkOutBook({ bookId, memberId }, options) {
 // set to today. 409 loan_already_returned; 404 not found.
 export function returnLoan(loanId, options) {
   return apiRequest(`/api/loans/${encodeURIComponent(loanId)}/return`, { ...options, method: 'POST' })
+}
+
+// GET /api/members/{member_id} -> MemberDetail: the Member fields plus
+// has_loan_history and deletable (false once the member has ever borrowed).
+export function getMember(memberId, options) {
+  return apiRequest(`/api/members/${encodeURIComponent(memberId)}`, options)
+}
+
+// POST /api/members with { first_name, last_name, email, phone? }. New members
+// are active, and member_since is today. 201 -> MemberDetail.
+// 409 email_taken (unique ignoring case); 422 with details per field.
+export function addMember(fields, options) {
+  return apiRequest('/api/members', { ...options, method: 'POST', body: fields })
+}
+
+// PATCH /api/members/{member_id} with any of first_name, last_name, email,
+// phone (null removes it), status ('active' | 'suspended'). An empty body is
+// refused with 422. 200 -> MemberDetail.
+export function updateMember(memberId, changes, options) {
+  return apiRequest(`/api/members/${encodeURIComponent(memberId)}`, { ...options, method: 'PATCH', body: changes })
+}
+
+// DELETE /api/members/{member_id} -> 204. Refused with 409
+// member_has_loan_history once the member has ever borrowed; suspend instead.
+export function removeMember(memberId, options) {
+  return apiRequest(`/api/members/${encodeURIComponent(memberId)}`, { ...options, method: 'DELETE' })
 }
