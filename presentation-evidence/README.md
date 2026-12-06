@@ -42,10 +42,14 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `73-loans-checkout-no-due-date-1440.png` | The checkout form: the due date is the server's | Finding B8 resolved |
 | `80` to `84-*-real-1440.png` | December 6, stage 3A: a real checkout (form, success), a refusal at the 5-loan limit, a real return (confirmation, success) | **The operations working** |
 | `85-return-refused-simulated-1440.png` | A refused return, simulated in the test browser | Error handling |
+| `90` to `95-member-*-test-db-1440.png` | December 6, stage 3B, in the isolated test database: adding, an email already in use, suspending, removing | **Member management working** |
+| `96-member-cannot-be-removed-1440.png` | A member with a loan history cannot be removed: "Suspend instead" | Business rules shown to the user |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 
 `wider-checks-2026-12-04.json` holds the raw measurements from the December 4 wider checks.
+
+`isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it.
 
 `stage-3a-real-transactions.md` lists every record created by testing the checkout and return (member 7, loans 11 to 13), where the writes went, and what they tested.
 

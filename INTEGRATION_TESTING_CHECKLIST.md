@@ -157,9 +157,9 @@ For each action: do it in the interface, then confirm the change in the backend'
 - [ ] Delete a book. The interface asks for confirmation first, then the book is gone.
 
 **Members**
-- [ ] Add a member with valid details.
-- [ ] Edit a member.
-- [ ] Remove a member, with confirmation.
+- [x] Add a member with valid details. *December 6, stage 3B, in the isolated test database; confirmed in the backend's records.*
+- [x] Edit a member. *December 6, stage 3B: surname changed and phone removed; confirmed in the backend's records.*
+- [x] Remove a member, with confirmation. *December 6, stage 3B: removal is offered only when the backend says the member can be deleted; otherwise "Suspend instead".*
 
 **Loans**
 - [x] Check out a book to a member. The loan appears, and the book's availability changes. *December 6, stage 3A: through the interface, confirmed by the backend's records and counts, and on the Books page.*

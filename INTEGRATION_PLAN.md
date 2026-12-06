@@ -179,9 +179,11 @@ Needs George's go-ahead on the data question below. In this order, most central 
 - [x] "Mark returned" asks for confirmation, sends the return, and refreshes the list and counts.
 
 **3b. Members: add, edit, suspend, remove (about 1.5 hours)**
-- [ ] Add and edit with `first_name`, `last_name`, `email`, `phone`.
-- [ ] Suspend and Reactivate through `PATCH` with `status`.
-- [ ] Remove is offered only when the member's detail says `deletable`. When the backend refuses because of loan history, the message offers "Suspend instead".
+
+*Built and tested December 6 (about 10 minutes of building, 15 of testing). Real changes tested only in the isolated test database (`presentation-evidence/isolated-test-database.md`). Waiting for George's review before commit.*
+- [x] Add and edit with `first_name`, `last_name`, `email`, `phone`.
+- [x] Suspend and Reactivate through `PATCH` with `status`.
+- [x] Remove is offered only when the member's detail says `deletable`. When the backend refuses because of loan history, the message offers "Suspend instead".
 
 **3c. Books: add, edit, delete (about 1.5 hours)**
 - [ ] Add: `title`, `authors`, optional `isbn` and `publication_year`.

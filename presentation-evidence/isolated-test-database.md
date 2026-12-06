@@ -1,0 +1,57 @@
+# The isolated test database (from December 6, 2026, stage 3B)
+
+## Why it exists
+
+Stage 3A's real checkouts and returns were made in the database that will be used for Thursday's demonstration. The test records it left there are listed in `stage-3a-real-transactions.md`. On December 6 George asked whether that database was isolated (it was not) and decided that **all further write testing uses an isolated test database, to protect the presentation data.**
+
+## How it was made, without changing Asha's repository
+
+A second, separate copy of Asha's backend, started from the same folder with a different Docker project name and port. Only command-line options are used; no file in the backend repository changes.
+
+PowerShell, in the backend folder:
+
+```
+$env:API_PORT = '8001'
+docker compose -p week6-library-test up --build -d
+Remove-Item Env:API_PORT
+```
+
+It was healthy 9 seconds after starting, with a fresh copy of the Goodbooks-10k data and Asha's demonstration members and loans.
+
+## What is separate
+
+| | Presentation | Test |
+|---|---|---|
+| API address | `127.0.0.1:8000` | `127.0.0.1:8001` |
+| Containers | `week6-library-api-1`, `week6-library-db-1` | `week6-library-test-api-1`, `week6-library-test-db-1` |
+| Docker network | `week6-library_default` | `week6-library-test_default` |
+| Data volume | `week6-library_pgdata` | `week6-library-test_pgdata` |
+
+The two databases cannot reach each other: each runs on its own private network, and neither database port is published to the computer.
+
+## How the tests use it
+
+- The ordinary interface check (`npm run test:ui`) runs against the presentation backend and changes nothing. Every request that would change data is answered inside the test browser, and the backend's counts are compared before and after.
+- Write mode refuses the presentation backend. `npm run test:ui -- --write` stops at once if the backend address is port 8000.
+- For write tests, the app is served on port 4173 (an address the backend allows) and pointed at the test backend:
+
+```
+VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
+UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
+```
+
+## Records in the test database (December 6, write run 1, 16:23)
+
+| Record | State |
+|---|---|
+| Member 7, UI Check Test Member (`ui-check.test-member@example.edu`) | Active. Created by the test script for checkout tests. |
+| Loan 11, book 10000 to member 7 | Returned |
+| Member 8, UI Check Member 1206222409 | Added, edited, suspended, reactivated, and **removed** through the interface |
+
+**The presentation database was compared before and after the run, and was unchanged:** 7 members, 13 loans, 8 out, 9,992 copies on the shelf.
+
+## Stopping it, and what not to do
+
+- `docker compose -p week6-library-test down` stops the test backend and keeps its data.
+- `docker compose -p week6-library-test down -v` would delete the test data. Even though this is only the test copy, it is not run without George's approval.
+- **Never run either command without `-p week6-library-test`.** Without it, the command acts on the presentation backend.

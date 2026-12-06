@@ -220,6 +220,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `ec352fd` | Dec 6, 2026 | `docs/integration-stage-2` | Record integration stage 2: real data on every page; before-and-after evidence | 25 files. Documentation and evidence only. |
 | `5a614be` | Dec 6, 2026 | `feature/backend-integration` | Show the backend's real data on every page: stage 2 of the integration plan | 13 files. **Milestone A, "submittable".** Reviewed and approved by George before commit. |
 | `490aef5` | Dec 6, 2026 | `main` | Merge pull request #13 (stage 2 recorded) | Merge commit |
+| `1a64988` | Dec 6, 2026 | `docs/integration-stage-3a` | Record integration stage 3A: the first real checkouts and returns | 12 files. Documentation and evidence only. |
+| `e3ad4f5` | Dec 6, 2026 | `feature/backend-integration` | Check out and return books through the backend: stage 3A | 7 files. Reviewed and approved by George before commit. |
+| `14b77b5` | Dec 6, 2026 | `main` | Merge pull request #14 (stage 3A recorded) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -236,10 +239,11 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `5a614be`, plus uncommitted stage 3A work | Created December 6 from `main` for the integration. Stages 0 to 2 committed and pushed after George's reviews. **Stage 3A is not committed yet:** it waits for George's review. |
+| `feature/backend-integration` | `e3ad4f5`, plus uncommitted stage 3B work | Created December 6 from `main` for the integration. Stages 0 to 3A committed and pushed after George's reviews. **Stage 3B is not committed yet:** it waits for George's review. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
 | `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
-| `docs/integration-stage-3a` | see pull request #14 | Created December 6 from `main`. Documentation and evidence only. |
+| `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
+| `docs/integration-stage-3b` | see pull request #15 | Created December 6 from `main`. Documentation and evidence only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -263,7 +267,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`412a530`), with George's approval. Merging it was George's approval of the plan. Documentation only. |
 | [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`07a3a24`), with George's approval, after verification. Documentation and evidence only. |
 | [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`490aef5`), with George's approval, after verification. Documentation and evidence only. |
-| [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`14b77b5`), with George's approval, after verification. Documentation and evidence only. |
+| [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -2978,13 +2983,88 @@ Both collaborator invitations were still pending at 16:10.
 - A test that writes must find its own records by something unique, not by a name that can repeat.
 - Real data finds the layout bugs that sample data hides: a long name, a long email, a long title.
 
+#### Eighth part: stage 3B, member management, and an isolated test database
+
+George reviewed stage 3A, approved committing it and merging pull request #14 after verification, and asked for stage 3B: adding, editing, suspending, and removing members, by Asha's specification and business rules. **George also asked whether stage 3A's testing had used an isolated database, and decided that further write testing must use one, to protect the presentation data.**
+
+**Carried over** (15:52 to 16:16)
+
+| Item | Result |
+|---|---|
+| Stage 3A | Committed as `e3ad4f5` and pushed. |
+| Pull request #14 | Contents checked (12 files, documentation and evidence only, no private details), then merged as `14b77b5`. Local `main` brought up to date. All 16 branches on GitHub kept. |
+
+**The answer to George's question: no.** Stage 3A's three write runs went to the backend on port 8000, which is the database the demonstration will use. That followed decision 2 of the integration plan, which George had answered "use the existing local database for integration testing". But the stage 3A report called it "the local development database", which could be read as something separate from the presentation data. It was not separate. Member 7 and loans 11 to 13 are in the presentation database, all returned and documented. They cannot be deleted (loans are permanent), and member 7 cannot be removed now that it has borrowed; it can be suspended. *What to do about them is George's decision.*
+
+**The isolated test database** (16:16, healthy in 9 seconds). A second copy of Asha's backend, started from the same folder with a different Docker project name (`week6-library-test`) and port (8001), using only command-line options. Nothing in Asha's repository changed (checked: clean). It has its own containers, its own private network, and its own data volume (`week6-library-test_pgdata`), with a fresh copy of the Goodbooks-10k data. The presentation database's summary was identical before and after it started. Full record: `presentation-evidence/isolated-test-database.md`.
+
+**The test script now enforces it.** `npm run test:ui -- --write` refuses the presentation backend on port 8000. Write tests serve the app on port 4173 (an address the backend allows) pointed at the test backend on port 8001. The refusal was tried and worked.
+
+**What was built** (16:16 to 16:22)
+
+| Piece | What it does |
+|---|---|
+| `getMember`, `addMember`, `updateMember`, `removeMember` in `src/api/library.js` | `GET`, `POST`, `PATCH`, `DELETE` on `/api/members`, exactly as the specification describes |
+| Add and edit form | First name, last name, email, phone. Missing required fields are named beside each field, marked invalid, and the first is focused; nothing is sent. An edit sends only what changed; an emptied phone is sent as "remove". Nothing changed: "Nothing has changed." and nothing sent. An email already in use, or any validation message, appears beside the field it names, in the backend's words, and that field is focused. |
+| Suspend and Reactivate | One button on each card. Suspending asks first and says what it means: no borrowing until reactivated, returns still allowed. Reactivating is immediate. |
+| Remove | The backend is asked first whether the member can be deleted (`deletable` in the member's detail). If yes: a red confirmation, "This cannot be undone." If the member has ever borrowed: "… cannot be removed", the reason, and **"Suspend instead"** (just "Close" if already suspended). |
+| After each change | A message above the list, announced; after a removal, focus moves to it because the card is gone. |
+| `ConfirmDialog` | Can also only inform (one button, "Close"). |
+
+**Testing**
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 3A (committed), ordinary | presentation, read-only | 259 | 252 | 0 | 7 | 0 |
+| **Stage 3B, ordinary** | presentation, read-only | **266** | **259** | **0** | **7** | **0** |
+| **Stage 3B, write run** | **isolated test** | **301** | **294** | **0** | **7** | **0** |
+| Stage 3B, production build | presentation, read-only | 254 | 247 | 0 | 7 | 0 |
+
+Lint and build pass. No check that passed before fails now. **The presentation database was compared before and after every run of this part and never changed:** 7 members, 13 loans, 8 out, 9,992 copies on the shelf.
+
+**What the real member changes covered** (in the test database, through the interface): adding a member (stored active, joined today, email in lower case, phone kept); an email already in use, typed in capitals, refused beside the email field (409); an address that is not one, refused beside the email field (422); nothing saved by either; editing (new surname, phone removed); suspending (badge and button change; the backend refuses a checkout for the member); reactivating; removing a member who never borrowed (red confirmation, the backend then answers 404 for that member); a member with a loan history: not offered for removal, the backend refuses it too (409), "Suspend instead" works; and every count back where it started. Stage 3A's checkout and return tests ran again in the test database and passed.
+
+**What the checks without writes covered** (presentation database): the form's required fields, an email in use, a validation message, an unreachable server, "Saving…" with the fields locked, an edit with nothing changed, the suspend confirmation and an unreachable suspension, and the "cannot be removed" explanation (a read only).
+
+**Records in the test database:** member 7 (the test member, active), loan 11 (returned), and member 8, which was added, edited, suspended, reactivated, and removed through the interface.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| A second copy of the backend, not a reset of the first | George forbade resetting the presentation database. A separate copy under another project name is isolated by Docker itself, and changes nothing in Asha's repository. |
+| Write mode refuses port 8000 | A rule in the script holds even when a person forgets. |
+| Remove asks the backend first | The list does not say whether a member can be deleted; the member's detail does. Offering a button that the backend will refuse would be a trap. |
+| "Suspend instead" | It is what the backend's guide recommends, and it keeps the loan history intact. |
+| Suspend asks first; reactivate does not | Suspending stops someone from borrowing; reactivating only gives it back. |
+| Only changed fields are sent on an edit | So an edit cannot accidentally overwrite a value another person changed in the meantime, and an empty edit is caught before it reaches the backend. |
+| The test member's records in the presentation database are left as they are | Changing them is a decision about the presentation data, which is George's. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The stage 3A report said the writes went to "the local development database" without saying plainly that this is the presentation database.** George had to ask. | Answered directly at the start of this part; the isolated test database now takes every write. |
+| 2 | **After an "email already in use" refusal, focus did not reach the email field.** The code focused it while the form was still locked for saving, and a locked field cannot take focus. Found by the first ordinary run. | Focus now moves after the form unlocks. |
+| 3 | **The write-mode banner still said "real checkouts and returns at … local development database"** after the member tests and the test database were added. | Reworded to name the isolated test database and member changes. |
+
+**Not done, on purpose:** nothing committed on the feature branch after `e3ad4f5`; the presentation database not written to, reset, or stopped; no volume deleted; Asha's repository unchanged; no branch deleted or history rewritten.
+
+**Collaboration.** Both collaborator invitations were still pending at 16:27. For Asha: the backend's rules for members behaved exactly as `docs/BUSINESS_RULES.md` describes, including "unique ignoring case" for email.
+
+**Lessons from this part (also added to the running list)**
+
+- Say which database, by name, every time data is written. "Local" is not the same as "safe to change".
+- Isolate test data from demonstration data before the first write, not after.
+- Focus cannot land on a field that is switched off. Move it after the form unlocks.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `490aef5`. On `feature/backend-integration`: stages 0 to 2 committed (`5a614be`, milestone A). **Stage 3A built and tested (write run: 279 results, 272 passed, 0 failed), not yet committed,** waiting for George's review.
+- **Frontend:** `main` at `14b77b5`. On `feature/backend-integration`: stages 0 to 3A committed (`e3ad4f5`). **Stage 3B built and tested (write run in the isolated test database: 301 results, 294 passed, 0 failed), not yet committed,** waiting for George's review.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0 to 2 and 3A of `INTEGRATION_PLAN.md` done and tested. Books can be checked out and returned through the interface. Stages 3B (members) and 3C (books) wait for George's approval. Test records in the database: member 7 and loans 11 to 13, all returned.
+- **Integration:** stages 0 to 3B of `INTEGRATION_PLAN.md` done and tested. Loans and members can be changed through the interface. Stage 3C (books) waits for George's approval. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). From stage 3B on, writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -3004,6 +3084,9 @@ Both collaborator invitations were still pending at 16:10.
 - Make the ordinary test run unable to change data.
 - A test that writes must find its own records by something unique.
 - Real data finds the layout bugs that sample data hides.
+- Say which database, by name, every time data is written.
+- Isolate test data from demonstration data before the first write.
+- Focus cannot land on a field that is switched off.
 
 ---
 
@@ -3090,6 +3173,9 @@ Both collaborator invitations were still pending at 16:10.
 79. **Make the ordinary test run unable to change data. Make writing a separate, deliberate choice.** The interface check answers write requests inside the test browser unless `--write` is given, and then writes only to a backend on this computer. *(Added December 6.)*
 80. **A test that writes must find its own records by something unique, not by a name that can repeat.** Finding "the new loan" by book title picked an older loan and left a new one out. *(Added December 6.)*
 81. **Real data finds the layout bugs that sample data hides.** A long test email widened the page at 320 pixels through an invisible tooltip. *(Added December 6.)*
+82. **Say which database, by name, every time data is written. "Local" is not the same as "safe to change".** Stage 3A's writes were "local" and also in the presentation data. *(Added December 6.)*
+83. **Isolate test data from demonstration data before the first write, not after.** A second copy of the backend under its own project name took 9 seconds. *(Added December 6.)*
+84. **Focus cannot land on a field that is switched off. Move it after the form unlocks.** *(Added December 6.)*
 
 ---
 
