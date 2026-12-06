@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, and the first real checkouts and returns were made (sections 3, 5, 7, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member management was added with an isolated test database (sections 3, 5, 7, and 9).
 
 ## How to use these notes
 
@@ -18,7 +18,7 @@ This is source material for the slides, not the slides. George is preparing the 
 
 | Requirement | Section | State |
 |---|---|---|
-| A short demonstration of the frontend running against the actual backend on localhost | 9 | Real data on all four pages; **checkout and return work** (December 6, stage 3A). Adding, editing, and removing books and members: stages 3B and 3C. Demonstration not yet rehearsed |
+| A short demonstration of the frontend running against the actual backend on localhost | 9 | Real data on all four pages; checkout, return, and member management work (December 6, stages 3A and 3B). Book operations: stage 3C. Demonstration not yet rehearsed |
 | Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
 | Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for Windows:** Docker installed and the backend running, with times, one error, and README notes recorded. Asha's Mac account pending |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
@@ -116,7 +116,9 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 15:18** | **The frontend talked to the backend for the first time in a browser.** Stages 0 and 1: the connection indicator now reads the backend's real health check, "Backend connected · 10,000 books". Interface check 236 results, 0 failed. Waiting for George's review before commit. |
 | **Sun, Dec 6, about 15:37** | **The first real book on screen.** Stage 2: all four pages read the backend. Books pages through 10,000 titles 25 at a time, searched by the backend. Interface check 247 results, 0 failed; all nine "needs the backend" observations turned into passing checks. Waiting for George's review before commit. |
 | **Sun, Dec 6, 16:01** | **The first real checkout and return through the interface.** Stage 3A: books are lent and returned in Asha's database, refusals shown in the backend's own words. Every test record listed; the shelf and the loans out back where they started. |
-| Dec 7 to 9 | **PENDING.** Member and book operations (stages 3B, 3C), clean-up and testing (stage 4), submission (stage 5). |
+| **Sun, Dec 6, 16:16** | **An isolated test database.** George asked whether stage 3A had tested in an isolated database (it had not: in the presentation data) and required one. A second copy of the backend on port 8001, under its own Docker project, healthy in 9 seconds. |
+| **Sun, Dec 6, 16:23** | **Member management works.** Stage 3B: add, edit, suspend, reactivate, remove, and "Suspend instead" for members with a loan history, tested with real changes in the test database. The presentation database unchanged. |
+| Dec 7 to 9 | **PENDING.** Book operations (stage 3C), clean-up and testing (stage 4), submission (stage 5). |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -228,7 +230,11 @@ Beside the frontend's 225 interface results (209 passed, 0 failed, 16 observatio
 
 **A point for the class:** a test that writes leaves permanent records. Here, loans can never be deleted, so the tests were designed to leave as few as possible and to say exactly which: member 7 and loans 11 to 13, all returned.
 
-**PENDING:** tests of the member and book operations (stages 3B, 3C).
+**Protecting the presentation data** (December 6, stage 3B). Stage 3A's real transactions had gone into the database the demonstration will use. George asked, and decided that every further write test uses an isolated test database. A second copy of Asha's backend now runs on port 8001 with its own containers, network, and data; the test script refuses to write to port 8000. Stage 3B's write run there: **301 results, 294 passed, 0 failed.** The presentation database was compared before and after every run and never changed. Evidence: `presentation-evidence/isolated-test-database.md`.
+
+**A point for the class:** the question "is this the database we are going to present from?" should be asked before the first test that writes, not after.
+
+**PENDING:** tests of the book operations (stage 3C).
 
 ---
 
@@ -344,7 +350,17 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | `84-return-success-real-1440.png` | The return saved |
 | `85-return-refused-simulated-1440.png` | A refused return (simulated in the test browser) |
 
-*Still to take:* member and book operations (stages 3B, 3C); a recording of the demonstration.
+**Member management** (December 6, stage 3B; 90 to 95 in the isolated test database)
+
+| File | What it shows |
+|---|---|
+| `90-member-add-filled-test-db-1440.png`, `91-member-added-test-db-1440.png` | Adding a member, and the confirmation |
+| `92-member-email-taken-test-db-1440.png` | An email already in use, refused beside the field in the backend's words |
+| `93-member-suspend-confirm-test-db-1440.png`, `94-member-suspended-test-db-1440.png` | Suspending: the confirmation, then the card with "Suspended" and "Reactivate" |
+| `95-member-remove-confirm-test-db-1440.png` | Removing a member who never borrowed |
+| `96-member-cannot-be-removed-1440.png` | A member with a loan history: "cannot be removed", with "Suspend instead" |
+
+*Still to take:* book operations (stage 3C); a recording of the demonstration.
 
 ---
 
@@ -443,7 +459,7 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 ## 9. Backend integration and live demonstration
 
-**Integration has reached real data on every page and working checkout and return (December 6).** Stages 0 to 2 are committed (milestone A, "submittable"); stage 3A waits for George's review before commit. Member and book operations are stages 3B and 3C.
+**Integration has reached real data on every page, working checkout and return, and member management (December 6).** Stages 0 to 3A are committed; stage 3B waits for George's review before commit. Book operations are stage 3C. Write tests now use an isolated test database on port 8001.
 
 **What the specification settles, before any code** (read December 6 from the running backend)
 
