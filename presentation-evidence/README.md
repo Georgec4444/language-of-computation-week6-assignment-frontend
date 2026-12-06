@@ -45,10 +45,15 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `90` to `95-member-*-test-db-1440.png` | December 6, stage 3B, in the isolated test database: adding, an email already in use, suspending, removing | **Member management working** |
 | `96-member-cannot-be-removed-1440.png` | A member with a loan history cannot be removed: "Suspend instead" | Business rules shown to the user |
 | `100` to `105-book-*-test-db-1440.png` | December 6, stage 3C, in the isolated test database: adding a book, an ISBN in use, editing a lent book (only the year open), a lent book that cannot be deleted, deleting a book never lent | **Book management working** |
+| `110` to `113-before-cleanup-*-1920x940.png` | December 6, stage 4: the four pages just before clean-up | Before and after |
+| `120` to `123-final-*-1920x940.png`, `124` to `127-final-*-phone.png` | **The final application**, after clean-up | **Before and after: the final set** |
+| `130-recovery-test-backend-stopped-1440.png`, `131-recovery-test-backend-back-1440.png` | A real outage of the test backend, and recovery without reloading | Error handling |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 
 `wider-checks-2026-12-04.json` holds the raw measurements from the December 4 wider checks.
+
+`recovery-check.mjs` and `recovery-check-2026-12-06.json` are the real outage test of December 6 (stage 4) and its results: 5 of 5.
 
 `isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it.
 

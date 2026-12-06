@@ -2,134 +2,141 @@
 
 **Course:** MSAI-5523 — Language of Computation, Lipscomb University
 **Module:** 6
-**Frontend:** George (`Georgec4444`) — React + Vite (JavaScript)
-**Backend:** Asha Abdulkadir — Python, FastAPI, PostgreSQL (Docker)
+**Frontend:** George (`Georgec4444`) — React + Vite (JavaScript), this repository
+**Backend:** Asha Abdulkadir (`AshaAbdulkadir`) — Python, FastAPI, PostgreSQL in Docker, in [`language-of-computation-week6-assignment-backend`](https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend)
 **Due:** Wednesday, December 9, 2026, 11:59 PM. Presented in Module 8.
 
-## Project overview
+## What it is
 
-A library application for managing **books**, **members**, and **loans**.
-This repository contains the frontend only. The backend lives in a separate
-repository maintained by Asha.
+A library application for managing **books**, **members**, and **loans**, on the Goodbooks-10k dataset (10,000 books). This repository is the frontend. It runs against Asha's backend, and every request it sends comes from the backend's own specification (`docs/openapi-473c12f.json`, saved from `http://localhost:8000/openapi.json`). There is no sample data and no mock backend.
 
-**The frontend is not yet connected to the backend.** It currently shows
-clearly labeled sample data, and every action that would change data is
-switched off. See "Current status".
+| Page | What it does |
+|---|---|
+| **Dashboard** | The library's numbers from the backend: books, members (active and suspended), loans out, overdue loans. |
+| **Books** | The 10,000-book catalog, 25 at a time, searched by the backend (title, author, year, or ISBN). Add a book; edit or delete books added through the library. The 10,000 imported books are read-only. |
+| **Members** | The member directory. Add, edit, suspend, reactivate, and remove members. A member who has ever borrowed cannot be removed; the page offers "Suspend instead". |
+| **Loans** | Every loan, with tabs for checked out, overdue, and returned; the counts follow the search. Check out a book (search for the book and the member), and mark loans returned. |
+
+A connection indicator in the top bar shows whether the backend is answering, and how many books it holds.
+
+## Start it
+
+You need **Docker Desktop**, **Git**, and **Node.js 20.19+ or 22.12+** (developed on Node 24).
+
+**1. Start the backend.** Clone it into a sister folder beside this one, never inside it, and start it by following [its README](https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend#start-the-backend):
+
+```
+language-of-computation/
+├── week6-assignment-frontend/   ← this repository
+└── week6-assignment-backend/    ← Asha's repository
+```
+
+```
+git clone https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend.git week6-assignment-backend
+cd week6-assignment-backend
+docker compose up --build
+```
+
+When `http://localhost:8000/api/health` shows `"status":"ok"` and `"books":10000`, the backend is ready.
+
+*On Windows:* use PowerShell, as the backend's README says. If `docker` is "not recognized" right after installing Docker Desktop, open a new terminal.
+
+**2. Start the frontend**, in this folder:
+
+```bash
+npm install      # first time only
+npm run dev      # http://localhost:5173
+```
+
+No `.env` file is needed: the frontend uses `http://localhost:8000`. To point it somewhere else, copy `.env.example` to `.env` and change `VITE_API_BASE_URL`. The backend accepts requests only from `http://localhost:5173` and `http://localhost:4173` (and the same ports on `127.0.0.1`), so no development proxy is needed.
 
 ## Assignment requirements
 
-From the official Module 6 instructions.
+From the official Module 6 instructions. Evidence for each is in `SUBMISSION_READINESS.md`.
 
 | Requirement | State |
 | --- | --- |
 | Public frontend repository named `language-of-computation-week6-assignment-frontend` | Met |
 | React and Vite frontend | Met |
-| Public backend repository named `language-of-computation-week6-assignment-backend` | Asha's repository; received December 6. Verified public and named as required |
-| Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Asha's repository; verified running on the frontend's Windows computer December 6 |
-| Backend README with startup instructions for Windows and Mac | Asha's repository; Windows instructions followed and working December 6 |
-| Library application with books, members, and loans, using the Goodbooks-10k `books.csv` dataset | Interface built; real data pending integration |
-| GitHub collaborator invitations | Sent both ways December 6; acceptance pending |
-| Backend cloned into a sister folder, never inside the frontend repository | Done December 6 |
-| Frontend integration based on the actual backend specification at `http://localhost:8000/openapi.json` | Pending the backend |
-| Development on separate feature branches, followed by merging into `main` | Followed |
-| Both repository links submitted in Canvas, one per line | Pending |
+| Public backend repository named `language-of-computation-week6-assignment-backend` | Met (Asha) |
+| Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Met (Asha); verified on Windows and Mac |
+| Backend README with startup instructions for Windows and Mac | Met (Asha); the Windows steps were followed exactly and worked |
+| Library application with books, members, and loans, using the Goodbooks-10k `books.csv` dataset | Met |
+| GitHub collaborator invitations | Sent both ways; to be accepted |
+| Backend cloned into a sister folder, never inside the frontend repository | Met |
+| Frontend integration based on the actual backend specification at `http://localhost:8000/openapi.json` | Met |
+| Development on separate feature branches, followed by merging into `main` | Met |
+| Both repository links submitted in Canvas, one per line | At submission |
 
-The instructions do not name which individual operations (list, add, edit,
-delete, check out, return) must work. The goal is to support the operations
-that Asha's actual API provides.
+## How the frontend uses the backend
 
-## Current status
+All 17 of the backend's operations are used except one (the detail of a single loan, which the pages do not need).
 
-- [x] React + Vite project set up
-- [x] Interface for Dashboard, Books, Members, and Loans, on labeled sample
-      data
-- [x] Interface checks (`npm run test:ui`), accessibility fixes, and
-      responsive layouts
-- [x] Loading, error, empty, and delete-confirmation pieces prepared for
-      integration
-- [x] Docker installed on the frontend development computer (December 6)
-- [x] Backend cloned into a sister folder and running (December 6; all 223 backend tests pass on Windows)
-- [ ] API layer built from the backend's real `openapi.json`
-- [ ] Books, Members, and Loans showing real data
-- [ ] The operations the backend provides, switched on
-- [ ] Sample data and preview pieces removed
-- [ ] Checked end to end against the running backend
+| Operation | Used for |
+|---|---|
+| `GET /api/health` | The connection indicator |
+| `GET /api/dashboard` | The Dashboard |
+| `GET /api/books`, `GET /api/books/{id}` | The catalog, paging, search; what may be edited or deleted |
+| `POST`, `PATCH`, `DELETE /api/books/...` | Add, edit, delete books added through the library |
+| `GET /api/members`, `GET /api/members/{id}` | The directory; whether a member can be removed |
+| `POST`, `PATCH`, `DELETE /api/members/...` | Add, edit, suspend, reactivate, remove members |
+| `GET /api/loans` | The loans list and its tab counts |
+| `POST /api/loans`, `POST /api/loans/{id}/return` | Check out and return |
+| `GET /api/ingestion/runs` | Not used (optional) |
 
-## Integration with the backend
+The backend decides every rule; the frontend shows its answers:
 
-The frontend is built against the **real** backend contract. No endpoints
-are invented, and there is no mock or substitute backend.
+- Loan status, availability, and due dates come from the backend. A checkout sends only the book and the member; the server sets the dates.
+- The interface offers only what the backend allows. A lent book's title is locked, for example, and a member with a loan history cannot be removed.
+- Every refusal is shown in the backend's own words, beside the field it concerns.
 
-### Confirmed (from the assignment instructions)
+All requests go through `src/api/client.js`, which turns every failure into the backend's error shape. A server that cannot be reached becomes "Cannot reach the library server", with "Try again".
 
-- The backend is a FastAPI application with a PostgreSQL database, both
-  started with Docker through the backend's `docker-compose.yml`.
-- The backend's specification is served at
-  `http://localhost:8000/openapi.json`.
-- The backend is cloned into a **sister folder**, never inside this
-  repository:
+## Testing
 
-  ```
-  language-of-computation/
-  ├── week6-assignment-frontend/   ← this repository
-  └── week6-assignment-backend/    ← Asha's repository
-  ```
+### Interface checks: `npm run test:ui`
 
-- The books are the Goodbooks-10k dataset: about ten thousand records.
-
-### Pending (known only when the backend arrives)
-
-Nothing below is assumed. Each is read from the backend's README or its
-`openapi.json`.
-
-- Every endpoint path, method, and field name.
-- Which operations the API provides for books, members, and loans.
-- Whether lists come back in pages, and whether the backend does the
-  searching.
-- How errors and validation messages are reported.
-- Whether the backend allows requests from `http://localhost:5173`, or the
-  frontend needs a development proxy.
-- The exact command that starts the backend. The backend README decides.
-
-### Ten thousand books
-
-The Books page was built on eight sample records: it shows every record at
-once and searches in the browser. That will not work well for ten thousand.
-The page will be changed to load books a page at a time and to search
-through the backend, **in whatever way the backend's specification
-provides**. Nothing has been built for this yet, because how paging and
-search work is the backend's to define.
-
-### Steps, once the backend is available
-
-1. Install Docker Desktop and confirm it runs. On Windows, open a new terminal after installing, or the `docker` command is not found.
-2. From the folder that contains this repository, clone the backend into
-   the sister folder shown above.
-3. Start the backend by following its README (the Windows or Mac
-   instructions).
-4. Open `http://localhost:8000/openapi.json` and confirm the specification
-   loads. FastAPI also serves an interactive documentation page, by default
-   at `http://localhost:8000/docs`.
-5. Save a copy of the specification and build the frontend's requests to
-   match it exactly.
-6. In this folder, run `npm install` and `npm run dev`, then open
-   `http://localhost:5173`.
-
-The detailed procedure, with stop points and a schedule, is in
-`BACKEND_INTEGRATION_PROCEDURE.md`. The checks to run are in
-`INTEGRATION_TESTING_CHECKLIST.md`.
-
-## Requirements
-
-- Node.js 20.19+ or 22.12+ (developed on Node 24)
-- npm
-
-## Getting started
+Drives a real copy of Microsoft Edge or Google Chrome, with no visible window, through every page: clicking, typing, pressing keys, hovering, and resizing to widths from 320 to 1920 pixels. It needs the backend and the frontend running, Node 22 or newer, and no extra packages.
 
 ```bash
-npm install      # install dependencies (first time only)
-npm run dev      # start the dev server at http://localhost:5173
+npm run dev        # terminal 1
+npm run test:ui    # terminal 2
 ```
+
+- **Expected answers come from the backend.** For every list, search, and count, the script asks the backend the same question the page asks, and compares the two answers.
+- **The ordinary run changes no data.** Any save the interface tries to make is answered inside the test browser. Loading states, refusals, and an unreachable server are simulated there too, and the backend's totals are compared before and after.
+- **Database integrity checks** confirm that the backend's totals agree with each other and with its lists.
+- **Results:** they are saved to `test-results/` (not committed). Compare two runs with `npm run test:ui -- --compare path/to/earlier-results.json`.
+- **Production build:** run `npm run build` and `npm run preview`, then `UI_BASE_URL=http://localhost:4173 npm run test:ui`.
+
+### Real changes: `--write`, only against a separate test database
+
+Real checkouts, returns, and member and book changes are tested only against a **second copy of the backend** on port 8001, with its own data. The script refuses to write to the backend on port 8000, so the data used for demonstrations is never touched.
+
+```powershell
+# in the backend folder (PowerShell)
+$env:API_PORT = '8001'; docker compose -p week6-library-test up --build -d; Remove-Item Env:API_PORT
+```
+
+```bash
+# in this folder
+VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
+UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
+```
+
+- Test records are named "UI Check …". A loan can never be deleted, so each run leaves returned loans in the test database's history. The run prints every record it creates.
+- Always include `-p week6-library-test` when stopping the test copy. Without it, the command acts on the main backend. `presentation-evidence/isolated-test-database.md` has the details.
+
+### Results on December 6, 2026 (stage 4)
+
+| Run | Results | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Ordinary run (development server) | 265 | 258 | 0 | 7 |
+| Ordinary run (production build) | 265 | 258 | 0 | 7 |
+| Write run (separate test database) | 319 | 312 | 0 | 7 |
+| The backend's own tests, on Windows and on Mac | 223 | 223 | 0 | — |
+
+The 7 observations are measurements a script cannot judge: six need a real phone, one needs a person's decision. They are listed in `INTEGRATION_TESTING_CHECKLIST.md`.
 
 ## Scripts
 
@@ -139,97 +146,47 @@ npm run dev      # start the dev server at http://localhost:5173
 | `npm run build`   | Build a production bundle into `dist/`          |
 | `npm run preview` | Serve the production build locally              |
 | `npm run lint`    | Lint the source with oxlint                     |
-| `npm run test:ui` | Run the interactive interface checks (below)    |
-
-## Interface checks
-
-`npm run test:ui` drives a real copy of Microsoft Edge or Google Chrome, with
-no visible window, through all four pages. It clicks, types, presses keys,
-hovers, and resizes the window to nine widths, then reports what passed and
-failed. It checks navigation, search, filters, forms, empty states,
-responsive layouts, keyboard behavior, and color contrast.
-
-It tests the interface only. It makes no backend requests.
-
-```bash
-npm run dev        # terminal 1: the app must be running
-npm run test:ui    # terminal 2: run the checks
-```
-
-- Results and screenshots are saved to `test-results/` (not committed).
-- To compare with an earlier run, keep a copy of its
-  `ui-check-results.json` and run
-  `npm run test:ui -- --compare path/to/that-copy.json`.
-- The command reports an error exit while any check fails. Known open
-  findings are listed in `INTEGRATION_TESTING_CHECKLIST.md`.
-- It needs Node 22 or newer and no extra packages. If the browser is not
-  found automatically, set `BROWSER_PATH` to its location.
-- The checks do not name particular sample records. They read the records
-  each page shows, work out what a search, filter, or form should give for
-  those records, and compare.
-- The results file records the browser's version, so two runs can be told
-  apart if a measurement changes and the code has not.
-- To check a production build, run `npm run build` and `npm run preview`,
-  set `UI_BASE_URL` to `http://localhost:4173`, and run `npm run test:ui`.
-  The script then skips the checks for the development-only preview page
-  described below, and says so.
-
-## Reusable pieces prepared for backend integration
-
-Three pieces that every list page will need were built ahead of the backend.
-They are not used on a page yet.
-
-| Component | Purpose |
-| --- | --- |
-| `LoadingIndicator` | Shown while data is being fetched. Announced to screen readers as a status. |
-| `ErrorMessage` | Shown when something fails, with an optional "Try again" button. Announced as an alert. |
-| `ConfirmDialog` | Asks before something is deleted. A modal dialog: focus stays inside, Escape cancels, and focus returns to the button that opened it. Focus starts on Cancel. |
-| `EmptyState` | Shown when a list has no records. Already in use on Books, Members, and Loans. |
-
-None of them knows anything about the backend. The wording, and what "Try
-again" or "Delete" does, are passed in by the page that uses them. They
-contain no endpoints, field names, error formats, or rules about what may be
-deleted.
-
-### Development-only preview page
-
-While `npm run dev` is running, the pieces can be seen at
-`http://localhost:5173/preview/components`.
-
-- The page is **for development review only**. It is not part of the
-  application, is not linked from the menu, and says so on the page.
-- It is **left out of the production build**: `npm run build` does not
-  include it, and its address shows "Page not found" there.
-- Every message on it is placeholder wording, and nothing on it contacts a
-  backend or deletes anything.
-- It will be deleted once the pieces are in use on real pages.
+| `npm run test:ui` | Run the interface checks (see "Testing")        |
 
 ## Project structure
 
 ```
 src/
 ├── main.jsx              # React entry point + router
-├── App.jsx               # route definitions
-├── config/backend.js     # backend connection flag (false until connected)
-├── data/sampleData.js    # STATIC SAMPLE DATA — visual preview only
-├── components/           # shared UI (layout, table, forms, badges, loading,
-│                         #   error, and confirmation pieces, etc.)
-├── pages/                # Dashboard, Books, Members, Loans, Not Found, and a
-│                         #   development-only component preview
-├── styles/               # tokens, base, layout, component styles
-└── utils/format.js       # date, year, and search helpers
+├── App.jsx               # the four pages and "Page not found"
+├── api/
+│   ├── client.js         # the one place requests are sent; one error shape
+│   ├── health.js         # GET /api/health
+│   └── library.js        # every other operation, as the specification describes it
+├── hooks/                # loading data, search with paging, the health check
+├── components/           # layout, table, pagination, forms, record picker,
+│                         #   confirmation, loading, error, and empty states
+├── pages/                # Dashboard, Books, Members, Loans, Not Found
+├── styles/               # Lipscomb purple-and-gold design tokens and styles
+└── utils/format.js       # dates, years (BCE, Unknown), numbers, list ranges
 
-tests/
-└── ui-check.mjs          # interactive interface checks (npm run test:ui)
+docs/openapi-473c12f.json # the backend specification this frontend was built from
+tests/ui-check.mjs        # the interface checks (npm run test:ui)
 ```
 
-## Preview data and disabled actions
+## Known limitations
 
-Until the backend is connected:
+- **Not yet seen on a real phone:** the layouts were checked at phone sizes in an emulator. Four findings wait for a real phone; see `INTEGRATION_TESTING_CHECKLIST.md`, section 8.
+- **Only Microsoft Edge has been tested.**
+- **Search is accent-sensitive**, as the backend's search is: "Bronte" does not find "Brontë".
+- **Demonstration data changes with the date:** the backend dates its sample loans from the day the database was first created, so "due soon" becomes "overdue" as days pass.
 
-- A red **Backend not connected** indicator is shown in the top bar.
-- Each list page shows clearly labeled **sample data** and a toggle to
-  preview the **empty state**. Sample field names are placeholders, not
-  the database schema.
-- Add, edit, delete, checkout, and return actions are visibly disabled.
-  Forms open for layout review, but their submit buttons do not work.
+## Project records
+
+| File | What it holds |
+|---|---|
+| `DEVELOPMENT_LOG.md` | The development journal, from November 23, 2026: decisions, test results, mistakes, and lessons |
+| `INTEGRATION_PLAN.md` | The integration plan, built from the backend's specification, stage by stage |
+| `INTEGRATION_TESTING_CHECKLIST.md` | Every check, and the findings with their state |
+| `BACKEND_INTEGRATION_PROCEDURE.md` | How the backend was brought up on Windows |
+| `SUBMISSION_READINESS.md` | The assignment requirements and the evidence for each |
+| `MODULE8_PRESENTATION_NOTES.md`, `presentation-evidence/` | Material for the Module 8 presentation: screenshots, before and after, test evidence |
+
+## Data
+
+The book data is **goodbooks-10k** by Zygmunt Zając, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as credited in the backend's README. The sidebar credits it too.

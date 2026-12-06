@@ -259,6 +259,8 @@ What is never cut: reading real data on all three pages, honest error messages, 
 
 ## Vite proxy plan (prepared, not active)
 
+**Not needed (December 6).** The backend allows requests from `http://localhost:5173` and `http://localhost:4173` directly, confirmed in a real browser in stage 1. `vite.config.js` was never changed. The plan below is kept as a record.
+
 **Status:** a plan only. `vite.config.js` has not been changed. Nothing here is switched on until George and Asha have looked at how the backend is configured.
 
 **The problem it solves.** The frontend is served from `http://localhost:5173`. The backend will be on a different address or port. A browser refuses to let a page read answers from a different address unless that server says it may (a "CORS" setting). If Asha's backend already allows `http://localhost:5173`, no proxy is needed.

@@ -4,6 +4,64 @@
 **Written:** December 4, 2026. **Rewritten the same day** against the official requirements.
 **Due:** Wednesday, December 9, 2026, at 11:59 PM. Presented in Module 8.
 
+## Final readiness report (December 6, 2026, after stage 4)
+
+**For George's review before stage 5.** The integration is complete on `feature/backend-integration` (`c319f11`) and tested. It is not yet merged into `main`.
+
+### Requirements
+
+| # | Requirement | State | Evidence |
+|---|---|---|---|
+| R1 | Public frontend repository, exact name | **Met** | Verified on GitHub |
+| R2 | React and Vite | **Met** | `package.json` |
+| R3 | Public backend repository, exact name | **Met** (Asha) | Verified on GitHub, December 6 |
+| R4 | FastAPI, PostgreSQL in Docker through `docker-compose.yml` | **Met** (Asha) | Run on Windows December 6; 223 of 223 backend tests pass on Windows and on Mac, test for test |
+| R5 | Backend README for Windows and Mac | **Met** (Asha) | Windows steps followed exactly and worked; three small additions suggested to Asha |
+| R6 | Books, members, and loans on the Goodbooks-10k data | **Met on the feature branch** | All four pages read the backend; every operation works; final screenshots 120 to 127 |
+| R7 | GitHub collaborator invitations | **Sent both ways, not yet accepted** | George must accept Asha's backend invitation; Asha must accept the frontend one before **December 13**, when it expires |
+| R8 | Backend in a sister folder | **Met** | `week6-assignment-backend` beside the frontend |
+| R9 | Integration from the actual `openapi.json` | **Met on the feature branch** | `docs/openapi-473c12f.json`; form field names checked against it by the test |
+| R10 | Feature branches, then merge into `main` | **In progress** | Six reviewed code commits on `feature/backend-integration`; the merge is stage 5 |
+| R11 | Both repository links in Canvas, one per line | **Not yet** | Draft at the end of this document |
+| R12 | By Wednesday, December 9, 11:59 PM | **On schedule** | Three days remain |
+
+### Test results
+
+| Run | Total | Passed | Failed | Observations |
+|---|---|---|---|---|
+| Interface check, development server (presentation backend, read-only) | 265 | 258 | 0 | 7 |
+| Interface check, production build (presentation backend, read-only) | 265 | 258 | 0 | 7 |
+| Interface check with real changes (isolated test database) | 319 | 312 | 0 | 7 |
+| Real outage and recovery of the test backend | 5 | 5 | 0 | — |
+| The backend's own tests, Windows and Mac | 223 | 223 | 0 | — |
+| Lint and build | pass | | | |
+
+### Outstanding issues
+
+| Issue | Owner | Blocks submission? |
+|---|---|---|
+| Merge the integration into `main` (stage 5), after George's review and Asha's | George, Asha | **Yes:** `main` still has the pre-integration interface |
+| Merge the documentation pull request right after the code | George | Yes, for the README |
+| Collaborator invitations (R7) | George, Asha | **Yes** |
+| Submit both links in Canvas (R11) | George, Asha | **Yes** |
+| Six open findings: four need a real phone (B7, B10, A10, B11), one a decision (A9), one a real Windows contrast theme (A11, fixed in emulation) | George | No |
+| Test records in the presentation database from stage 3A: member 7, loans 11 to 13 (all returned) | George to decide | No; they show in the member list and loan history |
+| Demonstration loans change status with the date (by the backend's design) | Team | No; rehearse on the day |
+| Asha has not yet run the frontend on the Mac | Asha | No |
+
+### Risks
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| The integration is merged late and the submission is rushed | Low | Stage 5 is about an hour; the plan targets an early-evening submission on December 9 |
+| An invitation is not accepted before the deadline | Medium | Ask both now. The frontend invitation expires December 13. |
+| The live demonstration fails on Thursday (Docker, ports, a computer) | Medium | Start everything before the presentation; rehearse on the presenting computer; record the working demonstration in advance; screenshots 120 to 131 as a fallback |
+| The presentation database shows test records | Certain, unless George decides otherwise | Mention them, or (with George's approval only) reset it on the morning of the presentation, which also refreshes the loan dates. Resetting deletes all data and is never done without approval. |
+| Something works on Windows but not on the Mac | Low | Asha to run the frontend from the README before the merge |
+| An untested browser (not Edge) behaves differently | Low | Standard React and CSS; check in a second browser if one is available |
+
+---
+
 ## Where these requirements come from
 
 Part A is taken from **the official Canvas assignment instructions as George provided them** on December 4, 2026. George confirmed the same day that the list is complete. Part B records what the instructions do not ask for, so that nobody later mistakes an assumption for a requirement.
@@ -27,10 +85,10 @@ The document has three parts, and they should not be confused:
 | R3 | A **public** backend repository named `language-of-computation-week6-assignment-backend` | Asha | **Met, verified on GitHub December 6:** the repository is public, under Asha's academic account, with exactly this name. |
 | R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | **Met, verified December 6 on George's Windows computer:** FastAPI and PostgreSQL 17 start with `docker compose up --build`. 223 of 223 backend tests pass there. |
 | R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | **Met.** The Windows instructions were followed exactly on December 6 and worked as written. Three small additions were noted for Asha. The Mac instructions are Asha's own result. |
-| R6 | A library application with **books, members, and loans**, using the **Goodbooks-10k `books.csv`** dataset | Both | **Not met yet.** The interface for all three exists, but it shows labeled sample data, not the dataset. Met only when the frontend shows the backend's real data. |
+| R6 | A library application with **books, members, and loans**, using the **Goodbooks-10k `books.csv`** dataset | Both | **Met on `feature/backend-integration` (December 6):** all four pages read the backend's Goodbooks-10k data, and every operation the backend provides works. Met on `main` when stage 5 merges it. |
 | R7 | **GitHub collaborator invitations** | Both | **Sent, both ways, December 6. Not yet accepted.** Asha invited George to the backend. George invited Asha's academic account, `AshaAbdulkadir`, to the frontend. The November 23 invitation had gone to a different account of Asha's and expired. See below. |
 | R8 | The backend is **cloned into a sister folder, never inside the frontend repository** | George | **Met December 6:** cloned into `week6-assignment-backend`, beside the frontend folder. The frontend repository contains no backend files. |
-| R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | Not started, by design. The specification was read from the running backend on December 6 (17 operations). The frontend still contains no API code, no invented endpoints, and no mock backend. |
+| R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | **Met on `feature/backend-integration` (December 6):** every request follows `docs/openapi-473c12f.json`; no invented endpoints, no mock backend. |
 | R10 | **Development on separate feature branches, followed by merging into `main`** | Both | **Met for the work so far.** All frontend work was done on feature branches. Pull request #1 (the interface) was merged into `main` on December 4 with George's approval, after a final verification. Integration will be done on a new feature branch created from `main`, and merged the same way. |
 | R11 | **Both repository links submitted in Canvas, one per line** | George and Asha | Not yet. Draft text is at the end of this document. |
 | R12 | Submitted by **Wednesday, December 9, 11:59 PM** | Both | Five days away. |
@@ -59,10 +117,10 @@ Pull request #1 was reviewed for merge readiness on December 4, verified once mo
 
 ### Required of the frontend at integration (from R6, R8, R9)
 
-- [ ] The backend is cloned into a sister folder beside the frontend.
+- [x] The backend is cloned into a sister folder beside the frontend. *December 6.*
 - [x] The backend runs through Docker Compose on George's computer. *December 6.*
-- [ ] `http://localhost:8000/openapi.json` is read and saved, and the frontend's requests are built from it.
-- [ ] Books, members, and loans come from the backend, and the books are the Goodbooks-10k books.
+- [x] `http://localhost:8000/openapi.json` is read and saved, and the frontend's requests are built from it. *December 6: `docs/openapi-473c12f.json`.*
+- [x] Books, members, and loans come from the backend, and the books are the Goodbooks-10k books. *December 6, stages 2 to 3C.*
 - [ ] The integration work is done on a feature branch and merged into `main`.
 
 ---

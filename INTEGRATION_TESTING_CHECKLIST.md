@@ -173,30 +173,30 @@ For each action: do it in the interface, then confirm the change in the backend'
 
 ## 6. Validation and errors
 
-- [ ] Each required field left blank shows a clear message next to that field.
-- [ ] Each invalid value (per the rules in `openapi.json`) shows the backend's reason in plain words, not raw technical output.
-- [ ] A duplicate that the backend rejects (per `openapi.json`) shows a clear message.
+- [x] Each required field left blank shows a clear message next to that field. *Every form, December 6.*
+- [x] Each invalid value (per the rules in `openapi.json`) shows the backend's reason in plain words, not raw technical output. *Invalid ISBN, year 0, invalid email, December 6.*
+- [x] A duplicate that the backend rejects (per `openapi.json`) shows a clear message. *ISBN in use, email in use, December 6.*
 - [ ] Editing or deleting a record that no longer exists shows a clear message, and the list refreshes.
-- [ ] Each business rule found in section 3 is tested, both the allowed case and the refused case.
-- [ ] With the backend stopped, every page shows a clear "cannot reach the server" message and a way to retry. No page is blank and none spins forever.
+- [x] Each business rule found in section 3 is tested, both the allowed case and the refused case. *Stages 3A to 3C, in the isolated test database.*
+- [x] With the backend stopped, every page shows a clear "cannot reach the server" message and a way to retry. No page is blank and none spins forever. *A real stop of the test backend, December 6.*
 - [ ] With a slow connection (browser developer tools, network throttling), loading indicators show and nothing can be submitted twice.
 - [ ] A server error shows a clear message and does not break the page.
-- [ ] The browser console shows no errors during normal use.
+- [x] The browser console shows no errors during normal use. *0 in every automated run.*
 
 ## 7. Backend connection indicator and clean-up
 
-- [ ] `BACKEND_CONNECTED` in `src/config/backend.js` reflects the real connection, not a hand-set value.
-- [ ] The indicator shows "connected" when the backend is reachable and "not connected" when it is stopped.
-- [ ] `src/data/sampleData.js` is deleted, and nothing imports it.
-- [ ] The "Sample data / Empty state" preview switch is removed from all three pages.
-- [ ] The gold "Sample data for visual preview only" notices are removed.
-- [ ] The "Saving is disabled" notes are removed from the forms.
-- [ ] Every action that was disabled (Delete, Remove, Mark returned, and the form Save buttons) now works.
-- [ ] The Dashboard "Awaiting backend" placeholders are replaced with real counts.
-- [ ] The Dashboard "Integration progress" checklist is updated or removed.
-- [ ] Every form field has a `name` attribute that matches the field name in `openapi.json`.
-- [ ] The development-only preview page is deleted once its pieces are in use on real pages: `src/pages/ComponentPreviewPage.jsx`, its route in `src/App.jsx`, the `.preview-*` styles, and the "components" section of `tests/ui-check.mjs`. *(Added December 4.)*
-- [ ] The placeholder wording passed to the loading, error, and confirmation pieces is replaced with real wording, written from the backend's actual behavior. *(Added December 4.)*
+- [x] `BACKEND_CONNECTED` in `src/config/backend.js` reflects the real connection, not a hand-set value. *Replaced by the live health check (stage 1); the file is deleted (stage 4).*
+- [x] The indicator shows "connected" when the backend is reachable and "not connected" when it is stopped. *Stage 1.*
+- [x] `src/data/sampleData.js` is deleted, and nothing imports it. *Stage 4.*
+- [x] The "Sample data / Empty state" preview switch is removed from all three pages. *Stage 2; the component deleted in stage 4.*
+- [x] The gold "Sample data for visual preview only" notices are removed. *Stage 2.*
+- [x] The "Saving is disabled" notes are removed from the forms. *Stages 3A to 3C.*
+- [x] Every action that was disabled (Delete, Remove, Mark returned, and the form Save buttons) now works. *Stages 3A to 3C.*
+- [x] The Dashboard "Awaiting backend" placeholders are replaced with real counts. *Stage 2.*
+- [x] The Dashboard "Integration progress" checklist is updated or removed. *Removed in stage 4, by George's decision.*
+- [x] Every form field has a `name` attribute that matches the field name in `openapi.json`. *Checked against the specification by the test.*
+- [x] The development-only preview page is deleted once its pieces are in use on real pages: `src/pages/ComponentPreviewPage.jsx`, its route in `src/App.jsx`, the `.preview-*` styles, and the "components" section of `tests/ui-check.mjs`. *(Added December 4.)* *Stage 4.*
+- [x] The placeholder wording passed to the loading, error, and confirmation pieces is replaced with real wording, written from the backend's actual behavior. *(Added December 4.)* *Stages 2 to 3C.*
 
 ## 8. Known issues to fix or re-test
 
@@ -232,7 +232,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
-- [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lose their meaning: the Dashboard progress bar disappears (the "2 of 5 steps complete" text and the percentage remain); the selected Loans filter tab looks the same as the others; the selected "Sample data / Empty state" option looks the same as the other. Text, borders, and the keyboard focus outline all remain visible. Screen readers are not affected. *Partly fixed December 4: the selected Loans tab is now underlined in the theme's highlight color and the others are not, checked automatically in emulation. The progress bar and the "Sample data / Empty state" option were left alone on purpose, because both are removed or replaced in section 7. Still to do: look at the Loans tabs under a real Windows contrast theme.*
+- [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lost their meaning: the Dashboard progress bar, the selected Loans tab, and the selected "Sample data / Empty state" option. *December 6: the Loans tab was fixed (December 4); the progress bar and the switch no longer exist (stage 4). Nothing known remains; confirmation on a real contrast theme is still to do.*
 - [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it.
 
 ## 9. Regression: what already works must still work

@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member and book management were added with an isolated test database (sections 3, 5, 7, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member and book management were added with an isolated test database, and the integration was finished (sections 3, 5, 7, and 9).
 
 ## How to use these notes
 
@@ -119,7 +119,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 16:16** | **An isolated test database.** George asked whether stage 3A had tested in an isolated database (it had not: in the presentation data) and required one. A second copy of the backend on port 8001, under its own Docker project, healthy in 9 seconds. |
 | **Sun, Dec 6, 16:23** | **Member management works.** Stage 3B: add, edit, suspend, reactivate, remove, and "Suspend instead" for members with a loan history, tested with real changes in the test database. The presentation database unchanged. |
 | **Sun, Dec 6, 16:41** | **Book management works.** Stage 3C: add, edit, and delete books added through the library; once a book has been lent only its year can change and it cannot be deleted; the 10,000 imported books stay read-only. Tested with real changes in the test database. |
-| Dec 7 to 9 | **PENDING.** Clean-up and final testing (stage 4), submission (stage 5). |
+| **Sun, Dec 6, 17:16** | **Integration complete.** Stage 4: the sample data and every temporary piece removed; final regression 265 / 258 / 0 / 7 (ordinary), 319 / 312 / 0 / 7 (real changes in the test database); a real outage of the test backend recovered without reloading the page; final screenshots. Waiting for George's review before the merge. |
+| Dec 7 to 9 | **PENDING.** Stage 5: the pull request, Asha's review, the merge into `main`, both links in Canvas. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -239,7 +240,17 @@ Beside the frontend's 225 interface results (209 passed, 0 failed, 16 observatio
 
 **A point for the class:** the backend's rules decide what the interface offers. A book that has been lent shows its title, authors, and ISBN locked, with the reason, because the backend keeps them for the loan history. The interface asks the backend first, and never offers what the backend would refuse.
 
-**PENDING:** final regression after clean-up (stage 4).
+**Final regression** (December 6, stage 4). The ordinary run and the production build both give **265 results, 258 passed, 0 failed**. The run with real changes in the test database gives **319 results, 312 passed, 0 failed**. New **database integrity checks** confirm that the backend's totals agree with each other. A **real outage**, stopping the test backend's container, was handled: "Backend unavailable", then "Cannot reach the library server" with Try again, then full recovery without reloading the page. The presentation database never changed.
+
+**The whole testing story in one table, for a slide:**
+
+| Date | Interface check | What changed |
+|---|---|---|
+| Nov 30 | 166 results, 9 failed | First run on sample data |
+| Dec 4 | 225 results, 0 failed, 16 observations | Before the backend |
+| Dec 6, stage 2 | 247 results, 0 failed, 7 observations | Checks ask the backend; nine observations became checks |
+| Dec 6, stage 4 | 265 results (319 with real changes), 0 failed, 7 observations | Every operation, integrity, a real outage |
+| Backend, Dec 6 | 223 of 223, on Windows and on Mac | Asha's tests, test for test |
 
 ---
 
@@ -375,7 +386,19 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | `104-book-cannot-be-deleted-test-db-1440.png` | A lent book cannot be deleted, with the reason |
 | `105-book-delete-confirm-test-db-1440.png` | Deleting a book never lent |
 
-*Still to take:* a recording of the demonstration; the final "after" set once clean-up has removed the project checklist.
+**Final: before and after** (December 6, stage 4; all at 1920 by 940 unless noted)
+
+| Page | Sample data (before integration) | Before clean-up | **Final** |
+|---|---|---|---|
+| Dashboard | `50` | `110` | **`120`** |
+| Books | `51` | `111` | **`121`** |
+| Members | `52` | `112` | **`122`** |
+| Loans | `53` | `113` | **`123`** |
+| Phone size | `60` to `63` | — | **`124` to `127`** |
+
+`130` and `131`: the test backend stopped and back, during the real outage test.
+
+*Still to take:* a recording of the working demonstration.
 
 ---
 
@@ -474,7 +497,7 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 ## 9. Backend integration and live demonstration
 
-**Every operation the backend provides now works in the interface (December 6, stages 3A to 3C).** Stages 0 to 3B are committed; stage 3C waits for George's review before commit. Stage 4 is clean-up and final testing. Write tests use the isolated test database on port 8001.
+**The integration is complete (December 6, stages 0 to 4).** All six code commits are on `feature/backend-integration`, each reviewed by George. Merging into `main` is stage 5, after George's review and Asha's.
 
 **What the specification settles, before any code** (read December 6 from the running backend)
 

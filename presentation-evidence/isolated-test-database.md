@@ -63,6 +63,19 @@ UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:
 
 The test database afterwards: 10,002 books, 7 members, 15 loans, 8 out. **The presentation database was unchanged by both runs.**
 
+### Stage 4 (December 6, write runs at 17:02 and 17:11)
+
+| Record | State |
+|---|---|
+| Loans 16 and 18 | Returned |
+| Members 11 and 12 | Added and removed through the interface |
+| Books 1,000,004 and 1,000,006 | Added, edited, lent once and returned (loans 17 and 19); kept |
+| Books 1,000,005 and 1,000,007 | Added and deleted through the interface |
+
+At 17:05 the test backend's API container was also stopped and started again, to test recovery (5 of 5 checks passed).
+
+The test database afterwards: 10,004 books, 7 members, 19 loans, 8 out. **The presentation database was unchanged.**
+
 ## Stopping it, and what not to do
 
 - `docker compose -p week6-library-test down` stops the test backend and keeps its data.

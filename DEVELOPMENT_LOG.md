@@ -226,6 +226,10 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `c54d69e` | Dec 6, 2026 | `docs/integration-stage-3b` | Record integration stage 3B: member management and an isolated test database | 13 files. Documentation and evidence only. |
 | `a4dde60` | Dec 6, 2026 | `feature/backend-integration` | Manage members through the backend: stage 3B | 5 files. Reviewed and approved by George before commit. |
 | `c7115fd` | Dec 6, 2026 | `main` | Merge pull request #15 (stage 3B recorded) | Merge commit |
+| `32c095b` | Dec 6, 2026 | `docs/integration-stage-3c` | Record integration stage 3C: book management | 12 files. Documentation and evidence only. |
+| `601f95b` | Dec 6, 2026 | `feature/backend-integration` | Manage library books through the backend: stage 3C | 5 files. Reviewed and approved by George before commit. |
+| `5db6b06` | Dec 6, 2026 | `main` | Merge pull request #16 (stage 3C recorded) | Merge commit |
+| `c319f11` | Dec 6, 2026 | `feature/backend-integration` | Final clean-up and regression: stage 4 of the integration plan | 12 files, 5 of them deleted. Committed with George's approval ("Create a detailed commit"). |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -242,12 +246,13 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `a4dde60`, plus uncommitted stage 3C work | Created December 6 from `main` for the integration. Stages 0 to 3B committed and pushed after George's reviews. **Stage 3C is not committed yet:** it waits for George's review. |
+| `feature/backend-integration` | `c319f11` | Created December 6 from `main` for the integration. Six code commits, stages 0 to 4, each reviewed by George. **Not merged into `main`:** that is stage 5, after George's review and Asha's. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
 | `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
 | `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
 | `docs/integration-stage-3b` | `c54d69e` | Merged into `main` on December 6 (pull request #15, `c7115fd`). Kept. |
-| `docs/integration-stage-3c` | see pull request #16 | Created December 6 from `main`. Documentation and evidence only. |
+| `docs/integration-stage-3c` | `32c095b` | Merged into `main` on December 6 (pull request #16, `5db6b06`). Kept. |
+| `docs/integration-stage-4` | see pull request #17 | Created December 6 from `main`. Documentation and evidence only. To be merged right after the code, because the new README describes the integrated application. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -273,7 +278,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`490aef5`), with George's approval, after verification. Documentation and evidence only. |
 | [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`14b77b5`), with George's approval, after verification. Documentation and evidence only. |
 | [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`c7115fd`), with George's approval, after verification. Documentation and evidence only. |
-| [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`5db6b06`), with George's approval, after verification. Documentation and evidence only. |
+| [#17](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17) | Record integration stage 4 and the final readiness report | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -3147,13 +3153,132 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 - An edit made by searching text must match exactly one place, and the result must be checked before it is used.
 - After a change, update every place that shows the changed number, not only the page that made it.
 
+#### Tenth part: stage 4, final clean-up and comprehensive regression
+
+George reviewed stage 3C, approved committing it and merging pull request #16 after verification, and asked for stage 4. Its parts:
+
+- **Remove:** the sample data, the unused preview pieces, the temporary Dashboard checklist, and the "Frontend preview" label. Keep the purple-and-gold design.
+- **Test comprehensively:** the Dashboard, books, members, checkout and return, business rules and validation, connectivity and recovery, errors, desktop and mobile, accessibility, and database integrity.
+- **Provide:** final before-and-after screenshots, a final readiness report, a detailed commit, and a documentation pull request.
+- **Stop for review** before stage 5 or any merge.
+
+**Carried over** (16:56)
+
+| Item | Result |
+|---|---|
+| Stage 3C | Committed as `601f95b` and pushed. |
+| Pull request #16 | Contents checked (12 files, documentation and evidence only, no private details), then merged as `5db6b06`. All 18 branches on GitHub kept. |
+
+**"Before clean-up" screenshots first** (16:56), of all four pages at 1920 by 940, before anything was removed.
+
+**What was removed** (16:57)
+
+| Removed | Why it existed |
+|---|---|
+| `src/data/sampleData.js` | The eight sample books, six members, and seven loans of the preview. No page had used it since stage 2. |
+| `src/components/PreviewControls.jsx` | The gold "Sample data" notice and the "Sample data / Empty state" switch |
+| `src/components/DisabledAction.jsx`, `src/config/backend.js` | Switched-off actions and the "saving not available yet" setting. Every action works now. |
+| `src/pages/ComponentPreviewPage.jsx` and its route | The development-only page that showed the loading, error, and confirmation pieces before any page used them. All of them are used on real pages now. |
+| The Dashboard's integration checklist and progress bar | Temporary, by George's decision of December 6. Their styles went with them. |
+| "Frontend preview / React + Vite" in the sidebar | Replaced by the credit the book data's license asks for: "Book data: goodbooks-10k · Zygmunt Zając, CC BY-SA 4.0", taken from the backend's README. |
+| Unused styles | The switch, the gold notice, the preview page |
+
+With the progress card gone, the Dashboard's three section cards sit in one row; all seven cards still fit a 1920 by 940 screen. The purple header band with its gold edge, the purple icon tiles with gold underlines, and the gold-topped cards are unchanged.
+
+**A layout bug found in the final screenshots, and fixed.** On the Members page at 1920 pixels, each card's three actions (Edit, Suspend, Remove), added in stage 3B, were wider than the card, and "Edit" stuck out of its left edge. Cards could be as narrow as 260 pixels; the actions need about 265. No check had caught it, because the page as a whole did not scroll sideways. Cards now have at least 300 pixels (the full width on a narrower phone), and the actions may wrap. **A new check, that nothing sticks out of a member card at six widths from 320 to 1920 pixels, was run against the old layout first, and failed there, at 1920 and at 320 pixels.** It passes now. The wider cards also show the members' email addresses in full at desktop widths.
+
+**New checks**
+
+| Area | Checks |
+|---|---|
+| Clean-up | The preview page's address shows "Page not found". No page shows any wording from before the integration ("Sample data", "Frontend preview", "not available yet", "Backend not connected", "Not loaded yet"). The checklist and progress bar are gone; the sidebar credits the data. |
+| **Database integrity** (reads only, on whichever database the run uses) | Loans: all = out + returned, and out = on loan + due soon + overdue. Copies: every copy not on the shelf is out on a loan. Members: total = active + suspended. The lists and the health check agree with the dashboard. The loans list's tab counts equal the dashboard's. Each member's active loans equal the loans out in that member's name, none over 5. Every loan out is overdue exactly when its due date is before the server's date. |
+| Layout | Nothing sticks out of a member card, at six widths |
+
+Retired: the 12 preview-page checks (their pieces are checked where they are really used) and the 5 checks of the progress card.
+
+**Results**
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 3C (committed), ordinary | presentation, read-only | 271 | 264 | 0 | 7 | 0 |
+| **Stage 4, ordinary** | presentation, read-only | **265** | **258** | **0** | **7** | **0** |
+| **Stage 4, production build** | presentation, read-only | **265** | **258** | **0** | **7** | **0** |
+| **Stage 4, write run** | isolated test | **319** | **312** | **0** | **7** | **0** |
+| **Real outage and recovery** | isolated test | **5** | **5** | **0** | — | — |
+
+Lint and build pass (53 modules). No check that passed before stage 4 fails now. **The production build now gives exactly the same result as the development server,** because there is no longer a development-only page to leave out.
+
+**Coverage, as George listed it:**
+
+| Area | Covered by |
+|---|---|
+| Dashboard accuracy | The four numbers and their details equal the backend's dashboard; dashes, never invented numbers, on failure; integrity checks |
+| Book management | 44 book checks, 19 real book changes in the test database |
+| Member management | 27 member checks, 15 real member changes |
+| Checkout and return | 31 loan checks, 20 real-transaction checks |
+| Business rules and validation | Every rule refused at the backend and shown beside its field: the 5-loan limit, the same book twice, no copy, suspended member, unknown book or member, dates sent by the client, ISBN in use, invalid ISBN, year 0, email in use, invalid email, lent book locked, member with history kept, imported books read-only |
+| Backend connectivity and recovery | 11 connection checks (simulated); **a real stop and start of the test backend** (below) |
+| Error handling | Unreachable server, 503, 409, 422, and held requests, for every form and confirmation |
+| Desktop and mobile | 26 responsive checks at widths from 320 to 1920; 7 table-width checks; screenshots at desktop and phone size |
+| Accessibility | 42 checks (headings, names, labels, focus, keyboard, landmarks, reduced motion, high-contrast emulation, form field names) and 40 contrast measurements |
+| Database integrity | 7 integrity checks on both databases; the presentation database compared before and after every run |
+
+**A real outage, tested on the test backend only** (17:05). A script stopped the test backend's API container by its exact name (`week6-library-test-api-1`, after confirming it belongs to the test project) and watched the app, served on port 4173 and pointed at port 8001:
+
+- **Before:** "Backend connected", 25 books listed.
+- **Stopped** (in 0.6 seconds): the indicator says "Backend unavailable", and the rows already on screen stay. A page opened now shows "Cannot reach the library server…" with "Try again", not a blank page.
+- **Started again:** healthy after 1.3 seconds. "Try again" brought the loans back and the indicator returned to "Backend connected", without reloading the page.
+
+5 of 5 checks passed. The presentation backend ran throughout and was not touched. The script and its results are saved in `presentation-evidence/`.
+
+**Records in the test database from stage 4:** loans 16 to 19 (all returned), members 11 and 12 (added and removed), books 1,000,004 and 1,000,006 (lent once and returned, kept), books 1,000,005 and 1,000,007 (added and deleted). **The presentation database was unchanged by every run of this stage:** 10,000 books, 7 members, 13 loans, 8 out, 9,992 copies on the shelf.
+
+**Final screenshots** (`presentation-evidence/screenshots/`):
+
+| Set | Files |
+|---|---|
+| Sample data, before integration | 50 to 53 |
+| Before clean-up (stage 3C) | 110 to 113 |
+| **Final** | 120 to 123 at 1920 by 940; 124 to 127 at phone size |
+| The real outage and recovery | 130, 131 |
+
+**The final readiness report** is at the top of `SUBMISSION_READINESS.md`. **The README was rewritten** for a reader arriving from Canvas: what the application is, how to start the backend and the frontend, how the frontend uses each of the backend's operations, how to test (including the isolated test database), and the known limitations. The new README describes the integrated application, so its pull request should be merged right after the code reaches `main`, not before.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The sidebar's label became the data credit, not nothing | The goodbooks-10k license (CC BY-SA 4.0) asks for credit, and the space was designed for a short note. The wording is the backend's own credit. |
+| Three section cards in one row | Two columns would leave a gap where the fourth card was. |
+| The member card fix gives cards a minimum width, and lets actions wrap | The width fixes the common case; wrapping protects any case not foreseen. |
+| The recovery test stops a container by its exact name | Only the test backend can be stopped this way. The script confirms the container's project before acting. |
+| The new README goes in the documentation pull request, merged after the code | Code and documents stay in separate pull requests, and `main` should never describe code it does not have. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The three member actions added in stage 3B did not fit a narrow card.** Every stage 3B check passed; none looked inside a card, and the stage 3B screenshots were taken in a search showing one card. Found in the final screenshots. | Fixed. A check that looks inside every card at six widths was added and shown to fail on the old layout. |
+| 2 | **A new check's text-cleaning pattern lost its backslash** inside the code sent to the browser, so it stripped every letter "s" instead of extra spaces. It reported the sidebar credit as "goodbook -10k". The linter had warned about it. | Corrected, and the run repeated. A fix through a shell command had first failed to apply, for the same reason; the line was then edited directly. |
+| 3 | **A section marker in the clean-up script was guessed instead of read** ("COMPONENT" for "REUSABLE PIECES"). The script stopped before saving anything. | The marker was read from the file. |
+
+**Not done, on purpose:** nothing merged into `main` (stage 5); the presentation database not written to, reset, or stopped; no volume deleted; Asha's repository unchanged; no branch deleted or history rewritten.
+
+**Collaboration.** Both collaborator invitations were still pending at 17:16. The plan's stage 5 asks Asha to review the integration pull request before it is merged, and to run the frontend on the Mac from the new README.
+
+**Lessons from this part (also added to the running list)**
+
+- Look at the final screenshots as a user would, page by page. They found what no check had been written to find.
+- A check written because of a bug must be seen to fail on the bug.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `c7115fd`. On `feature/backend-integration`: stages 0 to 3B committed (`a4dde60`). **Stage 3C built and tested (write run in the isolated test database: 325 results, 318 passed, 0 failed), not yet committed,** waiting for George's review.
+- **Frontend:** `main` at `5db6b06`. On `feature/backend-integration`: **stages 0 to 4 committed (`c319f11`), the integration complete and tested** (ordinary run 265 / 258 / 0 / 7; write run 319 / 312 / 0 / 7). Not merged into `main`: stage 5, after George's review and Asha's.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0 to 3C of `INTEGRATION_PLAN.md` done and tested. **Every operation the backend provides is now available in the interface:** loans, members, and books added through the library; the 10,000 imported books stay read-only. Stage 4 (clean-up and final testing) waits for George's approval. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). From stage 3B on, writes go only to the isolated test database on port 8001.
+- **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -3178,6 +3303,8 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 - Focus cannot land on a field that is switched off.
 - An edit made by searching text must match exactly one place.
 - After a change, update every place that shows the changed number.
+- Look at the final screenshots as a user would.
+- A check written because of a bug must be seen to fail on the bug.
 
 ---
 
@@ -3269,6 +3396,8 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 84. **Focus cannot land on a field that is switched off. Move it after the form unlocks.** *(Added December 6.)*
 85. **An edit made by searching text must match exactly one place, and the result must be checked before it is used.** A replacement that matched a comment deleted a block of the test script; the syntax check caught it before anything ran. *(Added December 6.)*
 86. **After a change, update every place that shows the changed number, not only the page that made it.** The indicator said 10,000 books after the 10,001st was added. *(Added December 6.)*
+87. **Look at the final screenshots as a user would, page by page.** They found member actions sticking out of their cards, which no check had been written to find. *(Added December 6.)*
+88. **A check written because of a bug must be seen to fail on the bug.** The new card check was run against the old layout first, and failed there. *(Added December 6.)*
 
 ---
 
