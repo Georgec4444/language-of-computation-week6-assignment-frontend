@@ -38,7 +38,7 @@ Still unknown until the backend arrives, and not guessed here: every endpoint pa
 
 **On George's computer**
 
-- [ ] **Install Docker Desktop and confirm it runs.** *Checked December 4: the `docker` command is not available on the frontend computer and Docker Desktop is not installed.* The backend runs in Docker, so nothing can start without it. Installing needs administrator rights and usually a restart, so do it before the weekend.
+- [x] **Install Docker Desktop and confirm it runs.** *Done December 6 by George: WSL 3.0.5 (one restart), then Docker Desktop 4.101.0. Verified: Docker 29.10.1, Docker Compose v5.8.1, `hello-world` runs, engine running. One error on the way: `docker` was not recognized in a terminal that was open during the installation. A new terminal fixed it.*
   ```
   docker --version
   docker compose version
@@ -114,7 +114,7 @@ language-of-computation/
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| "docker: command not found", or "cannot connect to the Docker daemon" | Docker Desktop is not installed or not running | Start Docker Desktop and wait for "Engine running" |
+| "docker: command not found", "docker is not recognized", or "cannot connect to the Docker daemon" | The terminal was opened before Docker was installed, or Docker Desktop is not running | Open a new terminal (met December 6). Start Docker Desktop and wait for "Engine running" |
 | "port is already allocated" for 8000 or 5432 | Another program is using the port | Find it with the command in phase 0 and close it. Do not edit the Compose file. |
 | A script inside a container fails with "\r: command not found" or "no such file or directory" | Git converted line endings to the Windows style when cloning | Report it to Asha with the exact message. It is fixed in the backend repository, not locally. |
 | The API starts, then fails to connect to the database | The database was not ready yet | Wait and try again; if it persists, send Asha the log |
@@ -216,7 +216,7 @@ The deadline is Wednesday, December 9, at 11:59 PM. The plan aims to submit earl
 
 | Priority | Task | Who | About |
 |---|---|---|---|
-| 1 | Install WSL 2 and Docker Desktop; confirm `docker run --rm hello-world` | George | 45 minutes and one restart |
+| 1 | Install WSL 2 and Docker Desktop; confirm `docker run --rm hello-world` | George | **Done December 6.** Estimated 45 minutes and one restart; one restart confirmed, duration not recorded |
 | 1 | Confirm Asha's GitHub username; send the collaborator invitation | George | 5 minutes |
 | 2 | Send Asha the questions in phase 0 | George | 5 minutes |
 | 1 | Merge pull request #1 into `main` | Done December 4 | — |

@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received.
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived and the day Docker was installed on Windows (sections 2, 3, 4, 8, and 10).
 
 ## How to use these notes
 
@@ -19,8 +19,8 @@ This is source material for the slides, not the slides. George is preparing the 
 | Requirement | Section | State |
 |---|---|---|
 | A short demonstration of the frontend running against the actual backend on localhost | 9 | **PENDING**: no backend yet |
-| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half pending |
-| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **PENDING**: Docker not yet installed on George's computer |
+| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | Docker installed on George's Windows computer December 6, with one error and its fix recorded. Running the backend on it: **PENDING** |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
 | Participation by every team member | 10 | A suggested split is given; the team decides |
 
@@ -61,26 +61,42 @@ George set the scope and the rules, reviewed every stage in a real browser, and 
 
 ## 2. Asha's backend development section
 
-**PENDING. To be written by Asha, or from Asha's own account.** Nothing below is known to the frontend records, and none of it should be filled in by anyone else.
+**Received Sunday, December 6, 2026. Reported by Asha; not yet verified from the frontend side; still to be told in Asha's own words.**
 
-What the official instructions require of the backend (the only facts available today):
+**What Asha reported on delivery** (through George, December 6)
 
-- A public repository named `language-of-computation-week6-assignment-backend`.
-- Python FastAPI with PostgreSQL running in Docker through `docker-compose.yml`.
-- A README with startup instructions for Windows and Mac.
-- The Goodbooks-10k `books.csv` dataset.
+| Asha's reported result | Status |
+|---|---|
+| Backend development complete and merged into `main` | **Reported.** |
+| All 223 backend automated tests pass | **Reported.** To be repeated on George's Windows computer. |
+| Docker setup instructions for Mac and Windows | **Reported.** To be followed exactly as written on Windows (section 8). |
+| OpenAPI specification available | **Reported.** To be read before any integration. |
+| A frontend integration guide answering all 22 of the frontend's documented questions, including findings B4, B5, B6, and B8 | **Reported.** To be compared with the frontend's own lists. |
+| API field mappings, business rules, error handling, and an integration checklist | **Reported.** |
+| Validated on Asha's Mac | **Reported.** Asha's own result. |
+| Windows verification | **Pending**, by Asha's own account. George's computer will be the test. |
 
-For Asha to provide:
+**What has been independently verified so far** (December 6, on GitHub only)
+
+- The backend repository exists, is public, is under Asha's academic account `AshaAbdulkadir`, and has exactly the name the instructions require.
+- Asha's collaborator invitation to George exists, with write permission.
+- Nothing else. The repository's contents had not been read when this was written.
+
+**When each reported result is verified, move it to a "verified" line here with the date, who ran it, and on which computer.** Do not delete the "reported" line: the difference between the two is part of the story.
+
+**A point for the presentation.** Asha wrote the integration guide against the frontend's written questions and findings. That is the separation of frontend and backend working as intended: the frontend's documents told the backend what the frontend needed to know.
+
+**Still for Asha to provide, in Asha's own words:**
 
 - [ ] What was built: the tables, the endpoints, and the rules the backend enforces.
 - [ ] How `books.csv` is loaded into PostgreSQL.
 - [ ] Design decisions and the reasons for them.
 - [ ] What was hard, what went wrong, and how it was resolved.
-- [ ] How the backend was tested.
+- [ ] What the 223 tests cover, and how they are run.
 - [ ] How Asha used AI tools, and any mistakes they made.
 - [ ] Asha's side of the timeline, including what moved the schedule.
 - [ ] Asha's commits, branches, and pull requests.
-- [ ] Which computer and operating system Asha develops on.
+- [ ] The version of macOS and of Docker that Asha used.
 
 **Asha should read sections 1, 3, 4, and 10 before the presentation** and correct anything said about the backend or about Asha.
 
@@ -97,7 +113,9 @@ Dates and counts are from the Git history and the journal.
 | **Mon, Nov 30** | Development journal started. First interactive test of the interface: **20 findings**. Twelve fixed in three reviewed rounds. Test script added to the project. Frontend checkpoint declared: everything that could be done without the backend was done. Four documentation pull requests merged. Dashboard redesign begun. 19 commits. |
 | Dec 1 to 3 | No recorded activity. |
 | **Fri, Dec 4** | Readiness review. Wider testing produced two new findings. Dashboard approved. Interface checks rewritten so they survive real data. Loading, error, and confirmation pieces built. Official Module 6 requirements received. **Pull request #1 merged: the application reached `main`.** Two more documentation pull requests merged. 14 commits. |
-| Sat, Dec 5 or Sun, Dec 6 | **PENDING.** Backend expected. |
+| Sat, Dec 5 | Presentation notes reviewed, corrected, and merged (pull request #8). A check found that the records named two different GitHub accounts for Asha. |
+| **Sun, Dec 6** | **Backend received from Asha,** reported complete, with 223 passing tests and an integration guide. Asha's academic account confirmed. Frontend invitation re-sent to it; backend invitation received by George. Frontend baseline confirmed again: 225 results, 0 failed. **WSL 2 and Docker Desktop installed on George's Windows computer** and verified. |
+| Dec 6 to 9 | **PENDING.** The backend running locally on Windows, review of the specification, integration. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -140,7 +158,8 @@ These counts stop before the pull request that added these notes (#8, on a ninth
 **Collaboration between the two partners: what the records show, and do not**
 
 - Roles were split by repository on the first day.
-- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. *As of these notes, a new one has not been sent: which GitHub account to invite is being confirmed. A check on December 5 found that the records name two different accounts (see the December 5 entry in `DEVELOPMENT_LOG.md`).*
+- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. **Resolved December 6:** the first invitation had gone to Asha's professional account, not the academic one. Asha confirmed the account, and a new invitation was sent to it the same day. It took thirteen days and one question. *Record here when Asha accepts.*
+- **Asha invited George to the backend repository on December 6.** *Record here when George accepts.*
 - Pull request #1 was merged with no review or comment from anyone but George.
 - Conversations between George and Asha outside the recorded sessions are not in the records. **George and Asha should add them.**
 
@@ -205,7 +224,7 @@ The production build has 12 fewer on purpose: a development-only preview page is
 | Stale development server | Correct code looked broken more than once. George may have reviewed an out-of-date page. | Restart before every test; confirm the newest change is being served; ask for a full refresh before a review |
 | Windows PowerShell quoting | A failed commit, with a push running after it | Messages go in files; each step is checked before the next |
 | A public repository | Documents had to be checked for private details and for fairness to a teammate | A review before every documentation merge |
-| Docker missing | The plan said "start it with Docker" for days on a computer without Docker | Found December 4. **PENDING**: installation |
+| Docker missing | The plan said "start it with Docker" for days on a computer without Docker | Found December 4. Installed by George on December 6: WSL 2, a restart, Docker Desktop, and one error fixed by opening a new terminal (section 8) |
 | Eight sample books, ten thousand real ones | The Books page shows everything and searches in the browser | Nothing built on a guess; paging and search will follow the backend's specification |
 
 ### AI mistakes and corrections
@@ -281,31 +300,56 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 ## 8. Docker and cross-platform installation experiences
 
-**PENDING. Docker is not yet installed on George's computer, and the backend has not been received.** The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README, so this section should be written from notes taken *while it happens*, not afterward.
+**George's Windows installation: DONE, December 6. Running Asha's backend on it: PENDING.** Asha reports the backend validated on a Mac and Windows verification pending, so George's computer is the team's Windows test. The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README.
 
-**What is known today (George's computer, checked December 4)**
+**Before** (checked December 4): Windows 11 Home, 64-bit; virtualization on; WSL 2 not installed; no Docker.
 
-- Windows 11 Home, 64-bit. Supported by Docker Desktop through WSL 2.
-- Virtualization is on.
-- WSL 2 is **not** installed. It needs administrator rights and one restart.
-- No earlier Docker installation.
-- Ports 8000 and 5432 are free.
+**What George did on Windows** (reported by George; installed by hand)
 
-**To record during installation and first start, on each computer**
+| Step | What happened |
+|---|---|
+| 1 | Installed WSL from an administrator terminal (`wsl --install --no-distribution`). Version 3.0.5. |
+| 2 | **Restarted Windows.** One restart, required. |
+| 3 | Confirmed the default WSL version is 2 and checked for updates. |
+| 4 | Installed Docker Desktop 4.101.0 with `winget`. |
+| 5 | **Error:** PowerShell said the `docker` command was not recognized. |
+| 6 | **Resolution:** closed PowerShell and opened it again. |
+| 7 | `docker run --rm hello-world` succeeded. |
+| 8 | Docker Desktop showed the engine running. |
+
+**The error, explained for the class.** Docker was installed correctly. The installer adds Docker's folder to the list of places Windows looks for commands, but a terminal reads that list only once, when it opens. The window that was open during the installation never saw the change. A new window did. It cost a few minutes and looks like a failed installation to anyone who has not met it before.
+
+**It happened twice.** When the installation was verified from the AI-assisted development session, which had also been open since before the installation, the first check failed with the same message. Reloading the list fixed it. The same lesson, reproduced by a different route on the same day.
+
+**Independently verified after the installation** (December 6)
+
+| Check | Result |
+|---|---|
+| Docker | 29.10.1, client and engine |
+| Docker Compose | v5.8.1 |
+| Engine | Running Linux containers on the WSL 2 kernel |
+| `hello-world` | Ran and printed "Hello from Docker!" |
+| WSL | 3.0.5; default version 2 |
+| Ports the project needs (8000, 5432, 5173) | Free |
+
+**Windows versus Mac, so far.** On Windows, Docker needed a second system installed first (WSL 2), administrator rights, and a restart. *Asha to say what the Mac needed.* The comparison is the point the professor asks for.
+
+**To record on each computer**
 
 | Record | George (Windows) | Asha |
 |---|---|---|
-| Operating system and version | Windows 11 Home | *pending* |
-| Steps actually taken to install Docker | *pending* | *pending* |
-| How long it took, start to "hello-world" | *pending* | *pending* |
-| Restarts needed | *pending* | *pending* |
-| Anything that failed, with the exact message | *pending* | *pending* |
+| Operating system and version | Windows 11 Home | Mac (reported); version *pending* |
+| Steps actually taken to install Docker | Eight steps, above | *pending* |
+| How long it took, start to "hello-world" | *Not recorded. George to add.* | *pending* |
+| Restarts needed | One | *pending* |
+| Anything that failed, with the exact message | `docker` "is not recognized as the name of a cmdlet, function, script file, or operable program". Fixed by a new terminal. | *pending* |
 | Time from `git clone` to the backend answering | *pending* | *pending* |
 | Time for the first `docker compose` start (image download, build, loading `books.csv`) | *pending* | *pending* |
 
 **To record about the backend README**
 
 - [ ] Followed exactly as written, did the Windows instructions work? The Mac ones?
+- [ ] Do the Windows instructions say to open a new terminal after installing Docker? George met that error on December 6.
 - [ ] Every step that had to be guessed, looked up, or done differently.
 - [ ] Anything missing: a prerequisite, an environment file, a port, how to stop it, how to reset the data.
 - [ ] Each shortcoming reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
@@ -372,7 +416,7 @@ Arranged by the professor's five requirements. Names in brackets are suggestions
 
 **3. Getting the backend running on each computer** [Asha, then George]
 - *Pending, from section 8.* Mac or Windows for each; what Docker needed; how long it took; what failed.
-- George, on Windows: WSL 2 had to be installed first, with a restart. *Complete after it happens.*
+- George, on Windows: WSL 2 had to be installed first, with a restart. Then Docker Desktop. Then the one error: "docker is not recognized", in a terminal that had been open the whole time. The fix was to open a new one. Docker was fine.
 - README shortcomings: say them plainly, and say which were fixed. A README is tested by someone who did not write it.
 - One finding to tell now: the plan said "start it with Docker" for days on a computer that had no Docker. Check the tools when the plan is written.
 

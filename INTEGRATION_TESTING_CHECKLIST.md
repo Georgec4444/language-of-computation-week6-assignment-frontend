@@ -36,7 +36,10 @@ Record every run in `DEVELOPMENT_LOG.md`.
 | Checks that depend on particular sample records | Rewritten December 4 to read the records from the page. See section 9. |
 | Loading, error, and delete-confirmation pieces | Built December 4, in pull request #1, not yet used on a page. Reviewed at `/preview/components` on the development server. |
 | Wider checks done without the backend | Phone-size emulation, reduced motion, high-contrast emulation, keyboard reach, Back and Forward, browser zoom, production build (section 10) |
-| Docker on the frontend computer | **Not installed.** Needed before the backend can run. |
+| Docker on the frontend computer | **Installed and verified December 6:** Docker 29.10.1, Docker Compose v5.8.1, on WSL 2. Ports 8000, 5432, and 5173 free. |
+| Backend | **Received December 6**, public, under Asha's academic account. Reported complete with 223 passing tests and an integration guide. Not yet cloned, run, or read on the frontend computer. |
+| Collaborator invitations | Asha's to George (backend) and George's to Asha (frontend) both sent December 6. Both pending acceptance. |
+| Baseline before integration | December 6, `main` at `19b088d`: 225 results, 209 passed, 0 failed, 16 observations. |
 | Step-by-step procedure with commands and a time plan | `BACKEND_INTEGRATION_PROCEDURE.md` |
 | iPhone checks George can run now | Section 11 |
 
@@ -44,7 +47,7 @@ Record every run in `DEVELOPMENT_LOG.md`.
 
 *Priority 1. Before changing any code*
 - [x] **1.** Decide whether to merge the open pull requests, so `main` holds the interface and the checkpoint record. *Done December 4: pull request #1 merged. Integration starts on a new feature branch from `main`.*
-- [ ] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)*
+- [ ] **2.** Get the backend repository link from Asha. Clone it into a sister folder and start it with Docker, following its own README. *(Section 1)* *Partly done December 6: the repository exists and Docker is ready. Still to do: accept the invitation, clone, start. If `docker` is "not recognized", open a new terminal.*
 - [ ] **3.** Save a copy of `openapi.json`, with the date and the backend commit it came from. *(Section 1)*
 - [ ] **4.** On the frontend, run `npm install`, `npm run dev`, and `npm run test:ui`. Confirm the baseline above still holds. Save `test-results/ui-check-results.json` as the "before integration" record. *(Section 9)*
 
@@ -75,7 +78,10 @@ Record every run in `DEVELOPMENT_LOG.md`.
 ## 1. Before connecting
 
 - [ ] The backend repository is cloned into a sister folder next to this one.
+- [x] Docker and Docker Compose are installed and answer on the frontend computer. *December 6.*
 - [ ] The backend starts with Docker by following its own README.
+- [ ] The backend's own tests are run on the frontend computer, and the result is recorded beside the 223 Asha reported.
+- [ ] Asha's integration guide is compared with sections 3 and 8 of this checklist before any code is written.
 - [ ] The backend's interactive documentation page opens in a browser.
 - [ ] A copy of `openapi.json` has been saved, with the date and the backend commit it came from.
 - [ ] Every endpoint the frontend needs is listed in the table in section 2, copied from `openapi.json`.

@@ -203,6 +203,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `a1da83d` | Dec 4, 2026 | `docs/official-requirements` | Record the official requirements, the merge of the interface, and the schedule | 5 files, 517 lines added, 127 removed |
 | `251bdb1` | Dec 4, 2026 | `docs/official-requirements` | Correct three stale statements found in review | 2 files, 3 lines changed |
 | `bbf1b7c` | Dec 4, 2026 | `main` | Merge pull request #7 (official requirements and schedule) | Merge commit |
+| `2ea02cf` | Dec 4, 2026 | `docs/module8-presentation-notes` | Add Module 8 presentation notes; record the closing items of December 4 | 2 files. Documentation only. |
+| `80d0a19` | Dec 5, 2026 | `docs/module8-presentation-notes` | Correct the presentation notes after review; record December 5 | 2 files. Documentation only. |
+| `19b088d` | Dec 5, 2026 | `main` | Merge pull request #8 (Module 8 presentation notes) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -215,7 +218,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `main` | `bbf1b7c` | The application (merged from pull request #1 on December 4) and the documents. |
 | `feature/library-ui-layout` | `b2cb4aa` | **Merged into `main` on December 4** through pull request #1. Kept, and not to be used for new work: integration gets a new feature branch created from `main`. |
 | `docs/official-requirements` | `251bdb1` | Merged into `main` on December 4 (pull request #7). Kept. |
-| `docs/module8-presentation-notes` | see pull request #8 | Created December 4 from `main`. Documentation only. Approved for merging on December 5. Kept. |
+| `docs/module8-presentation-notes` | `80d0a19` | Merged into `main` on December 5 (pull request #8, `19b088d`). Kept. |
+| `docs/backend-received` | see pull request #9 | Created December 6 from `main`. Documentation only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -233,7 +237,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#5](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/5) | Record frontend checkpoint: third round, baseline, and resume plan | Nov 30, 2026 | **Merged** into `main` on Nov 30, 2026, with George's approval. Documentation only. |
 | [#6](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/6) | Record pre-integration readiness: procedure, submission checklist, evidence, and log | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`cb64c53`), with George's approval, after a review and one correction commit. Documentation only. |
 | [#7](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/7) | Record the official requirements, the merge of the interface, and the schedule | Dec 4, 2026 | **Merged** into `main` on Dec 4, 2026 (`bbf1b7c`), with George's approval, after a review and one correction commit (`251bdb1`). Documentation only. |
-| [#8](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/8) | Add Module 8 presentation notes | Dec 4, 2026 | Documentation only: `MODULE8_PRESENTATION_NOTES.md`, the seventh part of the December 4 entry, and the December 5 entry. Reviewed on Dec 5, 2026, and corrected in one commit. George approved merging it provided the review passed. This line was written before the merge; the Git history shows the merge itself. |
+| [#8](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/8) | Add Module 8 presentation notes | Dec 4, 2026 | **Merged** into `main` on Dec 5, 2026 (`19b088d`), with George's approval, after a review and one correction commit (`80d0a19`). Documentation only. |
+| [#9](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/9) | Record the arrival of the backend | Dec 6, 2026 | Open when this line was written. Documentation only: the December 6 entry and the update to `MODULE8_PRESENTATION_NOTES.md`. Waiting for George's review. |
 
 ---
 
@@ -2304,6 +2309,203 @@ No tests were run. No application code changed in this session or in this pull r
 
 ---
 
+### December 6, 2026 — The backend arrives
+
+**Session type:** AI-assisted (Claude Code), directed by George. Documentation, verification, and one collaborator invitation. No application code was changed. Asha's repository was not cloned, read, or changed. Nothing was installed. Integration was not begun.
+
+#### Carried over from December 5
+
+The December 5 entry was committed inside pull request #8, so it could not record what followed.
+
+| Item | Result |
+|---|---|
+| Pull request #8 | Merged into `main` as `19b088d` on December 5, after the correction commit `80d0a19`. Its branch was kept. |
+| Local working folder | Brought up to date. Local `main` and GitHub `main` both at `19b088d`. |
+| GitHub after the merge | Eight pull requests merged, none open. Nine branches, none deleted. Application code identical to `bbf1b7c`. |
+
+#### The milestone: Asha's backend was received on Sunday, December 6
+
+George reported that Asha delivered the completed backend. **Everything in the next table is what Asha reported, as George passed it on. None of it has been checked from the frontend side yet,** and this log will say so until it has.
+
+| Reported by Asha | Checked from the frontend side? |
+|---|---|
+| Backend development is complete and merged into `main` | Not yet |
+| All 223 backend automated tests pass | Not yet. To be run on George's computer once the backend is running there. |
+| Docker setup instructions are provided for Mac and for Windows | Not yet read |
+| The OpenAPI specification is available | Not yet read |
+| A frontend integration guide answers all 22 of the frontend's documented questions, including findings B4, B5, B6, and B8 | Not yet read. *To settle when it is read: which 22 items the guide counts. The frontend records hold 22 findings, and separately a list of questions for Asha.* |
+| API field mappings, business rules, error handling, and an integration checklist are provided | Not yet read |
+| The backend was validated on Asha's Mac | Asha's own result. Cannot be repeated from here. |
+| Windows verification is pending | Agreed: it is George's computer that will do it. |
+| Asha's academic GitHub account is `AshaAbdulkadir`. The other account, `aabdulkadir2024`, is Asha's professional one. | **Consistent with the December 5 check:** `AshaAbdulkadir` is the account holding this course's earlier assignments. |
+| Asha sent George a collaborator invitation to the backend repository | **Verified on GitHub** (below). |
+
+#### What was verified on December 6
+
+| Check | Result |
+|---|---|
+| Backend repository | Exists, public, under `AshaAbdulkadir`, with the name the instructions require: `language-of-computation-week6-assignment-backend`. Default branch `main`. Only its existence, name, and visibility were checked. Its contents were not read: George asked that the review wait for the links George will provide. |
+| Invitation from Asha to George | Present on GitHub: write permission, sent December 6, not expired. **Not accepted from here.** Accepting it is George's action. |
+| Frontend repository | Local `main` and GitHub `main` both at `19b088d`. Nothing uncommitted, no stashes, no open pull requests, nine branches. |
+| Docker on George's computer | Not installed. |
+| WSL 2 on George's computer | Not installed. |
+
+#### The frontend collaborator invitation was re-sent
+
+On George's instruction, a new invitation to the frontend repository was sent to **`AshaAbdulkadir`** with write permission on December 6. GitHub shows it as pending. The expired November 23 invitation to the other account was left as it is. Requirement R7 (collaborator invitations) is met for sending; it is complete when Asha accepts. *GitHub invitations expire after seven days: this one on December 13.*
+
+The first invitation, on November 23, went to Asha's professional account. This log's header, written November 30, named the academic account. The two were never compared until December 5. The cost was thirteen days without a collaborator on the frontend repository.
+
+#### Testing and verification: the baseline before integration
+
+Run on `main` at `19b088d`, on a freshly started development server, which was stopped afterward.
+
+| | Result |
+|---|---|
+| Interface check | **225 results: 209 passed, 0 failed, 16 observations** |
+| Observations | Nine need the backend, six a real device, one human judgment. Unchanged. |
+| Console errors | 0 |
+| Lint | Passed |
+| Build | Passed |
+| Browser | Microsoft Edge 158.0.4370.33 |
+
+This is the same result as December 4. It is the "before" that integration will be measured against. A copy of the results file was saved outside the repository.
+
+#### Decisions and reasoning
+
+| Decision | Reasoning |
+|---|---|
+| Asha's results are recorded as reported, in a separate column from what was verified | George asked for the distinction. A presentation that says "223 tests pass" should be able to say who ran them and where. |
+| The backend repository was not read, although it is public | George said the review starts when George provides the links. |
+| The invitation from Asha was not accepted from here | It is George's account and George's decision. |
+| No integration plan was written from memory or from Asha's summary | George's rule: the plan is based only on the actual specification, after the backend is running locally. |
+| The interface check was run again | Integration should start from a baseline measured today, not one remembered from two days ago. |
+
+#### Estimated time for the remaining phases
+
+Estimates, not measurements. The actual times will be recorded beside them.
+
+| Phase | What it covers | Estimate | Actual |
+|---|---|---|---|
+| A | Install WSL 2 and Docker Desktop on George's computer, one restart, verify with `hello-world` | 45 to 90 minutes | **Done December 6** (second part of this entry). Duration not recorded. *George to add.* |
+| B | Accept the invitation, clone the backend into the sister folder, first start with Docker Compose, confirm the documentation page and `openapi.json`, run the backend's tests | 30 to 60 minutes; one to two hours more if Windows-specific problems appear | *pending* |
+| C | Read the specification and the integration guide; compare with the frontend's questions, findings, and checklist; write the prioritized plan | 1 to 1.5 hours | *pending* |
+| D1 | Integration branch; the request layer; real lists on all four pages; paging and search for about ten thousand books | 3 to 4 hours | *pending* |
+| D2 | The operations the API provides that change data, with loading, error, and confirmation states | 3 to 4 hours | *pending* |
+| D3 | Remove the sample data and the preview page; update the interface check for real data; lint, build, full check | 2 to 3 hours | *pending* |
+| E | README, checklists, this log, pull request, review, merge into `main`, both links into Canvas | 1 to 1.5 hours | *pending* |
+| F | Presentation evidence: "after" screenshots, a recording of the demonstration, the pending sections of the notes, a rehearsal with Asha | 1 to 1.5 hours | *pending* |
+| | **Total** | **About 12 to 17 hours of work before Wednesday, December 9, 11:59 PM** | |
+
+D2 is the phase to cut first if time runs short: the official instructions name no required operations.
+
+#### Wins and trophies
+
+- **The backend arrived on the day it was expected,** complete by Asha's account, with a guide written to the frontend's own questions.
+- **Both collaborator invitations now exist,** each to the right account.
+- **The account question raised on December 5 was answered in one day by asking Asha.**
+- The frontend starts integration from a clean, measured baseline.
+
+#### Challenges
+
+- Three days remain, and no part of the backend has yet run on Windows.
+- Docker is still not installed on George's computer. Every later phase waits on phase A.
+
+#### AI mistakes and corrections
+
+None found in this entry so far. *Add any found during the review of this pull request.*
+
+#### Collaboration between George and Asha
+
+Asha delivered the backend and its documents to George on December 6 and sent the backend invitation. George passed Asha's report into this session and directed the frontend invitation to the account Asha named. *George to add: how the delivery was made, and any conversation about it.*
+
+#### Commits, branches, and pull requests
+
+This entry and the update to `MODULE8_PRESENTATION_NOTES.md` are on a new branch, `docs/backend-received`, in documentation pull request #9 for George's review. It is not merged.
+
+#### Second part: WSL 2 and Docker Desktop installed on Windows
+
+George installed both by hand on George's Windows computer and reported the steps. The AI assistant installed nothing and did not restart the computer. Afterward the installation was checked independently from the development session.
+
+**What George did, as George reported it**
+
+| Step | What happened |
+|---|---|
+| 1 | Installed WSL from an administrator terminal. Version 3.0.5. |
+| 2 | Restarted Windows. |
+| 3 | Confirmed that the default WSL version is 2, and checked for updates. |
+| 4 | Installed Docker Desktop 4.101.0 with `winget`. |
+| 5 | **Error.** In the PowerShell window that was already open, the `docker` command was not recognized. |
+| 6 | **Resolution.** Closed PowerShell and opened it again. The command worked. |
+| 7 | Ran `docker run --rm hello-world` successfully. |
+| 8 | Confirmed that Docker Desktop shows the engine running. |
+
+**Why the error happened.** The installer adds Docker's folder to the list of places Windows searches for commands. A terminal reads that list once, when it opens, so a window that was open during the installation never sees the change. Nothing was wrong with the installation.
+
+**Independent verification, December 6**
+
+| Check | Result |
+|---|---|
+| `docker --version` | Docker version 29.10.1 |
+| `docker compose version` | Docker Compose version v5.8.1 |
+| Engine | Client 29.10.1 and server 29.10.1 answer each other. Linux containers, 64-bit, on the WSL 2 kernel. |
+| `docker run --rm hello-world` | "Hello from Docker! This message shows that your installation appears to be working correctly." |
+| WSL | Version 3.0.5.0. Default version 2. One distribution, `docker-desktop`, running under version 2. |
+| Docker Desktop | 4.101.0, as `winget` lists it |
+| Containers left behind | None. One image: `hello-world`. |
+| Ports 8000, 5432, and 5173 | All free |
+
+**The same error appeared during the verification.** The development session had been open since before the installation, so its first check also reported that `docker` was not recognized. Reloading the search list inside that session, without closing it, made every check pass. George's finding was therefore reproduced a second time, on the same computer, by a different route.
+
+**What this means for the backend README.** If Asha's Windows instructions do not say "open a new terminal after installing Docker", that is a shortcoming to report: a first-time Windows user will hit this error at exactly that point. *To check when the README is read.*
+
+**Not recorded:** how long the installation took, and whether anything else needed a second attempt. *George to add, for section 8 of the presentation notes.*
+
+**Documents brought up to date in this part**
+
+`README.md`, `SUBMISSION_READINESS.md`, `INTEGRATION_TESTING_CHECKLIST.md`, and `BACKEND_INTEGRATION_PROCEDURE.md` now say that the backend has been received, that the frontend invitation was re-sent, and that Docker is installed. `MODULE8_PRESENTATION_NOTES.md` section 8 holds the Windows installation.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The first part of this entry updated the log and the presentation notes, and left four other documents saying the backend had not been received and the invitation had not been re-sent.** The README is the first thing a visitor to the repository reads. | All four updated in this part. When a fact changes, search every document for the old statement, not only the two being edited. This is lesson 65 again, one day after it was written. |
+| 2 | **The verification was run in a session opened before the installation, minutes after George described the error that causes.** The AI did not connect George's report to its own situation, and the first check failed in the same way. | Search list reloaded and the checks repeated. The failure was kept in this record, because it confirms George's finding. |
+
+**Collaboration between George and Asha**
+
+No contact recorded in this part. Both invitations were still pending when it was written: Asha's to George for the backend, and George's to Asha for the frontend.
+
+**Next steps, for George's review before anything is done**
+
+1. George accepts Asha's invitation to the backend repository.
+2. George provides the repository and documentation links, or confirms that the public repository may be read.
+3. Clone the backend into the sister folder `week6-assignment-backend`, beside the frontend folder and never inside it. Nothing in it is changed.
+4. Read the backend README's Windows instructions and follow them exactly as written. Write down every step that has to be guessed.
+5. Start the backend with Docker Compose. Record the time of the first start.
+6. Confirm the documentation page and `http://localhost:8000/openapi.json` answer. Save a dated copy of the specification with the backend commit it came from.
+7. Run the backend's tests as its README describes, and record the result beside Asha's reported 223.
+8. Read the specification and the integration guide. Compare them with the frontend's questions, findings, and checklist.
+9. Write the prioritized integration plan from the actual specification. George reviews it.
+10. Only then: create `feature/backend-integration` from `main` and begin.
+
+#### Status at the end of this entry
+
+- **Backend:** received, by Asha's report complete. Not yet cloned, run, or read on George's computer.
+- **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
+- **Frontend:** `main` at `19b088d`. Baseline 225 results, 209 passed, 0 failed, 16 observations.
+- **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
+- **Integration:** not begun. It starts after the backend runs locally and its specification has been reviewed.
+- **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
+
+#### Lessons from this session (also added to the running list)
+
+- Record a teammate's results as reported until they have been repeated. It is fair to both sides.
+- A question for a person is answered fastest by asking the person.
+- After installing a command-line tool, open a new terminal before deciding it failed.
+
+---
+
 ## Lessons learned
 
 1. **Get the real requirements before planning.** The first plan was built on a guess about the assignment and had to be corrected.
@@ -2372,6 +2574,9 @@ No tests were run. No application code changed in this session or in this pull r
 64. **When two results disagree, read the raw answer before reporting either.** *(Added December 4.)*
 65. **After correcting a fact, search the whole document for the same fact.** A miscount fixed in one section of the presentation notes survived in another. *(Added December 5.)*
 66. **When two records name a person's account differently, ask the person.** The invitation went to one account and the log named another. *(Added December 5.)*
+67. **Record a teammate's results as reported until they have been repeated.** It is fair to both sides, and it tells the audience who ran what, and where. *(Added December 6.)*
+68. **A question for a person is answered fastest by asking the person.** Thirteen days of a wrong invitation ended with one question to Asha. *(Added December 6.)*
+69. **After installing a command-line tool, open a new terminal before deciding it failed.** A terminal reads the list of command folders once, when it opens. Docker was installed correctly and still "not recognized", twice, in two windows that had been open before the installation. *(Added December 6.)*
 
 ---
 
