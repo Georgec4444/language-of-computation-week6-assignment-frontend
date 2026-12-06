@@ -214,6 +214,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `2d3ac3d` | Dec 6, 2026 | `main` | Merge pull request #10 (backend verified on Windows) | Merge commit |
 | `64fbe9b` | Dec 6, 2026 | `docs/integration-plan` | Add the integration plan, built from the backend's actual specification | 4 files. Documentation only. |
 | `412a530` | Dec 6, 2026 | `main` | Merge pull request #11 (integration plan, approved by George) | Merge commit |
+| `95c0765` | Dec 6, 2026 | `docs/integration-stage-1` | Record integration stages 0 and 1; preserve the Mac and Windows test evidence | 10 files. Documentation and evidence only. |
+| `73a1ba9` | Dec 6, 2026 | `feature/backend-integration` | Connect to the backend: stages 0 and 1 of the integration plan | 13 files. **The first code commit of the integration.** Reviewed and approved by George before commit. |
+| `07a3a24` | Dec 6, 2026 | `main` | Merge pull request #12 (stages 0 and 1 recorded) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -230,8 +233,9 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `412a530`, plus uncommitted stage 0 and 1 work | Created December 6 from `main` for the integration. **Nothing committed on it yet:** the stage 0 and 1 changes wait for George's review. |
-| `docs/integration-stage-1` | see pull request #12 | Created December 6 from `main`. Documentation only. |
+| `feature/backend-integration` | `73a1ba9`, plus uncommitted stage 2 work | Created December 6 from `main` for the integration. Stages 0 and 1 committed and pushed after George's review. **Stage 2 is not committed yet:** it waits for George's review. |
+| `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
+| `docs/integration-stage-2` | see pull request #13 | Created December 6 from `main`. Documentation and evidence only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -253,7 +257,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#9](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/9) | Record the arrival of the backend and the Docker installation | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`e570bdd`), with George's approval. Three commits. Documentation only. |
 | [#10](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/10) | Record the backend verified on Windows | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`2d3ac3d`), with George's approval. Documentation only. |
 | [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`412a530`), with George's approval. Merging it was George's approval of the plan. Documentation only. |
-| [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`07a3a24`), with George's approval, after verification. Documentation and evidence only. |
+| [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -2761,13 +2766,126 @@ The two network errors the browser logs during the simulated outage are counted 
 - When a measurement moves and two things changed, run the old code under the new conditions. One extra run tells the causes apart.
 - Wording that was true before a change can become false because of it. Search the interface for statements the change has made untrue.
 
+#### Sixth part: stage 2, real data on every page
+
+George reviewed stages 0 and 1 and approved committing them, approved merging pull request #12 after verification, and asked for stage 2: connect all four pages to the backend, with field mappings, paging, search, loading, empty, and error states, and the wording corrections, without loading the whole catalog into the browser. George also asked for before-and-after screenshots for the presentation.
+
+**Carried over** (15:32 to 15:33)
+
+| Item | Result |
+|---|---|
+| Stages 0 and 1 | Committed as `73a1ba9` on `feature/backend-integration` and pushed. The first code commit of the integration. |
+| Pull request #12 | Contents checked again (10 files, documentation and evidence only, no private details), then merged as `07a3a24`. Local `main` brought up to date. |
+
+**"Before" screenshots, taken first** (15:33). All four pages on the sample data, at 1920 by 940 and at phone size, with the code exactly as committed in `73a1ba9`. Taking them before any page was changed is the only way to get a fair pair.
+
+**Stage 2: what was built** (15:34 to 15:48, about 15 minutes of building and 15 of testing and correcting; the plan estimated 4 hours)
+
+| Page | Reads | What changed |
+|---|---|---|
+| Dashboard | `GET /api/dashboard` | The four cards show the backend's numbers: 10,000 books, 6 members, 8 active loans, 2 overdue. Each adds a detail from the same answer: copies available, active and suspended members, loans due soon, and the server's date. While loading, a dash; if the request fails, an alert with "Try again" and dashes, never a made-up number. |
+| Books | `GET /api/books` | **25 books per request; the browser never holds more than one page of the 10,000.** Previous and Next, "Page 1 of 400", "Showing 1–25 of 10,000 books". The search box sends `q` to the backend 300 milliseconds after typing stops; a newer search cancels an older one; a new search starts again at page 1. ISBN shows ISBN-13, then ISBN-10, then a dash. Years before year 1 show as "1750 BCE", unknown years as "Unknown". |
+| Members | `GET /api/members` | Cards from the backend, in its order (by surname). "Suspended" replaces "Inactive". Overdue loans shown beside active loans. Phone shown when there is one. |
+| Loans | `GET /api/loans` | The four tabs send the backend's `status` filter. **Their counts come from the backend's `counts`, which follow the search text (finding B6).** Overdue loans show the backend's days overdue. "Statuses as of" the server's date. |
+
+**Shared pieces, all new:** `src/api/library.js` (the four read requests, nothing else); `src/hooks/useApiResource.js` (cancels a request that a newer one replaces, keeps the current rows on screen, dimmed, while the next page loads); `src/components/Pagination.jsx` (when Previous or Next is switched off at the first or last page, keyboard focus moves to the other button instead of being lost).
+
+**George's decision on imported books, carried out.** The 10,000 imported books show "Read-only" where Edit and Delete were, and one visible sentence explains why: "Books imported from the Goodbooks-10k catalog are read-only, so they have no Edit or Delete. Books added through the library can be edited."
+
+**Forms.** Saving is still switched off (stage 3), but the forms now have the backend's fields, named as the backend names them: the book form says "Authors"; the member form has first name, last name, email, and phone instead of one "Full name"; **the checkout form has no due-date field any more** and says "14 days after checkout. The library server sets it." (finding B8). The book and member choices in the checkout form are switched off until stage 3, which replaces them with searches, because a list cannot hold 10,000 books.
+
+**Removed from the four pages:** the sample-data notice and the "Sample data / Empty state" switch. The sample data file itself is no longer used by any page; it is deleted at clean-up (stage 4), as the plan says.
+
+**The first real book on screen:** about 15:37 on December 6, in the first screenshot of the connected Books page: "1,000 Places to See Before You Die", the first title of the 10,000 in the backend's order.
+
+**Testing**
+
+| Run | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|
+| Stage 1 (committed) | 236 | 220 | 0 | 16 | 0 |
+| **Stage 2, development server** | **247** | **240** | **0** | **7** | **0** |
+| Stage 2, production build | 235 | 228 | 0 | 7 | 0 |
+
+Lint and build pass. No check that passed before stage 2 fails now.
+
+**The checks were rewritten to ask the backend.** The December 4 rule was that checks read what the page shows instead of naming sample records. Stage 2 goes one step further: for every list check, the script asks the backend the same question the page asks and compares the answers. 79 checks were added and 68 retired (those about the sample data, the preview switch, and Edit buttons on books that are now read-only).
+
+**All nine "needs the backend" observations are now real checks, and all pass:**
+
+| Was an observation | Now checked |
+|---|---|
+| Search for an ISBN typed with a hyphen | Finds what the backend finds (B5) |
+| Search for a publication year | Finds what the backend finds (B5) |
+| Search with words from two fields | Finds what the backend finds (B5) |
+| A year before year 1 in the table and the form | "The Epic of Gilgamesh" shows "1750 BCE"; an unknown year shows "Unknown" (B4) |
+| Loans tab counts while searching | Equal the backend's counts for that search (B6) |
+| Search for a due date | Gives the backend's answer: dates are not searchable, by the backend's design (B5) |
+| Earliest allowed due date | There is no due-date field; the server sets it (B8) |
+| Checkout options in the empty state | Retired with the drop-down lists |
+| Form fields without a name | Every form's field names are compared with the backend's request schema, read from the saved specification |
+
+**Loading and error states, tested without touching the backend.** As in stage 1, the test browser itself holds or refuses the requests: the Books page shows "Loading books…" (announced to screen readers) while its request is held, and "Could not load the catalog. Cannot reach the library server…" with "Try again" when it is refused; "Try again" then loads the catalog. The Dashboard was tested the same way. The five network errors the browser logs during these simulations are counted separately.
+
+**How fast is the 10,000-book catalog?** Measured from inside Microsoft Edge, five times each: a page of 25 books in 14 to 21 milliseconds; page 400 in 23 to 27; a search for "the" (4,791 matches) in 21 to 34; the dashboard in 5 to 8.
+
+**A measurement that misled, and was traced.** The same requests timed with the `curl` command took about 220 milliseconds every time, even the tiny dashboard. Their timing details showed why: `curl` tries the IPv6 address for "localhost" first, where Docker is not listening, and waits about 200 milliseconds before trying 127.0.0.1. Through 127.0.0.1, `curl` measured 5 to 27 milliseconds. The browser does not have the delay. Recorded so that nobody chases it later.
+
+**Observations that changed with real data** (device judgment, not failures): member emails cut off with "…" at 1280 pixels went from 3 of 6 to 6 of 6, because the real fictional addresses are longer than the sample ones. Finding B10 (tooltips on a touch screen) matters more than before.
+
+**Findings**
+
+| Finding | State after stage 2 |
+|---|---|
+| B4, years before year 1 | **Resolved for display.** The edit form's year applies only to books added through the library (stage 3). |
+| B5, search limits | **Resolved** by the backend's search, and checked. |
+| B6, tab counts ignore search | **Resolved**, and checked. |
+| B8, due dates in the past | **Resolved in the form:** there is no date to pick. |
+| B7, B10, A10, B11 | Open: need a real phone. |
+| A9 | Open: needs a decision. |
+| A11 | Partly fixed; needs a real Windows contrast theme. |
+
+**Twelve plus four: 16 of the 22 findings are now resolved. Six remain, none of which needs the backend.**
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| 25 books per page | The backend's default. Small enough to load in about 20 milliseconds, large enough to scroll. |
+| Search sent 300 milliseconds after typing stops | Every keystroke would send a request. A newer search cancels the older one, so answers cannot arrive out of order. |
+| The current rows stay on screen, dimmed, while the next page loads | A list that empties and refills on every page makes the page jump. |
+| Members at 24 per page | Fills rows of two, three, or four cards evenly. With 6 members there is one page today. |
+| The checkout form's choices are switched off, not filled from the backend | The plan builds them as searches in stage 3. Filling them now with a different design would be built twice. |
+| The page and search are not kept in the address bar | Not required. Left as an optional enhancement. |
+| The stage 2 code is **not committed** | As with stage 1, George reviews it in a browser first. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A new check compared the Loans search with the backend's answer for all loans while the page was still on the Returned tab,** left there by the check before it. It reported the page wrong ("BIANCA": backend 2, page 1). The page was right. | The check now returns to the All tab first. Second time in this project that a first failure was the check's fault (see December 4). |
+| 2 | **Two contrast checks measured the wrong element:** one found the switched-off Previous button (inactive controls are exempt from contrast rules), the other looked for the Dashboard's "Not loaded yet" label, which no longer appears once data loads. | Selectors narrowed to the elements the checks were meant for. Both pass. |
+| 3 | **A stage 1 check said "the page still works" by counting sample rows on screen during an outage.** With real data, the right behavior is an alert, not rows. The check, not the page, was out of date. | Rewritten to check the heading, the menu, and the "Cannot reach" alert with "Try again". |
+| 4 | **The big Dashboard numbers were gray,** a style chosen for the old placeholder dashes. Found in the first screenshot of real numbers. | Real numbers in the normal text color; only the dash stays gray. |
+| 5 | **"Showing 1–1 of 1 books".** Found in a screenshot of a one-result search. | "Showing 1 of 1 book". |
+| 6 | **A `curl` timing was nearly reported as the catalog's speed** (above). | Measured again from inside the browser; the cause was found in `curl`'s own timing details. |
+
+**Not done in this part, on purpose:** nothing was committed on the feature branch after `73a1ba9`; no request that changes data was sent (the dashboard counts were identical before and after all testing); the database was not reset or stopped; Asha's repository was not changed (checked: clean at `473c12f`).
+
+**Collaboration.** Both collaborator invitations were still pending at 15:48: Asha's to George for the backend, and George's to Asha for the frontend (it expires December 13). *George to add: when the stage 0 to 2 work was shown to Asha.*
+
+**Lessons from this part (also added to the running list)**
+
+- Take the "before" picture before changing anything. Afterwards it cannot be taken.
+- When the backend answers a question, let the test ask the backend too. A check that works out the answer itself can be wrong in the same way as the page.
+- Before believing a timing, find out what the timer measured.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `412a530`. Stages 0 and 1 built and tested on `feature/backend-integration` (236 results: 220 passed, 0 failed, 16 observations), **not yet committed**, waiting for George's review.
+- **Frontend:** `main` at `07a3a24`. On `feature/backend-integration`: stages 0 and 1 committed (`73a1ba9`); **stage 2 built and tested (247 results: 240 passed, 0 failed, 7 observations), not yet committed,** waiting for George's review.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0 and 1 of `INTEGRATION_PLAN.md` done and tested. The frontend talks to the backend for the first time: the connection indicator reads the real health check. Stage 2 (real data on every page) waits for George's review.
+- **Integration:** stages 0, 1, and 2 of `INTEGRATION_PLAN.md` done and tested. All four pages show the real data, with paging and search for the 10,000 books. **Milestone A ("submittable") is reached once stage 2 is committed.** Stage 3 (operations that change data) waits for George's approval.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -2781,6 +2899,9 @@ The two network errors the browser logs during the simulated outage are counted 
 - Decide what must exist before deciding what would be good to have.
 - When a measurement moves and two things changed, run the old code under the new conditions.
 - Search the interface for statements a change has made untrue.
+- Take the "before" picture before changing anything.
+- When the backend answers a question, let the test ask the backend too.
+- Before believing a timing, find out what the timer measured.
 
 ---
 
@@ -2861,6 +2982,9 @@ The two network errors the browser logs during the simulated outage are counted 
 73. **Decide what must exist before deciding what would be good to have, and commit the first before starting the second.** The integration plan has a "submittable" milestone before any operation that changes data. *(Added December 6.)*
 74. **When a measurement moves and two things changed, run the old code under the new conditions.** On December 6 the code and the browser both changed; the unchanged code in the new browser showed the browser was the cause. *(Added December 6.)*
 75. **Search the interface for statements a change has made untrue.** Connecting the indicator made "the backend is not connected" false in three other places. *(Added December 6.)*
+76. **Take the "before" picture before changing anything.** The before-and-after pair for the presentation was taken first on December 6; afterwards it could not have been. *(Added December 6.)*
+77. **When the backend answers a question, let the test ask the backend too.** A check that works out the answer itself can be wrong in the same way as the page. *(Added December 6.)*
+78. **Before believing a timing, find out what the timer measured.** 220 milliseconds per request was `curl` waiting on IPv6; the browser took 5 to 34. *(Added December 6.)*
 
 ---
 

@@ -34,6 +34,12 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `23-high-contrast-loans-selected-tab-unclear.png` | Emulated high-contrast mode: the selected tab cannot be told apart | A finding still open (A11) |
 | `30-books-320px-before-fixes-nov30.png`, `31-books-320px-after-fixes.png` | Books on a 320px screen before and after the fixes | Before and after |
 | `40-backend-connected-1440.png` | December 6: the first contact with the real backend. The indicator reads the health check: "Backend connected · 10,000 books" | The two halves meeting |
+| `50` to `53-before-*-sample-data-1920x940.png` | December 6, stage 2: the four pages on the sample data, taken before any page was changed | **Before and after: the main pair** |
+| `54` to `57-after-*-real-data-1920x940.png` | The same four pages on Asha's backend, same size, same browser | **Before and after: the main pair** |
+| `60` to `63-before-*-phone.png`, `64` to `67-after-*-phone.png` | The same pair at phone size | Before and after |
+| `70-books-bce-year-1440.png` | "The Epic of Gilgamesh", 1750 BCE | Finding B4 resolved |
+| `71-books-loading-1440.png`, `72-books-error-simulated-1440.png` | Loading, and "Cannot reach the library server" with Try again (simulated in the test browser) | Error handling |
+| `73-loans-checkout-no-due-date-1440.png` | The checkout form: the due date is the server's | Finding B8 resolved |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 

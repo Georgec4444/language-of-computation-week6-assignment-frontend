@@ -204,17 +204,17 @@ These were found in the interface test on November 30, 2026, before any backend 
 
 Twelve were fixed and re-tested the same day, in three rounds: B1, B2, A1, A2, then B3, A3, A4, A5, then A6, A7, A8, B9. They stay on this list, ticked, so they are re-checked after integration.
 
-Eight remain open. None of them can be settled by a script alone, so each is marked with what it is waiting for: **the backend**, **a real device**, or **human judgment**.
+Eight remained open on November 30. **On December 6 the four that needed the backend (B4, B5, B6, B8) were resolved and checked.** Six remain open, counting the two found on December 4; none of them needs the backend.
 
 **Bugs and usability**
 - [x] **B1.** The add/edit form opens out of view when the screen is 1520px wide or narrower and the page is scrolled down. *Fixed November 30: the form now scrolls into view and takes keyboard focus. Re-tested on all three pages at 1280px and on two at 375px.*
 - [x] **B2.** Moving to another page keeps the previous page's scroll position. *Fixed November 30: a newly opened page starts at the top.*
 - [x] **B3.** The Books table scrolls sideways inside its frame at some tablet and small-laptop widths. The Loans table does the same in a narrower range. *Fixed November 30: tables switch to cards based on the width of the table's own frame. Re-tested at 13 window widths from 721px to 1366px. Trade-off: with the sidebar visible, windows between about 901px and 1093px wide show cards, not a table. Re-check with real data, because longer real titles or extra columns change how much width a table needs.*
-- [ ] **B4.** *(Needs the backend.)* A book's year displays differently in the table and in the edit form for years before year 1. The fix depends on how the backend stores and returns years.
-- [ ] **B5.** *(Needs the backend.)* Search limits: an ISBN typed with hyphens finds nothing; words from two different fields cannot be combined; years and dates are not searchable. The fix depends on whether the backend does the searching.
-- [ ] **B6.** *(Needs the backend.)* The Loans tab counts ignore the search text. The fix depends on where counts come from.
+- [x] **B4.** A book's year displays differently in the table and in the edit form for years before year 1. *Resolved December 6 (stage 2): the backend sends a whole number, negative for BCE; the table shows "1750 BCE" and "Unknown". Checked against the running backend. The edit form's year applies only to books added through the library (stage 3).*
+- [x] **B5.** Search limits. *Resolved December 6 (stage 2): the backend searches. ISBNs with hyphens, years, and words from two fields all find what the backend finds; checked. Dates are not searchable, by the backend's design.*
+- [x] **B6.** The Loans tab counts ignore the search text. *Resolved December 6 (stage 2): the counts are the backend's, which follow the search; checked for three searches.*
 - [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped.
-- [ ] **B8.** *(Needs the backend.)* The checkout form allows a due date in the past. The loan rules come from the backend.
+- [x] **B8.** The checkout form allows a due date in the past. *Resolved December 6 (stage 2): the form has no due-date field; the server sets 14 days.*
 - [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
 - [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested.
 
