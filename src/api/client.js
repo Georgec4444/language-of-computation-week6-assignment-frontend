@@ -26,13 +26,26 @@ export class ApiError extends Error {
   }
 }
 
+// Builds "?a=1&b=x" from an object, leaving out empty values, so that an
+// empty search box sends no q at all.
+function queryString(query) {
+  if (!query) return ''
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) {
+    if (value === undefined || value === null || value === '') continue
+    params.set(name, String(value))
+  }
+  const text = params.toString()
+  return text ? `?${text}` : ''
+}
+
 // Sends one request and returns the parsed JSON body (or null for 204).
 //
-// options.signal lets the caller cancel a request that a newer one has
-// replaced; a cancelled request rejects with the browser's AbortError, which
-// callers ignore. options.timeoutMs turns a request that hangs into an
-// ApiError instead of a page that waits forever.
-export async function apiRequest(path, { method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+// options.query becomes the query string. options.signal lets the caller
+// cancel a request that a newer one has replaced; a cancelled request rejects
+// with the browser's AbortError, which callers ignore. options.timeoutMs turns
+// a request that hangs into an ApiError instead of a page that waits forever.
+export async function apiRequest(path, { method = 'GET', query, body, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const headers = { Accept: 'application/json' }
   let payload
   if (body !== undefined) {
@@ -54,7 +67,7 @@ export async function apiRequest(path, { method = 'GET', body, signal, timeoutMs
 
   let response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { method, headers, body: payload, signal: controller.signal })
+    response = await fetch(`${API_BASE_URL}${path}${queryString(query)}`, { method, headers, body: payload, signal: controller.signal })
   } catch (err) {
     if (timedOut) {
       throw new ApiError({

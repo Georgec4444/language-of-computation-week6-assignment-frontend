@@ -1,17 +1,24 @@
 import { useState } from 'react'
+import { listLoans } from '../api/library'
 import DataTable from '../components/DataTable'
 import DisabledAction, { DisabledActionsNote } from '../components/DisabledAction'
 import EmptyState from '../components/EmptyState'
+import ErrorMessage from '../components/ErrorMessage'
 import FormPanel, { FormField } from '../components/FormPanel'
 import Icon from '../components/Icon'
+import LoadingIndicator from '../components/LoadingIndicator'
 import PageHeader from '../components/PageHeader'
-import { PreviewToggle, SampleDataBanner } from '../components/PreviewControls'
+import Pagination from '../components/Pagination'
 import SearchInput from '../components/SearchInput'
 import StatusBadge from '../components/StatusBadge'
-import { sampleBooks, sampleLoans, sampleMembers } from '../data/sampleData'
+import { useApiResource, useSearchPaging } from '../hooks/useApiResource'
 import { usePageTitle } from '../hooks/usePageTitle'
-import { formatDate, matchesQuery } from '../utils/format'
+import { describeRange, formatDate } from '../utils/format'
 
+const PAGE_SIZE = 25
+
+// The four statuses the backend computes (docs/openapi-473c12f.json, Loan.status).
+// The browser never works a status out for itself.
 const STATUS = {
   on_loan: { label: 'On loan', tone: 'brand' },
   due_soon: { label: 'Due soon', tone: 'warning' },
@@ -19,6 +26,8 @@ const STATUS = {
   returned: { label: 'Returned', tone: 'success' },
 }
 
+// Each tab is a value of the backend's `status` filter, and its count is the
+// matching field of the response's `counts`, which follows the search text.
 const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'active', label: 'Checked out' },
@@ -26,64 +35,45 @@ const FILTERS = [
   { value: 'returned', label: 'Returned' },
 ]
 
-function matchesFilter(loan, filter) {
-  if (filter === 'all') return true
-  if (filter === 'active') return loan.status !== 'returned'
-  return loan.status === filter
-}
-
-function CheckoutForm({ showOptions, onClose }) {
-  const [values, setValues] = useState({ book: '', member: '', due: '' })
-  const update = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
-  const books = showOptions ? sampleBooks.filter((b) => b.available > 0) : []
-  const members = showOptions ? sampleMembers.filter((m) => m.status === 'active') : []
-
+// Checkout sends only book_id and member_id; the server sets the dates
+// (finding B8). Choosing the book and the member by search is built in stage 3,
+// when checkout is switched on.
+function CheckoutForm({ onClose }) {
   return (
-    <FormPanel
-      title="New checkout"
-      subtitle="Lend a book to a member."
-      submitLabel="Check out book"
-      onClose={onClose}
-    >
-      <FormField label="Book" id="loan-book">
-        <select id="loan-book" className="input" value={values.book} onChange={update('book')}>
-          <option value="">Select a book…</option>
-          {books.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.title}
-            </option>
-          ))}
-        </select>
+    <FormPanel title="New checkout" subtitle="Lend a book to a member." submitLabel="Check out book" onClose={onClose}>
+      <FormField label="Book" id="loan-book" hint="Search for the book by title, author, or ISBN.">
+        <input id="loan-book" name="book_id" type="search" className="input" disabled placeholder="Book search is not available yet" />
       </FormField>
-      <FormField label="Member" id="loan-member">
-        <select id="loan-member" className="input" value={values.member} onChange={update('member')}>
-          <option value="">Select a member…</option>
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
+      <FormField label="Member" id="loan-member" hint="Search for an active member by name or email.">
+        <input id="loan-member" name="member_id" type="search" className="input" disabled placeholder="Member search is not available yet" />
       </FormField>
-      <FormField label="Due date" id="loan-due">
-        <input id="loan-due" type="date" className="input" value={values.due} onChange={update('due')} />
-      </FormField>
+      <div className="field">
+        <p className="field__label">Due date</p>
+        <p className="field__static" id="loan-due-rule">
+          14 days after checkout. The library server sets it.
+        </p>
+      </div>
     </FormPanel>
   )
 }
 
 function LoansPage() {
   usePageTitle('Loans')
-  const [mode, setMode] = useState('sample')
-  const [query, setQuery] = useState('')
+  const { query, setQuery, settledQuery } = useSearchPaging()
   const [filter, setFilter] = useState('all')
+  // The page belongs to one search and one tab; changing either starts at page 1.
+  const [paging, setPaging] = useState({ key: '', page: 1 })
+  const pagingKey = `${settledQuery}|${filter}`
+  const page = paging.key === pagingKey ? paging.page : 1
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
-  const loans = mode === 'sample' ? sampleLoans : []
-  const visible = loans.filter(
-    (l) => matchesFilter(l, filter) && matchesQuery(query, l.bookTitle, l.memberName),
+  const params = { status: filter, q: settledQuery, page, page_size: PAGE_SIZE }
+  const { data, error, loading, reload } = useApiResource(
+    (signal) => listLoans(params, { signal }),
+    JSON.stringify(params),
   )
-  const countFor = (value) => loans.filter((l) => matchesFilter(l, value)).length
+  const loans = data?.items ?? []
+  const counts = data?.counts
 
   const columns = [
     {
@@ -91,24 +81,33 @@ function LoansPage() {
       header: 'Book',
       render: (l) => (
         <div className="cell-primary">
-          <span className="cell-primary__title">{l.bookTitle}</span>
-          <span className="cell-primary__sub">{l.memberName}</span>
+          <span className="cell-primary__title">{l.book.title}</span>
+          <span className="cell-primary__sub">{l.member.full_name}</span>
         </div>
       ),
     },
-    { key: 'checkedOut', header: 'Checked out', render: (l) => formatDate(l.checkedOut) },
+    { key: 'checkedOut', header: 'Checked out', render: (l) => formatDate(l.checked_out_on) },
     {
       key: 'due',
       header: 'Due',
-      render: (l) => (
-        <span className={l.status === 'overdue' ? 'text-danger' : undefined}>{formatDate(l.due)}</span>
-      ),
+      render: (l) =>
+        l.status === 'overdue' ? (
+          <span className="text-danger">
+            {formatDate(l.due_on)}
+            <span className="cell-note"> · {l.days_overdue} {l.days_overdue === 1 ? 'day' : 'days'} overdue</span>
+          </span>
+        ) : (
+          formatDate(l.due_on)
+        ),
     },
-    { key: 'returned', header: 'Returned', render: (l) => formatDate(l.returned) },
+    { key: 'returned', header: 'Returned', render: (l) => formatDate(l.returned_on) },
     {
       key: 'status',
       header: 'Status',
-      render: (l) => <StatusBadge tone={STATUS[l.status].tone}>{STATUS[l.status].label}</StatusBadge>,
+      render: (l) => {
+        const s = STATUS[l.status] ?? { label: l.status, tone: 'neutral' }
+        return <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+      },
     },
     {
       key: 'actions',
@@ -118,14 +117,43 @@ function LoansPage() {
         l.status === 'returned' ? (
           <span className="text-muted">—</span>
         ) : (
-          <DisabledAction
-            icon="returnBox"
-            label="Mark returned"
-            subject={`${l.bookTitle}, ${l.memberName}`}
-          />
+          <DisabledAction icon="returnBox" label="Mark returned" subject={`${l.book.title}, ${l.member.full_name}`} />
         ),
     },
   ]
+
+  let body
+  if (error) {
+    body = <ErrorMessage title="Could not load loans" message={error.message} onRetry={reload} />
+  } else if (!data) {
+    body = <LoadingIndicator label="Loading loans…" />
+  } else if (data.total === 0) {
+    body =
+      counts?.all === 0 && !settledQuery ? (
+        <EmptyState icon="loan" title="No loans to show" message="No books have been checked out yet." />
+      ) : (
+        <EmptyState icon="search" title="No matching loans" message="No loans match the current search and filter." />
+      )
+  } else {
+    body = (
+      <div className={`list-region ${loading ? 'is-refreshing' : ''}`} aria-busy={loading}>
+        <DataTable columns={columns} rows={loans} getRowKey={(l) => l.loan_id} caption="Loans" />
+        <div className="list-footer">
+          <p className="table-footnote" aria-live="polite">
+            {describeRange({ page: data.page, pageSize: data.page_size, shown: loans.length, total: data.total, noun: 'loans' })}
+            {data.as_of && <span className="table-footnote__muted"> · Statuses as of {formatDate(data.as_of)}</span>}
+          </p>
+          <Pagination
+            page={data.page}
+            totalPages={data.total_pages}
+            onChange={(next) => setPaging({ key: pagingKey, page: next })}
+            label="Loan list pages"
+          />
+        </div>
+        {loans.some((l) => l.status !== 'returned') && <DisabledActionsNote action="Mark returned" />}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -147,9 +175,9 @@ function LoansPage() {
               label="Search loans"
               value={query}
               onChange={setQuery}
-              placeholder="Search by book or member"
+              placeholder="Search by book, author, or member"
             />
-            <PreviewToggle mode={mode} onChange={setMode} />
+            {loading && data && <span className="toolbar__status">Updating…</span>}
           </div>
 
           <div className="tabs" role="group" aria-label="Filter loans by status">
@@ -162,43 +190,15 @@ function LoansPage() {
                 onClick={() => setFilter(f.value)}
               >
                 {f.label}
-                <span className="tabs__count">{countFor(f.value)}</span>
+                <span className="tabs__count">{counts ? counts[f.value] : '–'}</span>
               </button>
             ))}
           </div>
 
-          {mode === 'sample' && <SampleDataBanner />}
-
-          {loans.length === 0 ? (
-            <EmptyState
-              icon="loan"
-              title="No loans to show"
-              message="Checkouts, due dates, and returns will appear here once the frontend is connected to the library backend."
-            />
-          ) : visible.length === 0 ? (
-            <EmptyState
-              icon="search"
-              title="No matching loans"
-              message="No loans match the current search and filter."
-            />
-          ) : (
-            <>
-              <DataTable columns={columns} rows={visible} caption="Loans" />
-              <div className="list-footer">
-                <p className="table-footnote">
-                  Showing {visible.length} of {loans.length} sample loans
-                </p>
-                {visible.some((l) => l.status !== 'returned') && (
-                  <DisabledActionsNote action="Mark returned" />
-                )}
-              </div>
-            </>
-          )}
+          {body}
         </section>
 
-        {checkoutOpen && (
-          <CheckoutForm showOptions={mode === 'sample'} onClose={() => setCheckoutOpen(false)} />
-        )}
+        {checkoutOpen && <CheckoutForm onClose={() => setCheckoutOpen(false)} />}
       </div>
     </>
   )

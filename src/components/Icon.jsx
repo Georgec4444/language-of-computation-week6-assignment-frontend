@@ -17,6 +17,7 @@ const PATHS = {
   check: 'M20 6L9 17l-5-5',
   circle: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
   arrowRight: 'M5 12h14 M12 5l7 7-7 7',
+  arrowLeft: 'M19 12H5 M12 19l-7-7 7-7',
   returnBox: 'M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
 }
 
