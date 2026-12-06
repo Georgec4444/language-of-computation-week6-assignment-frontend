@@ -466,9 +466,9 @@ try {
     const details = await ev(`return T.qa('.stat-card__detail').map(e=>e.textContent.trim())`)
     expect('dashboard', 'each card adds a detail from the same answer (copies available, active and suspended, due soon, as-of date)', details.length === 4 && details[0] === `${fmtN(dash.books.available_copies)} of ${fmtN(dash.books.copies)} copies available` && details[1] === `${fmtN(dash.members.active)} active, ${fmtN(dash.members.suspended)} suspended` && details[2] === `${fmtN(dash.loans.due_soon)} due soon`, details)
     expect('dashboard', '3 section cards', d.cards === 3)
-    expect('dashboard', 'checklist: 5 done, 1 pending (pages show real data; changes not yet sent)', d.checklist.filter((c) => c.done).length === 5 && d.checklist.length === 6)
-    const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
-    expect('dashboard', 'every checklist item says in text whether it is done', sr === d.checklist.length, `${sr} of ${d.checklist.length} items`)
+    const temp = await ev(`return {checklist:T.qa('.checklist li').length,progress:!!T.q('[role=progressbar]'),preview:/Frontend preview/.test(document.body.innerText),footer:T.q('.sidebar__footer')?.innerText.replace(/\\s+/g,' ').trim()||null}`)
+    expect('dashboard', 'the temporary integration checklist and progress bar are gone, and so is the "Frontend preview" label', temp.checklist === 0 && !temp.progress && !temp.preview, temp)
+    expect('dashboard', 'the sidebar credits the book data and its license (goodbooks-10k, CC BY-SA 4.0)', temp.footer === 'Book data: goodbooks-10k Zygmunt Zając, CC BY-SA 4.0', temp.footer)
 
     // Dashboard layout on a wide desktop (the section starts at 1440x900).
     const box = `e=>{const r=e.getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}}`
@@ -478,26 +478,8 @@ try {
     const lefts = new Set(lay.cards.map((c) => c.l)).size
     const tops = new Set(lay.cards.map((c) => c.t)).size
     const sameSize = lay.cards.every((c) => Math.abs(c.w - lay.cards[0].w) <= 1 && Math.abs(c.h - lay.cards[0].h) <= 1)
-    expect('dashboard', '1440px: the four lower cards form a two-by-two grid of equal size', lay.cards.length === 4 && lefts === 2 && tops === 2 && sameSize, lay.cards)
+    expect('dashboard', '1440px: the three section cards sit in one row, of equal size', lay.cards.length === 3 && lefts === 3 && tops === 1 && sameSize, lay.cards)
 
-    // The progress bar must show exactly what the checklist shows, never more.
-    const pr = await ev(`const bar=T.q('[role=progressbar]'); if(!bar) return null; const items=T.qa('.checklist li'); const done=items.filter(li=>li.classList.contains('is-done')).length; const fill=bar.firstElementChild.getBoundingClientRect().width/bar.getBoundingClientRect().width; return {now:+bar.getAttribute('aria-valuenow'),max:+bar.getAttribute('aria-valuemax'),text:bar.getAttribute('aria-valuetext'),checklistDone:done,checklistTotal:items.length,fillShare:+fill.toFixed(3),named:!!bar.getAttribute('aria-labelledby')}`)
-    expect(
-      'dashboard',
-      'the progress bar matches the checklist: completed steps out of total steps',
-      !!pr && pr.now === pr.checklistDone && pr.max === pr.checklistTotal && Math.abs(pr.fillShare - pr.checklistDone / pr.checklistTotal) < 0.02 && pr.named,
-      pr || 'no progress bar found',
-    )
-
-    // Integration progress card: header and summary row layout.
-    const pc = await ev(`const c=T.q('.progress-card'); if(!c) return null; const b=e=>e.getBoundingClientRect(); const ic=b(c.querySelector('.section-card__icon')), h=b(c.querySelector('h2')), pct=b(c.querySelector('.progress__percent')), txt=b(c.querySelector('.progress__text')), bar=b(c.querySelector('.progress__track')); return {headingRightOfIcon:h.left>=ic.right, sameRow:Math.abs((ic.top+ic.height/2)-(h.top+h.height/2))<ic.height/2, percentAboveBar:pct.bottom<=bar.top+1, pxFromBarRightEdge:Math.round(bar.right-pct.right), pxBetweenTextAndPercent:Math.round(pct.left-txt.right), textAboveBar:txt.bottom<=bar.top+1}`)
-    expect('dashboard', 'Integration progress: the icon and heading sit side by side on one row', !!pc && pc.headingRightOfIcon && pc.sameRow, pc || 'no progress card')
-    expect(
-      'dashboard',
-      'Integration progress: the percentage is at the far right, directly above the bar, clear of the completion text',
-      !!pc && pc.percentAboveBar && pc.textAboveBar && Math.abs(pc.pxFromBarRightEdge) <= 2 && pc.pxBetweenTextAndPercent >= 24,
-      pc || 'no progress card',
-    )
 
     // The Dashboard when its summary cannot be loaded (simulated in the test browser).
     await send('Fetch.enable', { patterns: [{ urlPattern: `${API}/api/dashboard*` }] })
@@ -522,7 +504,7 @@ try {
     await vp(1920, 940)
     await goto('/')
     const fit = await ev(`const cards=[...T.qa('.stat-card'),...T.qa('.dashboard__grid > *')]; const bottom=Math.max(...cards.map(e=>e.getBoundingClientRect().bottom)); const top=Math.min(...cards.map(e=>e.getBoundingClientRect().top)); return {cards:cards.length,lowestCardBottom:Math.round(bottom),highestCardTop:Math.round(top),screenHeight:window.innerHeight,pageHeight:document.documentElement.scrollHeight,scrollY:window.scrollY}`)
-    expect('dashboard', '1920x940: all eight cards are fully visible without scrolling', fit.cards === 8 && fit.highestCardTop >= 0 && fit.lowestCardBottom <= fit.screenHeight && fit.pageHeight <= fit.screenHeight, fit)
+    expect('dashboard', '1920x940: all seven cards are fully visible without scrolling', fit.cards === 7 && fit.highestCardTop >= 0 && fit.lowestCardBottom <= fit.screenHeight && fit.pageHeight <= fit.screenHeight, fit)
     await shot('dashboard-1920x940')
 
     await vp(1920, 1080)
@@ -882,6 +864,16 @@ try {
       await sleep(200)
       note(M, `emails cut off with "..." at ${w}px`, `${await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`)} of ${total}`, 'device')
     }
+    // Nothing inside a card may stick out of it (found December 6, stage 4:
+    // three actions did not fit a 260px card).
+    const spill = []
+    for (const w of [1920, 1440, 1280, 1024, 375, 320]) {
+      await vp(w, 900)
+      await sleep(200)
+      const out = await ev(`return T.qa('.member-card').flatMap(c=>{const r=c.getBoundingClientRect(); return [...c.querySelectorAll('button,.badge,.member-card__name')].filter(e=>{const b=e.getBoundingClientRect(); return b.left<r.left-0.5||b.right>r.right+0.5}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,24))})`)
+      if (out.length) spill.push(`${w}px: ${out.join('; ')}`)
+    }
+    expect(M, 'at every width from 320 to 1920 pixels, every button, badge, and name stays inside its member card', spill.length === 0, spill.join(' | ') || 'none outside')
     await vp(1440, 900)
     note(M, 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`), 'human')
   })
@@ -1674,7 +1666,7 @@ try {
     expect('a11y', 'the first Tab stop is a visible "skip to main content" link that moves focus to the main content', sk.isSkip && sk.visible && skAfter.focusInMain && skAfter.path === '/books', { firstTabStop: sk, afterEnter: skAfter })
     // Colour contrast
     const pairs = {
-      '/': ['.stat-card__detail', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.checklist li:not(.is-done)', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
+      '/': ['.stat-card__detail', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
       '/books': ['.data-table th', '.cell-primary__sub', '.table-footnote', '.badge--success', '.read-only-label', '.disabled-note', '.pagination__status', '.pagination .btn--secondary:not(:disabled)', '.btn--primary', '.data-table td.mono'],
       '/members': ['.member-card__email', '.member-card__meta dt', '.btn--ghost:not([aria-disabled])', '.badge--warning', '.text-danger'],
       '/loans': ['.badge--danger', '.badge--warning', '.badge--brand', '.text-danger', '.tabs__tab[aria-pressed=false]', '.tabs__tab[aria-pressed=true]', '.tabs__count'],
@@ -1730,80 +1722,44 @@ try {
     expect('a11y', 'high-contrast mode (emulated): the selected Loans tab is underlined in a different color from the other tabs', hc.emulated && !!hc.selected && hc.others.length > 0 && !hc.others.includes(hc.selected), hc)
   })
 
-  // ------------------------------------------------------------ REUSABLE PIECES
-  // Loading indicator, error message, and delete confirmation, shown on a
-  // development-only preview page. That page is left out of the production
-  // build on purpose, so these checks are skipped there.
-  await section('components', async () => {
+  // ------------------------------------------------------------ CLEAN-UP (stage 4)
+  await section('cleanup', async () => {
     await vp(1440, 900)
     await goto('/preview/components')
-    let h1 = null
-    for (let i = 0; i < 30; i++) {
-      h1 = await ev(`return T.h1()`)
-      if (h1 === 'Component preview') break
-      await sleep(100)
+    const pv = await ev(`return {h1:T.h1(),empty:T.empty()}`)
+    expect('cleanup', 'the development-only preview page no longer exists: its address shows "Page not found"', pv.empty === 'Page not found', pv)
+    const words = []
+    for (const p of ['/', '/books', '/members', '/loans']) {
+      await goto(p)
+      const t = await ev(`return document.body.innerText`)
+      for (const w of ['Sample data', 'sample data', 'Frontend preview', 'not available yet', 'Awaiting backend', 'Backend not connected', 'Not loaded yet']) if (t.includes(w)) words.push(`${p}: "${w}"`)
     }
-    if (h1 !== 'Component preview') {
-      skipped.push('The component preview page is not in this build (expected for a production build), so its checks were not run.')
-      return
-    }
-    const C = 'components'
-    const page = await ev(`return {notice:T.q('.notice--gold')?.textContent||'',inNav:T.qa('.nav__link').some(a=>/preview/i.test(a.getAttribute('href')||'')),title:document.title,levels:T.qa('h1,h2,h3,h4').map(h=>+h.tagName[1])}`)
-    expect(C, 'the preview page says it is for development review only and is not linked from the menu', /development review only/i.test(page.notice) && /not part of the application/i.test(page.notice) && !page.inNav, page)
-    expect(C, 'the preview page has one main heading and no skipped heading levels', page.levels.filter((l) => l === 1).length === 1 && !page.levels.some((l, i) => i > 0 && l > page.levels[i - 1] + 1), page.levels.join(','))
+    expect('cleanup', 'no page shows any wording from before the integration (sample data, preview, "not available yet", "not connected")', words.length === 0, words.join(', ') || 'none found')
+  })
 
-    const loading = await ev(`const e=T.q('.loading'); return e?{role:e.getAttribute('role'),text:e.textContent.trim(),spinnerHidden:e.querySelector('.loading__spinner')?.getAttribute('aria-hidden'),spinning:getComputedStyle(e.querySelector('.loading__spinner')).animationName}:null`)
-    expect(C, 'loading indicator: announced as a status, with words as well as a spinner', !!loading && loading.role === 'status' && loading.text.length > 0 && loading.spinnerHidden === 'true' && loading.spinning !== 'none', loading)
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
-    const still = await ev(`return {animation:getComputedStyle(T.q('.loading__spinner')).animationName,text:T.q('.loading').textContent.trim()}`)
-    await send('Emulation.setEmulatedMedia', { features: [] })
-    expect(C, 'loading indicator: with reduced motion (emulated) the spinner stops and the words remain', still.animation === 'none' && still.text.length > 0, still)
-
-    const err0 = await ev(`const e=T.q('.error-message'); return e?{role:e.getAttribute('role'),title:e.querySelector('.error-message__title')?.textContent||'',retry:e.querySelector('button')?.textContent.trim()||null,count:T.q('#retry-count').textContent}:null`)
-    await ev(`T.q('.error-message button').click(); await T.tick()`)
-    const err1 = await ev(`return T.q('#retry-count').textContent`)
-    expect(C, 'error message: announced as an alert, with a title and a working "Try again" button', !!err0 && err0.role === 'alert' && err0.title.length > 0 && err0.retry === 'Try again' && /0 times/.test(err0.count) && /1 time\b/.test(err1), { ...err0, afterOneClick: err1 })
-
-    const dlg = `T.q('dialog.confirm-dialog')`
-    const closedAtStart = await ev(`return ${dlg}.open`)
-    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150)`)
-    const open = await ev(`const d=${dlg}; const t=document.getElementById(d.getAttribute('aria-labelledby')); return {open:d.open,modal:d.matches(':modal'),named:(t?.textContent||'').length>0,described:!!document.getElementById(d.getAttribute('aria-describedby')),focus:(document.activeElement.textContent||'').trim(),focusInside:d.contains(document.activeElement),buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
-    expect(C, 'delete confirmation: closed until asked for, then opens as a named modal dialog', closedAtStart === false && open.open && open.modal && open.named && open.described, { closedAtStart, ...open })
-    expect(C, 'delete confirmation: keyboard focus starts on Cancel, not on Delete', open.focusInside && open.focus === 'Cancel' && open.buttons.join() === 'Cancel,Delete', open)
-    // After the last button, a browser's own modal dialog lets Tab move on to
-    // the browser's toolbar and then back into the dialog. What must never
-    // happen is focus landing on the page behind the dialog.
-    const stops = []
-    for (let i = 0; i < 6; i++) {
-      await key('Tab', 9)
-      stops.push(await ev(`const a=document.activeElement; const d=${dlg}; return d.contains(a)?'dialog: '+(a.textContent||'').trim():(a===document.body||a===document.documentElement?'browser (outside the page)':'PAGE BEHIND: '+T.ae())`))
-    }
-    expect(C, 'delete confirmation: while it is open, the Tab key never reaches the page behind it', stops.every((s) => !s.startsWith('PAGE BEHIND')) && stops.some((s) => s === 'dialog: Cancel') && stops.some((s) => s === 'dialog: Delete'), stops.join(' -> '))
-    const colors = []
-    for (const s of ['.confirm-dialog .btn--danger', '.confirm-dialog .btn--secondary', '.confirm-dialog__title', '.confirm-dialog__message', '.error-message__title', '.error-message__text', '.loading__label', '.preview-result']) {
-      const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
-      colors.push({ s, ratio: c ? c.ratio : null, ok: !!c && c.ratio >= 4.5 })
-    }
-    expect(C, 'loading, error, and confirmation text all meet the 4.5:1 contrast guideline', colors.every((c) => c.ok), colors.map((c) => `${c.s} ${c.ratio}:1`).join(' | '))
-    await key('Escape', 27)
-    const esc = await ev(`await T.tick(150); return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
-    expect(C, 'delete confirmation: Escape cancels, closes the dialog, and returns focus to the button that opened it', esc.open === false && /cancelled/i.test(esc.outcome) && esc.focus === 'Show delete confirmation', esc)
-    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150); [...${dlg}.querySelectorAll('button')].find(b=>b.textContent.trim()==='Delete').click(); await T.tick(150)`)
-    const yes = await ev(`return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
-    expect(C, 'delete confirmation: Delete reports the choice, closes the dialog, and returns focus', yes.open === false && /confirmed/i.test(yes.outcome) && yes.focus === 'Show delete confirmation', yes)
-
-    await vp(375, 667)
-    await goto('/preview/components')
-    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
-    await ev(`const b=T.btn('Show delete confirmation'); b.scrollIntoView({block:'center'}); b.click(); await T.tick(150)`)
-    const small = await ev(`const r=${dlg}.getBoundingClientRect(); return {overflow:T.overflow(),dialogLeft:Math.round(r.left),dialogRight:Math.round(r.right),dialogTop:Math.round(r.top),dialogBottom:Math.round(r.bottom),screen:[window.innerWidth,window.innerHeight]}`)
-    expect(C, '375px: the preview page does not scroll sideways and the dialog fits on the screen', small.overflow <= 0 && small.dialogLeft >= 0 && small.dialogRight <= small.screen[0] && small.dialogTop >= 0 && small.dialogBottom <= small.screen[1], small)
-    await shot('confirm-dialog-375')
-    await key('Escape', 27)
-    await vp(1440, 900)
-    await goto('/preview/components')
-    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
-    await shot('component-preview-1440')
+  // ------------------------------------------------------------ DATABASE INTEGRITY (reads only)
+  // The backend's own totals must agree with each other, and with its lists.
+  await section('integrity', async () => {
+    const I = 'integrity'
+    const fetchJson = async (path) => (await fetch(API + path)).json()
+    const d = await fetchJson('/api/dashboard')
+    const L = d.loans
+    expect(I, 'loans: all = out + returned, and out = on loan + due soon + overdue', L.all === L.active + L.returned && L.active === L.on_loan + L.due_soon + L.overdue, L)
+    expect(I, 'copies: every copy not on the shelf is out on a loan (copies - available = loans out)', d.books.copies - d.books.available_copies === L.active, { copies: d.books.copies, available: d.books.available_copies, loansOut: L.active })
+    expect(I, 'members: total = active + suspended', d.members.total === d.members.active + d.members.suspended, d.members)
+    const lists = { books: (await fetchJson('/api/books?page_size=1')).total, members: (await fetchJson('/api/members?page_size=1')).total, loans: (await fetchJson('/api/loans?status=all&page_size=1')).total, health: (await fetchJson('/api/health')).books }
+    expect(I, 'the lists and the health check agree with the dashboard totals', lists.books === d.books.titles && lists.health === d.books.titles && lists.members === d.members.total && lists.loans === L.all, { lists, dashboard: { books: d.books.titles, members: d.members.total, loans: L.all } })
+    const counts = (await fetchJson('/api/loans?page_size=1')).counts
+    expect(I, 'the loans list\'s tab counts equal the dashboard\'s loan counts', JSON.stringify(counts) === JSON.stringify(L), { list: counts, dashboard: L })
+    const out = await fetchJson('/api/loans?status=active&page_size=100')
+    const perMember = {}
+    for (const l of out.items) perMember[l.member.member_id] = (perMember[l.member.member_id] || 0) + 1
+    const members = (await fetchJson('/api/members?page_size=100')).items
+    const mismatched = members.filter((m) => (perMember[m.member_id] || 0) !== m.active_loans).map((m) => `${m.full_name}: ${m.active_loans} vs ${perMember[m.member_id] || 0}`)
+    expect(I, 'each member\'s "active loans" equals the loans out in that member\'s name, and none is over the limit of 5', out.total <= 100 && mismatched.length === 0 && members.every((m) => m.active_loans <= 5), mismatched.join(', ') || `${members.length} members checked`)
+    const today = d.as_of
+    const wrongStatus = out.items.filter((l) => (l.due_on < today) !== (l.status === 'overdue'))
+    expect(I, 'every loan out is "overdue" exactly when its due date is before the server\'s date', wrongStatus.length === 0, wrongStatus.map((l) => l.loan_id).join(', ') || `${out.items.length} loans checked`)
   })
 
   ws.close()

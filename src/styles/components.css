@@ -263,35 +263,6 @@
   color: var(--color-primary);
 }
 
-.checklist {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.checklist li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-text-muted);
-}
-
-.checklist li .icon {
-  color: var(--gray-300);
-}
-
-.checklist li.is-done {
-  color: var(--gray-900);
-}
-
-.checklist li.is-done .icon {
-  color: var(--green-700);
-}
-
 /* ---------- Toolbar, search, toggles ---------- */
 .toolbar {
   display: flex;
@@ -328,30 +299,6 @@
 
 .search__input:focus {
   border-color: var(--color-primary);
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: var(--radius-md);
-  background: var(--gray-100);
-}
-
-.segmented__option {
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--gray-500);
-  cursor: pointer;
-}
-
-.segmented__option[aria-pressed='true'] {
-  background: var(--white);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
 }
 
 /* The divider is an inset shadow (not a border + negative tab margin) so the
@@ -422,16 +369,6 @@
 
 .notice .icon {
   margin-top: 2px;
-}
-
-.notice--gold {
-  background: var(--gold-50);
-  border: 1px solid var(--gold-100);
-  color: var(--gray-700);
-}
-
-.notice--gold .icon {
-  color: var(--gold-600);
 }
 
 .notice--muted {
@@ -951,6 +888,9 @@
 
 .member-card__actions {
   display: flex;
+  /* If the actions ever need more room than the card has, they wrap onto a
+     second line instead of spilling out of the card. */
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-1);
   padding-top: var(--space-3);
@@ -1215,23 +1155,6 @@
   justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-6);
-}
-
-/* ---------- Component preview page (development review only) ---------- */
-.preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: var(--space-5);
-}
-
-.preview-sample {
-  margin-top: var(--space-4);
-}
-
-.preview-result {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--gray-700);
 }
 
 /* ---------- Windows contrast themes (forced colors) ---------- */

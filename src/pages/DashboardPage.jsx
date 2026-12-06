@@ -58,25 +58,9 @@ const SECTIONS = [
   },
 ]
 
-// The real state of the frontend-to-backend work. The progress bar below is
-// calculated from this list, so it can never show more than is actually done.
-const PROGRESS = [
-  { label: 'React + Vite frontend set up', done: true },
-  { label: 'Interface layout designed', done: true },
-  { label: 'Backend cloned and running in Docker', done: true },
-  { label: 'API reviewed from openapi.json', done: true },
-  { label: 'Pages show real data from the API', done: true },
-  { label: 'Add, edit, checkout, and return through the API', done: false },
-]
-
 function DashboardPage() {
   usePageTitle('Dashboard')
   const { data, error, reload } = useApiResource((signal) => getDashboard({ signal }), 'dashboard')
-
-  const stepsDone = PROGRESS.filter((item) => item.done).length
-  const stepsTotal = PROGRESS.length
-  const percentDone = Math.round((stepsDone / stepsTotal) * 100)
-  const progressText = `${stepsDone} of ${stepsTotal} steps complete`
 
   return (
     <div className="dashboard">
@@ -128,57 +112,6 @@ function DashboardPage() {
           </Link>
         ))}
 
-        <section className="progress-card dash-card" aria-labelledby="progress-title">
-          <div className="dash-card__header">
-            <div className="section-card__icon">
-              <Icon name="check" size={32} />
-            </div>
-            <div className="dash-card__heading">
-              <h2 className="section-card__title" id="progress-title">
-                Integration progress
-              </h2>
-              <p className="progress-card__subtitle">Frontend ↔ FastAPI backend</p>
-            </div>
-          </div>
-
-          <div className="progress">
-            {/* Completion text on the left, percentage on the far right,
-                both directly above the bar. */}
-            <div className="progress__summary">
-              <span className="progress__text">{progressText}</span>
-              {/* A visual repeat of the sentence beside it, which is what
-                  screen readers are given. */}
-              <span className="progress__percent" aria-hidden="true">
-                {percentDone}%
-              </span>
-            </div>
-            <div
-              className="progress__track"
-              role="progressbar"
-              aria-labelledby="progress-title"
-              aria-valuemin={0}
-              aria-valuemax={stepsTotal}
-              aria-valuenow={stepsDone}
-              aria-valuetext={progressText}
-            >
-              <div className="progress__fill" style={{ width: `${percentDone}%` }} />
-            </div>
-          </div>
-
-          <ul className="checklist">
-            {PROGRESS.map((item) => (
-              <li key={item.label} className={item.done ? 'is-done' : ''}>
-                <Icon name={item.done ? 'check' : 'circle'} size={16} />
-                {/* The icon and color show the status visually; this says it
-                    in words for screen-reader users. */}
-                <span>
-                  <span className="visually-hidden">{item.done ? 'Done: ' : 'Not done yet: '}</span>
-                  {item.label}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </div>
   )

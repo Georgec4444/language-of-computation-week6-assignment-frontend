@@ -226,7 +226,9 @@
 
 .member-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* At least 300px, so a card's three actions (Edit, Suspend, Remove) fit on
+     one line; on a phone narrower than that, one card fills the width. */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--space-4);
 }
 
