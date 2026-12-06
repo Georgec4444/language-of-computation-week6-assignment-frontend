@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import { listLoans } from '../api/library'
+import { useEffect, useRef, useState } from 'react'
+import { checkOutBook, listBooks, listLoans, listMembers, returnLoan } from '../api/library'
+import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
-import DisabledAction, { DisabledActionsNote } from '../components/DisabledAction'
 import EmptyState from '../components/EmptyState'
 import ErrorMessage from '../components/ErrorMessage'
-import FormPanel, { FormField } from '../components/FormPanel'
+import FormPanel from '../components/FormPanel'
 import Icon from '../components/Icon'
 import LoadingIndicator from '../components/LoadingIndicator'
 import PageHeader from '../components/PageHeader'
 import Pagination from '../components/Pagination'
+import RecordPicker from '../components/RecordPicker'
 import SearchInput from '../components/SearchInput'
 import StatusBadge from '../components/StatusBadge'
 import { useApiResource, useSearchPaging } from '../hooks/useApiResource'
@@ -35,22 +36,122 @@ const FILTERS = [
   { value: 'returned', label: 'Returned' },
 ]
 
-// Checkout sends only book_id and member_id; the server sets the dates
-// (finding B8). Choosing the book and the member by search is built in stage 3,
-// when checkout is switched on.
-function CheckoutForm({ onClose }) {
+// The due date the server will set: today (the server's date, as_of) plus
+// 14 days. Shown read-only; the request never contains a date (finding B8).
+function dueDateFrom(asOf) {
+  if (!asOf) return null
+  const [y, m, d] = asOf.split('-').map(Number)
+  const due = new Date(Date.UTC(y, m - 1, d + 14))
+  return due.toISOString().slice(0, 10)
+}
+
+const searchAvailableBooks = (q, signal) =>
+  q ? listBooks({ q, available: true, page_size: 10 }, { signal }) : Promise.resolve(null)
+const searchActiveMembers = (q, signal) => listMembers({ q, status: 'active', page_size: 10 }, { signal })
+
+const describeBook = (b) => ({
+  title: b.title,
+  detail: `${b.authors} · ${b.available_copies} of ${b.total_copies} available`,
+})
+const describeMember = (m) => ({
+  title: m.full_name,
+  detail: `${m.email} · ${m.active_loans} active ${m.active_loans === 1 ? 'loan' : 'loans'}`,
+})
+
+// Checkout sends only book_id and member_id (POST /api/loans). The book is
+// found by searching the available books, the member by searching the active
+// members. Every refusal is shown in the backend's own words, and the form
+// keeps both choices so the reader can change one and try again.
+function CheckoutForm({ asOf, onClose, onCheckedOut }) {
+  const [book, setBook] = useState(null)
+  const [member, setMember] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [formError, setFormError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const due = dueDateFrom(asOf)
+
+  const choose = (field, setter) => (item) => {
+    setter(item)
+    setFieldErrors((e) => ({ ...e, [field]: undefined }))
+    setFormError(null)
+  }
+
+  const submit = async () => {
+    const errors = {}
+    if (!book) errors.book = 'Choose a book.'
+    if (!member) errors.member = 'Choose a member.'
+    setFieldErrors(errors)
+    setFormError(null)
+    if (errors.book || errors.member) {
+      document.getElementById(errors.book ? 'loan-book' : 'loan-member')?.focus()
+      return false
+    }
+    setBusy(true)
+    try {
+      const loan = await checkOutBook({ bookId: book.book_id, memberId: member.member_id })
+      onCheckedOut(loan)
+      return true
+    } catch (err) {
+      // 422: place each message beside the field it names.
+      const placed = {}
+      for (const d of err.details ?? []) {
+        if (d.field === 'book_id') placed.book = d.message
+        else if (d.field === 'member_id') placed.member = d.message
+      }
+      if (placed.book || placed.member) setFieldErrors(placed)
+      else setFormError(err.message)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <FormPanel title="New checkout" subtitle="Lend a book to a member." submitLabel="Check out book" onClose={onClose}>
-      <FormField label="Book" id="loan-book" hint="Search for the book by title, author, or ISBN.">
-        <input id="loan-book" name="book_id" type="search" className="input" disabled placeholder="Book search is not available yet" />
-      </FormField>
-      <FormField label="Member" id="loan-member" hint="Search for an active member by name or email.">
-        <input id="loan-member" name="member_id" type="search" className="input" disabled placeholder="Member search is not available yet" />
-      </FormField>
+    <FormPanel
+      title="New checkout"
+      subtitle="Lend a book to a member."
+      submitLabel="Check out book"
+      busyLabel="Checking out…"
+      canSave
+      busy={busy}
+      formError={formError}
+      onSubmit={submit}
+      onClose={onClose}
+    >
+      <RecordPicker
+        id="loan-book"
+        name="book_id"
+        label="Book"
+        noun="available book"
+        placeholder="Search by title, author, year, or ISBN"
+        hint="Only books with a copy on the shelf are listed."
+        search={searchAvailableBooks}
+        describe={describeBook}
+        getKey={(b) => b.book_id}
+        selected={book}
+        onSelect={choose('book', setBook)}
+        error={fieldErrors.book}
+        disabled={busy}
+      />
+      <RecordPicker
+        id="loan-member"
+        name="member_id"
+        label="Member"
+        noun="active member"
+        placeholder="Search by name or email"
+        hint="Suspended members are not listed: they cannot borrow."
+        search={searchActiveMembers}
+        describe={describeMember}
+        getKey={(m) => m.member_id}
+        selected={member}
+        onSelect={choose('member', setMember)}
+        error={fieldErrors.member}
+        disabled={busy}
+      />
       <div className="field">
         <p className="field__label">Due date</p>
         <p className="field__static" id="loan-due-rule">
-          14 days after checkout. The library server sets it.
+          {due ? `${formatDate(due)}: ` : ''}14 days after checkout. The library server sets it.
         </p>
       </div>
     </FormPanel>
@@ -66,6 +167,20 @@ function LoansPage() {
   const pagingKey = `${settledQuery}|${filter}`
   const page = paging.key === pagingKey ? paging.page : 1
   const [checkoutOpen, setCheckoutOpen] = useState(false)
+  // The loan being returned (the confirmation is open while this is set).
+  const [returning, setReturning] = useState(null)
+  const [returnBusy, setReturnBusy] = useState(false)
+  const [returnError, setReturnError] = useState(null)
+  // The result of the last checkout or return, announced and shown above the list.
+  const [outcome, setOutcome] = useState(null)
+  const outcomeRef = useRef(null)
+  // After a return the row's button is gone, so focus moves to the message.
+  // This runs after the dialog has closed (the dialog, a child, closes in its
+  // own effect first and hands focus back to the button that opened it).
+  const [focusOutcome, setFocusOutcome] = useState(0)
+  useEffect(() => {
+    if (focusOutcome) outcomeRef.current?.focus()
+  }, [focusOutcome])
 
   const params = { status: filter, q: settledQuery, page, page_size: PAGE_SIZE }
   const { data, error, loading, reload } = useApiResource(
@@ -74,6 +189,37 @@ function LoansPage() {
   )
   const loans = data?.items ?? []
   const counts = data?.counts
+
+  const afterCheckout = (loan) => {
+    setOutcome(`Checked out “${loan.book.title}” to ${loan.member.full_name}. Due ${formatDate(loan.due_on)}.`)
+    reload()
+  }
+
+  const openReturn = (loan) => {
+    setReturnError(null)
+    setReturning(loan)
+  }
+  const cancelReturn = () => {
+    setReturning(null)
+    setReturnError(null)
+  }
+  const confirmReturn = async () => {
+    setReturnBusy(true)
+    setReturnError(null)
+    try {
+      const loan = await returnLoan(returning.loan_id)
+      setReturning(null)
+      setOutcome(`Returned “${loan.book.title}” from ${loan.member.full_name} on ${formatDate(loan.returned_on)}.`)
+      setFocusOutcome((n) => n + 1)
+      reload()
+    } catch (err) {
+      setReturnError(err.message)
+      // Someone else may have returned it, or it may be gone: show the truth.
+      if (err.status === 404 || err.status === 409) reload()
+    } finally {
+      setReturnBusy(false)
+    }
+  }
 
   const columns = [
     {
@@ -117,7 +263,15 @@ function LoansPage() {
         l.status === 'returned' ? (
           <span className="text-muted">—</span>
         ) : (
-          <DisabledAction icon="returnBox" label="Mark returned" subject={`${l.book.title}, ${l.member.full_name}`} />
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            aria-label={`Mark returned: ${l.book.title}, ${l.member.full_name}`}
+            onClick={() => openReturn(l)}
+          >
+            <Icon name="returnBox" size={16} />
+            <span>Mark returned</span>
+          </button>
         ),
     },
   ]
@@ -150,7 +304,6 @@ function LoansPage() {
             label="Loan list pages"
           />
         </div>
-        {loans.some((l) => l.status !== 'returned') && <DisabledActionsNote action="Mark returned" />}
       </div>
     )
   }
@@ -161,7 +314,14 @@ function LoansPage() {
         title="Loans"
         description="Book checkouts, due dates, and return status."
         actions={
-          <button type="button" className="btn btn--primary" onClick={() => setCheckoutOpen(true)}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              setOutcome(null)
+              setCheckoutOpen(true)
+            }}
+          >
             <Icon name="plus" size={16} />
             <span>New checkout</span>
           </button>
@@ -195,11 +355,41 @@ function LoansPage() {
             ))}
           </div>
 
+          {outcome && (
+            <div className="notice notice--success" role="status" tabIndex={-1} ref={outcomeRef}>
+              <Icon name="check" />
+              <p>{outcome}</p>
+            </div>
+          )}
+
           {body}
         </section>
 
-        {checkoutOpen && <CheckoutForm onClose={() => setCheckoutOpen(false)} />}
+        {checkoutOpen && (
+          <CheckoutForm
+            asOf={data?.as_of}
+            onClose={() => setCheckoutOpen(false)}
+            onCheckedOut={afterCheckout}
+          />
+        )}
       </div>
+
+      <ConfirmDialog
+        open={!!returning}
+        title="Mark this loan returned?"
+        message={
+          returning
+            ? `“${returning.book.title}”, borrowed by ${returning.member.full_name} on ${formatDate(returning.checked_out_on)}. It will be recorded as returned today.`
+            : ''
+        }
+        confirmLabel="Mark returned"
+        busyLabel="Returning…"
+        danger={false}
+        busy={returnBusy}
+        error={returnError}
+        onConfirm={confirmReturn}
+        onCancel={cancelReturn}
+      />
     </>
   )
 }

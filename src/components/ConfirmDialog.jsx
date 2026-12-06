@@ -17,6 +17,9 @@ function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   busy = false,
+  busyLabel = 'Working…',
+  error = null,
+  danger = true,
   onConfirm,
   onCancel,
 }) {
@@ -54,12 +57,17 @@ function ConfirmDialog({
           {message}
         </p>
       )}
+      {error && (
+        <p className="confirm-dialog__error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="confirm-dialog__actions">
         <button type="button" className="btn btn--secondary" onClick={onCancel} disabled={busy}>
           {cancelLabel}
         </button>
-        <button type="button" className="btn btn--danger" onClick={onConfirm} disabled={busy}>
-          {confirmLabel}
+        <button type="button" className={`btn ${danger ? 'btn--danger' : 'btn--primary'}`} onClick={onConfirm} disabled={busy} aria-busy={busy}>
+          {busy ? busyLabel : confirmLabel}
         </button>
       </div>
     </dialog>

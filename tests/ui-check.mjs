@@ -7,8 +7,14 @@
 //
 // It tests the interface against the real backend. It asks the backend the
 // same questions the pages ask (health, dashboard, books, members, loans), so
-// that every expected answer comes from the backend itself, and it never sends
-// a request that changes data. An outage is simulated inside the
+// that every expected answer comes from the backend itself.
+//
+// By default it sends no request that changes data: a checkout or return the
+// interface tries to send is answered (or refused) inside the test browser and
+// never reaches the backend. Only with --write does it make real checkouts and
+// returns, against the backend on this computer, for one clearly named test
+// member (see TEST_MEMBER below). Each --write run leaves one returned loan in
+// the history, which cannot be deleted; the run prints and saves its id. An outage is simulated inside the
 // test browser, so the backend's containers are never stopped.
 //
 // Usage:
@@ -17,6 +23,7 @@
 //   2. Start the app in another terminal:   npm run dev
 //   3. Run the checks:                      npm run test:ui
 //   3. Compare with an earlier run:         npm run test:ui -- --compare path/to/earlier-results.json
+//   4. Real checkout and return (writes):   npm run test:ui -- --write
 //
 // Results are written to test-results/ (ignored by Git).
 // Exit code: 0 = no failures, 1 = at least one FAIL or ERROR, 2 = could not run.
@@ -79,6 +86,23 @@ try {
   /* unreachable: backendHealth stays null */
 }
 const EXPECTED_STATUS = backendHealth ? 'Backend connected' : 'Backend unavailable'
+
+// Writes happen only when asked for, and only against a backend on this computer.
+const WRITE = process.argv.includes('--write')
+const TEST_MEMBER = { first_name: 'UI Check', last_name: 'Test Member', email: 'ui-check.test-member@example.edu' }
+const writeLog = []
+if (WRITE) {
+  const host = new URL(API).hostname
+  if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
+    console.error(`Refusing --write: the backend address ${API} is not on this computer.`)
+    process.exit(2)
+  }
+  if (!backendHealth) {
+    console.error(`Refusing --write: the backend is not answering at ${API}.`)
+    process.exit(2)
+  }
+  console.warn(`WRITE MODE: real checkouts and returns at ${API} for the test member ${TEST_MEMBER.email}. Each run leaves one returned loan in the history.`)
+}
 if (!backendHealth) console.warn(`NOTE: the backend is not answering at ${API}. The checks expect the indicator to say "${EXPECTED_STATUS}".`)
 if (COMPARE && !existsSync(COMPARE)) {
   console.error(`Cannot find the results file to compare with: ${COMPARE}`)
@@ -183,13 +207,34 @@ try {
   // Simulated backend outage: requests to the backend are answered inside the
   // test browser, so nothing reaches (or stops) the real containers.
   let outageMode = null
+  // Only requests with this method are intercepted (null: every method).
+  let outageMethod = null
+  // For mode 'respond': { status, body } to answer with.
+  let outageResponse = null
   const held = []
-  const releaseHeld = () => {
-    while (held.length) send('Fetch.continueRequest', { requestId: held.shift() }).catch(() => {})
+  // A held request that would change data is never let through: it is failed.
+  const releaseHeld = (fail = false) => {
+    while (held.length) {
+      const requestId = held.shift()
+      if (fail) send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' }).catch(() => {})
+      else send('Fetch.continueRequest', { requestId }).catch(() => {})
+    }
   }
   function onRequestPaused(params) {
     const requestId = params.requestId
-    if (outageMode === 'hold') {
+    if (outageMethod && params.request.method !== outageMethod) {
+      send('Fetch.continueRequest', { requestId }).catch(() => {})
+    } else if (outageMode === 'respond' && outageResponse) {
+      send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: outageResponse.status,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: new URL(BASE).origin },
+        ],
+        body: Buffer.from(JSON.stringify(outageResponse.body)).toString('base64'),
+      }).catch(() => {})
+    } else if (outageMode === 'hold') {
       held.push(requestId)
     } else if (outageMode === '503') {
       const body = JSON.stringify({ error: { code: 'database_unavailable', message: 'Simulated outage: the database is unavailable.', details: [] } })
@@ -501,16 +546,26 @@ try {
   const yearText = (y) => (y === null || y === undefined ? 'Unknown' : y < 0 ? `${-y} BCE` : String(y))
   // Requests to one backend path can be held (to see the loading state) or
   // refused (to see the error state), inside the test browser only.
-  const withIntercept = async (pathPattern, mode, fn) => {
+  // opts.method limits it to one method (for example POST); opts.response is
+  // the answer for mode 'respond'. Held requests that would change data are
+  // failed, never let through.
+  const withIntercept = async (pathPattern, mode, fn, opts = {}) => {
     await send('Fetch.enable', { patterns: [{ urlPattern: `${API}${pathPattern}` }] })
     outageMode = mode
+    outageMethod = opts.method || null
+    outageResponse = opts.response || null
     simulatingOutage = true
     try {
       await fn()
     } finally {
+      const writing = outageMethod && outageMethod !== 'GET'
       outageMode = null
-      releaseHeld()
+      outageResponse = null
+      releaseHeld(Boolean(writing))
+      outageMethod = null
       await send('Fetch.disable').catch(() => {})
+      // The browser logs a failed request a moment after it fails.
+      await sleep(400)
       simulatingOutage = false
     }
   }
@@ -802,16 +857,258 @@ try {
     expect(L, 'searching for a due date as the table shows it gives the backend\'s answer (dates are not searchable, by design; finding B5)', dr.rows === dateApi.items.length, { query: dateText, backendTotal: dateApi.total, rows: dr.rows })
     await search('')
 
-    const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); if(bs[0]) bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length}`)
-    const returnedOnPage = all.items.filter((l) => l.status === 'returned').length
-    expect(L, 'every unreturned loan has a switched-off "Mark returned", every returned loan a dash, and clicking does nothing', act.disabledActions === all.items.length - returnedOnPage && act.returnedDashes === returnedOnPage && act.rows === all.items.length, { ...act, returnedOnPage })
+    // Mark returned: a real button now, behind a confirmation. Cancel changes nothing.
+    const act = await ev(`return {buttons:T.qa('.data-table tbody button').filter(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).map(b=>b.getAttribute('aria-label')),switchedOff:T.qa('.data-table tbody [aria-disabled=true]').length,dashes:T.qa('.data-table tbody td.cell-actions .text-muted').length}`)
+    const unreturned = all.items.filter((l) => l.status !== 'returned')
+    expect(L, 'every unreturned loan has a working "Mark returned" button named for its book and member; every returned loan a dash', act.buttons.length === unreturned.length && act.switchedOff === 0 && act.dashes === all.items.length - unreturned.length && unreturned.every((l, i) => act.buttons[i] === `Mark returned: ${l.book.title}, ${l.member.full_name}`), act)
+    const before = await apiGet('/api/dashboard')
+    await ev(`T.qa('.data-table tbody button').find(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).click(); await T.tick(200)`)
+    const dlg = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',focus:document.activeElement?.textContent.trim(),confirm:d.querySelectorAll('button')[1].textContent.trim()}`)
+    const u0 = unreturned[0]
+    expect(L, 'Mark returned asks for confirmation first, naming the book and member; focus starts on Cancel', dlg.open && dlg.title === 'Mark this loan returned?' && dlg.message.includes(u0.book.title) && dlg.message.includes(u0.member.full_name) && dlg.focus === 'Cancel' && dlg.confirm === 'Mark returned', dlg)
+    await shot('loans-return-confirm-1440')
+    await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+    const afterCancel = await apiGet('/api/dashboard')
+    const stillOpen = await ev(`return T.q('dialog.confirm-dialog').open`)
+    expect(L, 'Cancel closes the confirmation and nothing is sent: the backend\'s loan counts are unchanged', !stillOpen && JSON.stringify(afterCancel.loans) === JSON.stringify(before.loans), { open: stillOpen, before: before.loans, after: afterCancel.loans })
 
+    // Return refused or unreachable (answered inside the test browser; nothing reaches the backend).
+    for (const [mode, response, why, wantText] of [
+      ['respond', { status: 409, body: { error: { code: 'loan_already_returned', message: 'Simulated: this loan was already returned.', details: [] } } }, 'the backend refuses (already returned)', 'Simulated: this loan was already returned.'],
+      ['refused', null, 'the backend cannot be reached', 'Cannot reach the library server'],
+    ]) {
+      await withIntercept('/api/loans/*', mode, async () => {
+        await ev(`T.qa('.data-table tbody button').find(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).click(); await T.tick(150); T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+        let r = null
+        for (let i = 0; i < 30; i++) {
+          await sleep(100)
+          r = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,error:d.querySelector('.confirm-dialog__error')?.textContent||null,role:d.querySelector('.confirm-dialog__error')?.getAttribute('role')||null}`)
+          if (r.error) break
+        }
+        expect(L, `returning when ${why}: the confirmation stays open and shows the message as an alert`, r.open && r.role === 'alert' && (r.error || '').includes(wantText), r)
+        if (mode === 'respond') await shot('loans-return-refused-simulated-1440')
+      }, { method: 'POST', response })
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+      await settle()
+    }
+
+    // New checkout: book and member are chosen by searching the backend.
     await ev(`T.btn('New checkout').click(); await T.tick()`)
-    const c = await ev(`return {...T.panel(),dateInputs:T.qa('.form-panel input[type=date]').length,dueRule:T.q('#loan-due-rule')?.textContent||null,names:T.qa('.form-panel input').map(i=>i.name)}`)
-    expect(L, 'New checkout opens a form whose saving is switched off, with an explanation', c.title === 'New checkout' && c.submitDisabled && c.notice, c)
-    expect(L, 'the checkout form has no due-date field: the server sets 14 days (finding B8)', c.dateInputs === 0 && /14 days/.test(c.dueRule || ''), { dateInputs: c.dateInputs, dueRule: c.dueRule })
+    const c = await ev(`return {...T.panel(),dateInputs:T.qa('.form-panel input[type=date]').length,dueRule:T.q('#loan-due-rule')?.textContent||null,names:T.qa('.form-panel [name]').map(i=>i.name)}`)
+    const asOf = all.as_of
+    const dueDate = new Date(Date.UTC(+asOf.slice(0, 4), +asOf.slice(5, 7) - 1, +asOf.slice(8, 10) + 14))
+    const dueText = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(dueDate)
+    expect(L, 'New checkout opens a working form: submit switched on, no "not available yet" notice', c.title === 'New checkout' && c.submitDisabled === false && !c.notice, c)
+    expect(L, `the checkout form has no due-date field; it shows the date the server will set, ${dueText} (finding B8)`, c.dateInputs === 0 && (c.dueRule || '').startsWith(`${dueText}: 14 days after checkout`), { dateInputs: c.dateInputs, dueRule: c.dueRule })
+
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const empty = await ev(`return {errors:T.qa('.form-panel .field__error').map(e=>e.textContent),focus:document.activeElement?.id||'',open:!!T.q('.form-panel')}`)
+    const afterEmpty = await apiGet('/api/dashboard')
+    expect(L, 'submitting with nothing chosen says what is missing beside each field, focuses the first, and sends nothing', empty.open && empty.errors.join('|') === 'Choose a book.|Choose a member.' && empty.focus === 'loan-book' && afterEmpty.loans.all === before.loans.all, empty)
+
+    const pickerOptions = (id) => `[...document.getElementById('${id}').closest('.picker').querySelectorAll('.picker__option')].map(o=>o.querySelector('.picker__title').textContent)`
+    const memberApi = await apiGet('/api/members' + qs({ status: 'active', page_size: 10 }))
+    await sleep(500)
+    const members0 = await ev(`return ${pickerOptions('loan-member')}`)
+    const suspended = (await apiGet('/api/members' + qs({ status: 'suspended', page_size: 100 }))).items.map((m) => m.full_name)
+    expect(L, 'the member choice lists the backend\'s active members, and no suspended member', members0.join('|') === memberApi.items.map((m) => m.full_name).join('|') && !members0.some((n) => suspended.includes(n)), { listed: members0, suspended })
+
+    const bookQ = longestWord((await apiGet('/api/books' + qs({ available: true, page_size: 1 }))).items[0].title)
+    await ev(`T.set(T.q('#loan-book'),${JSON.stringify(bookQ)})`)
+    await sleep(700)
+    const bookApi = await apiGet('/api/books' + qs({ q: bookQ, available: true, page_size: 10 }))
+    const books0 = await ev(`return {titles:${pickerOptions('loan-book')},status:document.getElementById('loan-book').closest('.picker').querySelector('.picker__status').textContent}`)
+    expect(L, 'the book choice searches the backend\'s available books: at most ten matches and a count', books0.titles.join('|') === bookApi.items.map((b) => b.title).join('|') && books0.titles.length <= 10 && books0.status.startsWith(fmt(bookApi.total)), { query: bookQ, ...books0, backendTotal: bookApi.total })
+    await ev(`document.getElementById('loan-book').closest('.picker').querySelector('.picker__option').click(); await T.tick(150)`)
+    await ev(`document.getElementById('loan-member').closest('.picker').querySelector('.picker__option').click(); await T.tick(150)`)
+    const chosen = await ev(`return {book:T.q('input[name=book_id]').value,member:T.q('input[name=member_id]').value,changes:T.qa('.form-panel .picker__selected button').map(b=>b.textContent.trim()),errors:T.qa('.form-panel .field__error').length}`)
+    expect(L, 'choosing a book and a member shows each choice with a "Change" button and clears the messages', chosen.book === String(bookApi.items[0].book_id) && chosen.member === String(memberApi.items[0].member_id) && chosen.changes.join() === 'Change,Change' && chosen.errors === 0, chosen)
+    await shot('loans-checkout-chosen-1440')
+
+    // Submitting, answered inside the test browser so that nothing is saved.
+    await withIntercept('/api/loans*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,cancelDisabled:T.btn('Cancel').disabled}`)
+      expect(L, 'while the checkout is on its way the button says "Checking out…" and cannot be pressed twice', busy.text === 'Checking out…' && busy.disabled && busy.cancelDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(400)
+    const net = await ev(`return {error:T.q('.form-panel .form-error')?.textContent||null,role:T.q('.form-panel .form-error')?.getAttribute('role')||null,open:!!T.q('.form-panel'),book:T.q('input[name=book_id]')?.value,member:T.q('input[name=member_id]')?.value,submit:T.q('.form-panel button[type=submit]').textContent.trim()}`)
+    expect(L, 'if the checkout never reaches the server: an alert says so, the form stays open, and both choices are kept', net.open && net.role === 'alert' && /cannot reach/i.test(net.error || '') && net.book === chosen.book && net.member === chosen.member && net.submit === 'Check out book', net)
+    await withIntercept('/api/loans*', 'respond', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(500)
+      const r = await ev(`return {error:T.q('.form-panel .form-error')?.textContent||null,open:!!T.q('.form-panel')}`)
+      expect(L, 'a refusal from the backend is shown in the backend\'s own words, with the form still open', r.open && r.error === 'Simulated: no copy of this book is available right now.', r)
+    }, { method: 'POST', response: { status: 409, body: { error: { code: 'no_copy_available', message: 'Simulated: no copy of this book is available right now.', details: [] } } } })
+    await withIntercept('/api/loans*', 'respond', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(500)
+      const r = await ev(`return {bookError:document.getElementById('loan-book-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null}`)
+      expect(L, 'a validation message from the backend (422) is placed beside the field it names', r.bookError === 'Simulated: this book cannot be lent.' && !r.formError, r)
+    }, { method: 'POST', response: { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'book_id', message: 'Simulated: this book cannot be lent.' }] } } } })
+    const afterSim = await apiGet('/api/dashboard')
+    expect(L, 'none of the simulated checkouts reached the backend: its loan counts are unchanged', JSON.stringify(afterSim.loans) === JSON.stringify(before.loans) && afterSim.books.available_copies === before.books.available_copies, { before: before.loans, after: afterSim.loans })
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
     await shot('loans-checkout-1440')
   })
+
+  // ------------------------------------------------------------ WRITES (only with --write)
+  // Real checkouts and returns against the local development database.
+  // Every write goes to the backend on this computer (checked before the run
+  // starts). The loans are made for one clearly named test member, created
+  // once and reused. A loan can never be deleted, so each run leaves exactly
+  // one returned loan behind; the run prints and saves its id.
+  if (WRITE) {
+    await section('writes', async () => {
+      const W = 'writes'
+      const post = async (path, body) => {
+        const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const dash = () => apiGet('/api/dashboard')
+
+      // The test member: found by its email, or created once.
+      let tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      if (!tester) {
+        const created = await post('/api/members', TEST_MEMBER)
+        writeLog.push({ what: 'member created (test fixture)', status: created.status, member_id: created.body?.member_id, email: TEST_MEMBER.email })
+        tester = created.body
+      }
+      // A run that stopped half way can leave the test member with a loan
+      // still out. It is returned first (through the backend), and logged.
+      if (tester) {
+        const leftover = (await apiGet('/api/loans' + qs({ member_id: tester.member_id, status: 'active', page_size: 25 }))).items
+        for (const l of leftover) {
+          const r = await post(`/api/loans/${l.loan_id}/return`)
+          writeLog.push({ what: 'loan left out by an interrupted earlier run, returned before starting', loan_id: l.loan_id, status: r.status, returned_on: r.body?.returned_on })
+        }
+        if (leftover.length) tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      }
+      expect(W, `the test member "${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}" (${TEST_MEMBER.email}) exists, is active, and has no unreturned loans`, !!tester && tester.status === 'active' && tester.active_loans === 0, tester)
+      // The book: the available imported book with the highest id, so the run
+      // does not touch the demonstration loans.
+      const book = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 1 }))).items[0]
+      const before = await dash()
+
+      // 1. A successful checkout through the interface.
+      await vp(1440, 900)
+      await goto('/loans')
+      await ev(`T.btn('New checkout').focus(); T.btn('New checkout').click(); await T.tick()`)
+      await ev(`T.set(T.q('#loan-book'),${JSON.stringify(book.title)})`)
+      await sleep(800)
+      await ev(`const o=[...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__title').textContent===${JSON.stringify(book.title)}); o.click(); await T.tick(150)`)
+      await ev(`T.set(T.q('#loan-member'),${JSON.stringify(TEST_MEMBER.email)})`)
+      await sleep(800)
+      await ev(`const o=[...document.getElementById('loan-member').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__detail').textContent.startsWith(${JSON.stringify(TEST_MEMBER.email)})); o.click(); await T.tick(150)`)
+      await shot('write-checkout-filled-1440')
+      const t0 = Date.now()
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      let ok = null
+      for (let i = 0; i < 50 && !ok; i++) {
+        await sleep(100)
+        ok = await ev(`const n=T.q('.notice--success'); return !T.q('.form-panel') && n ? {text:n.textContent.trim(),role:n.getAttribute('role'),focus:document.activeElement?.textContent.trim()} : null`)
+      }
+      const ms = Date.now() - t0
+      const mine = (await apiGet('/api/loans' + qs({ member_id: tester.member_id, status: 'active', page_size: 25 }))).items.find((l) => l.book.book_id === book.book_id)
+      if (mine) writeLog.push({ what: 'loan created by checkout (permanent record)', loan_id: mine.loan_id, book_id: book.book_id, book: book.title, member_id: tester.member_id, checked_out_on: mine.checked_out_on, due_on: mine.due_on })
+      const after1 = await dash()
+      const due = new Date(Date.UTC(+before.as_of.slice(0, 4), +before.as_of.slice(5, 7) - 1, +before.as_of.slice(8, 10) + 14)).toISOString().slice(0, 10)
+      expect(W, 'checkout through the interface: the form closes, a confirmation names the book, the member, and the due date, and focus returns to "New checkout"', !!ok && ok.role === 'status' && ok.text.includes(book.title) && ok.text.includes(`${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}`) && /Due /.test(ok.text) && ok.focus === 'New checkout', { ...ok, ms })
+      expect(W, 'the backend recorded the loan: checked out today, due in 14 days (the server\'s dates, finding B8)', !!mine && mine.checked_out_on === before.as_of && mine.due_on === due && mine.status === 'on_loan', mine)
+      expect(W, 'the backend\'s counts moved by exactly one loan and one copy', after1.loans.all === before.loans.all + 1 && after1.loans.active === before.loans.active + 1 && after1.books.available_copies === before.books.available_copies - 1, { before: { loans: before.loans, copies: before.books.available_copies }, after: { loans: after1.loans, copies: after1.books.available_copies } })
+      await shot('write-checkout-success-1440')
+      const row = await search(TEST_MEMBER.first_name)
+      // Earlier runs may have lent the same book to the same member; the new loan is the one still out.
+      const rowInfo = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}&&tr.querySelector('button')); return tr?{status:tr.children[4].textContent.trim(),action:tr.querySelector('button')?.getAttribute('aria-label')||null}:null`)
+      expect(W, 'the new loan appears in the list as "On loan", with a "Mark returned" button', !!rowInfo && rowInfo.status === 'On loan' && /^Mark returned: /.test(rowInfo.action || ''), { ...rowInfo, rows: row.rows })
+      await goto('/books')
+      await search(book.title)
+      const shelf = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}); return tr?tr.children[3].textContent.trim():null`)
+      expect(W, 'the Books page shows the copy as lent', shelf === (book.total_copies - 1 > 0 ? `${book.available_copies - 1} of ${book.total_copies} available` : 'All on loan'), shelf)
+
+      // 2. A refusal through the interface: a member already at the limit.
+      const atLimit = (await apiGet('/api/members' + qs({ status: 'active', page_size: 100 }))).items.find((m) => m.active_loans >= 5 && m.member_id !== tester.member_id)
+      const other = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 2 }))).items.find((b) => b.book_id !== book.book_id)
+      if (atLimit && other) {
+        await goto('/loans')
+        await ev(`T.btn('New checkout').click(); await T.tick()`)
+        await ev(`T.set(T.q('#loan-book'),${JSON.stringify(other.title)})`)
+        await sleep(800)
+        await ev(`[...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__title').textContent===${JSON.stringify(other.title)}).click(); await T.tick(150)`)
+        await ev(`T.set(T.q('#loan-member'),${JSON.stringify(atLimit.email)})`)
+        await sleep(800)
+        await ev(`[...document.getElementById('loan-member').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__detail').textContent.startsWith(${JSON.stringify(atLimit.email)})).click(); await T.tick(150)`)
+        // The browser logs a 409 answer as a failed resource; this one is expected.
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(800)
+        simulatingOutage = false
+        const refused = await ev(`return {open:!!T.q('.form-panel'),error:T.q('.form-panel .form-error')?.textContent||null,book:T.q('input[name=book_id]')?.value,member:T.q('input[name=member_id]')?.value}`)
+        const direct = await post('/api/loans', { book_id: other.book_id, member_id: atLimit.member_id })
+        expect(W, `a member who already has 5 loans (${atLimit.full_name}) is refused in the backend's own words, and the form keeps both choices`, refused.open && refused.error === direct.body?.error?.message && direct.status === 409 && direct.body.error.code === 'loan_limit_reached' && refused.book === String(other.book_id) && refused.member === String(atLimit.member_id), { refused, backend: direct.body?.error })
+        await shot('write-checkout-refused-limit-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      } else {
+        rec(W, 'a member at the 5-loan limit is refused in the backend\'s own words', 'ERROR', 'no active member has 5 loans in the current data')
+      }
+      const after2 = await dash()
+      expect(W, 'the refusal saved nothing: the backend\'s loan counts did not move', JSON.stringify(after2.loans) === JSON.stringify(after1.loans), { before: after1.loans, after: after2.loans })
+
+      // 3. The rules the interface prevents, confirmed at the backend (each request is refused; nothing is saved).
+      const unavailable = (await apiGet('/api/books' + qs({ available: false, page_size: 5 }))).items[0]
+      const suspendedM = (await apiGet('/api/members' + qs({ status: 'suspended', page_size: 1 }))).items[0]
+      const rules = [
+        ['the same member borrowing the same book twice', { book_id: book.book_id, member_id: tester.member_id }, 409, 'already_borrowing_book'],
+        ['a book with no copy on the shelf', unavailable && { book_id: unavailable.book_id, member_id: tester.member_id }, 409, 'no_copy_available'],
+        ['a suspended member', suspendedM && other && { book_id: other.book_id, member_id: suspendedM.member_id }, 409, 'member_not_active'],
+        ['a book that does not exist', { book_id: 2147483647, member_id: tester.member_id }, 404, 'not_found'],
+        ['a checkout that sends its own due date', { book_id: other?.book_id, member_id: tester.member_id, due_on: '2026-01-01' }, 422, 'validation_error'],
+      ]
+      for (const [why, body, status, code] of rules) {
+        if (!body || body.book_id === undefined) { rec(W, `the backend refuses ${why}`, 'ERROR', 'no suitable record in the current data'); continue }
+        const r = await post('/api/loans', body)
+        expect(W, `the backend refuses ${why} (${status} ${code}), and the interface does not offer it`, r.status === status && r.body?.error?.code === code, { status: r.status, error: r.body?.error })
+      }
+      await goto('/loans')
+      await ev(`T.btn('New checkout').click(); await T.tick()`)
+      await ev(`T.set(T.q('#loan-book'),${JSON.stringify(book.title)})`)
+      await sleep(800)
+      const lentListed = await ev(`return [...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option .picker__title')].some(t=>t.textContent===${JSON.stringify(book.title)})`)
+      expect(W, 'a book whose only copy is lent is no longer offered in the checkout form', lentListed === false || book.total_copies > 1, { offered: lentListed })
+      await ev(`T.btn('Cancel').click(); await T.tick()`)
+      const after3 = await dash()
+      expect(W, 'none of the refused requests saved anything', JSON.stringify(after3.loans) === JSON.stringify(after1.loans) && after3.books.available_copies === after1.books.available_copies, { before: after1.loans, after: after3.loans })
+
+      // 4. The return, through the interface.
+      await goto('/loans')
+      await search(TEST_MEMBER.first_name)
+      await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}&&tr.querySelector('button')); tr.querySelector('button').click(); await T.tick(200)`)
+      await shot('write-return-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      let back = null
+      for (let i = 0; i < 50 && !back; i++) {
+        await sleep(100)
+        back = await ev(`const n=T.q('.notice--success'); return !T.q('dialog.confirm-dialog').open && n && /^Returned/.test(n.textContent.trim()) ? {text:n.textContent.trim(),focusOnNotice:document.activeElement===n} : null`)
+      }
+      await settle()
+      const rowAfter = await ev(`const trs=T.qa('.data-table tbody tr').filter(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}); return {rows:trs.length,allReturned:trs.every(tr=>tr.children[4].textContent.trim()==='Returned'&&tr.children[5].textContent.trim()==='—'),status:trs.length?'Returned':null}`)
+      const returned = mine ? await apiGet(`/api/loans/${mine.loan_id}`) : null
+      if (returned) writeLog.push({ what: 'loan returned', loan_id: returned.loan_id, returned_on: returned.returned_on })
+      expect(W, 'return through the interface: the confirmation closes, a message says what was returned, and focus moves to it', !!back && back.text.includes(book.title) && back.focusOnNotice, back)
+      expect(W, 'the backend recorded the return today, and the row now says "Returned" with no action', !!returned && returned.returned_on === before.as_of && returned.status === 'returned' && rowAfter?.rows > 0 && rowAfter.allReturned, { backend: returned && { status: returned.status, returned_on: returned.returned_on }, row: rowAfter })
+      await shot('write-return-success-1440')
+      const after4 = await dash()
+      expect(W, 'after the return the shelf and the active loans are back where they started; the run leaves one returned loan in the history', after4.loans.active === before.loans.active && after4.books.available_copies === before.books.available_copies && after4.loans.all === before.loans.all + 1 && after4.loans.returned === before.loans.returned + 1, { before: { loans: before.loans, copies: before.books.available_copies }, after: { loans: after4.loans, copies: after4.books.available_copies } })
+      if (mine) {
+        const again = await post(`/api/loans/${mine.loan_id}/return`)
+        expect(W, 'the backend refuses to return the same loan twice (409 loan_already_returned)', again.status === 409 && again.body?.error?.code === 'loan_already_returned', { status: again.status, error: again.body?.error })
+      }
+      const notFound = await post('/api/loans/2147483647/return')
+      expect(W, 'the backend answers 404 for a loan that does not exist', notFound.status === 404 && notFound.body?.error?.code === 'not_found', { status: notFound.status, error: notFound.body?.error })
+    })
+  }
 
   // ------------------------------------------------------------ RESPONSIVE
   await section('responsive', async () => {
@@ -931,7 +1228,7 @@ try {
       if (w === 1024) await shot('books-cards-1024')
     }
     await vp(375, 667)
-    for (const p of ['/books', '/members', '/loans']) {
+    for (const p of ['/books', '/members']) {
       await goto(p)
       const n = await ev(`const e=T.q('.disabled-note'); if(!e) return null; const r=e.getBoundingClientRect(); return {text:e.textContent,fitsWidth:r.right<=window.innerWidth&&r.left>=0}`)
       expect('tablewidth', `${p} at 375px: the "turned off" explanation is shown and fits the screen`, !!n && n.fitsWidth, n)
@@ -955,7 +1252,7 @@ try {
         const name=e=>(e.getAttribute('aria-label')||e.textContent||'').trim();
         const ctrls=T.qa('button,a[href]');
         const names=ctrls.map(name); const dup={}; names.forEach(n=>dup[n]=(dup[n]||0)+1);
-        const fields=T.qa('input,select,textarea');
+        const fields=T.qa('input:not([type=hidden]),select,textarea');
         return {
           headings:T.qa('h1,h2,h3,h4').map(h=>h.tagName+':'+h.textContent.trim().slice(0,24)),
           unnamedControls:ctrls.filter(c=>!name(c)).length,
@@ -963,7 +1260,7 @@ try {
           unlabeledFields:fields.filter(f=>!(f.labels&&f.labels.length)&&!f.getAttribute('aria-label')).map(f=>f.id||f.type),
           fieldsWithoutName:fields.filter(f=>!f.name).length+'/'+fields.length,
           landmarks:{main:T.qa('main').length,nav:T.qa('nav:not(.pagination)').length,pagingUnnamed:T.qa('nav.pagination:not([aria-label])').length,header:T.qa('header').length,aside:T.qa('aside').length},
-          formFieldNames:T.qa('.form-panel input,.form-panel select,.form-panel textarea').map(f=>f.name),
+          formFieldNames:T.qa('.form-panel [name]').map(f=>f.name),
           lang:document.documentElement.lang,
           skipLink:!!T.qa('a[href^="#"]').length,
           svgsNotHidden:T.qa('svg:not([aria-hidden=true])').length,
@@ -987,7 +1284,7 @@ try {
       if (['/books', '/members', '/loans'].includes(p)) {
         expect('a11y', `${p}: no button or link name is repeated more than twice`, r.repeatedNames.length === 0, r.repeatedNames.join(', '))
         const d = await ev(`const bs=T.qa('[aria-disabled=true]'); const ok=bs.filter(b=>{const n=document.getElementById(b.getAttribute('aria-describedby'));return n&&n.offsetParent!==null&&/backend/i.test(n.textContent)}); return {disabled:bs.length,explained:ok.length,example:bs[0]?.getAttribute('aria-label'),note:T.q('.disabled-note')?.textContent||null}`)
-        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled === d.explained && (p === '/books' || d.disabled > 0), d)
+        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled === d.explained && (p !== '/members' || d.disabled > 0), d)
       }
     }
 
@@ -1147,7 +1444,7 @@ try {
 }
 
 const resultsFile = join(OUT, 'ui-check-results.json')
-writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, api: API, backend: backendHealth, browser: browserVersion, skipped, results, consoleMsgs, expectedNetworkErrors }, null, 2))
+writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, api: API, backend: backendHealth, browser: browserVersion, skipped, results, consoleMsgs, expectedNetworkErrors, write: WRITE, writeLog }, null, 2))
 const count = (s) => results.filter((r) => r.status === s).length
 console.log(`BROWSER ${browserVersion}`)
 console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
@@ -1155,6 +1452,11 @@ for (const s of skipped) console.log(`SKIPPED: ${s}`)
 const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs === n).length
 console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
 console.log(`BACKEND ${backendHealth ? `answering at ${API}: ${backendHealth.books} books, server date ${backendHealth.as_of}` : `not answering at ${API}`}`)
+if (WRITE) {
+  console.log(`WRITES made in this run (local development database at ${API}):`)
+  for (const w of writeLog) console.log('  ' + JSON.stringify(w))
+  if (!writeLog.length) console.log('  none')
+}
 console.log(`CONSOLE errors/warnings: ${consoleMsgs.length} (plus ${expectedNetworkErrors} expected network errors during the simulated outage)`)
 for (const m of consoleMsgs.slice(0, 15)) console.log('  [' + m.type + '] ' + m.text)
 for (const r of results) if (r.status !== 'PASS') console.log(`${r.status}${r.needs ? ' (' + NEEDS[r.needs] + ')' : ''} | ${r.area} | ${r.name} | ${r.detail}`)
