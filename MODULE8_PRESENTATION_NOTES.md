@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received.
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived (sections 2, 3, 4, and 8).
 
 ## How to use these notes
 
@@ -19,7 +19,7 @@ This is source material for the slides, not the slides. George is preparing the 
 | Requirement | Section | State |
 |---|---|---|
 | A short demonstration of the frontend running against the actual backend on localhost | 9 | **PENDING**: no backend yet |
-| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half pending |
+| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
 | Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **PENDING**: Docker not yet installed on George's computer |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
 | Participation by every team member | 10 | A suggested split is given; the team decides |
@@ -61,26 +61,42 @@ George set the scope and the rules, reviewed every stage in a real browser, and 
 
 ## 2. Asha's backend development section
 
-**PENDING. To be written by Asha, or from Asha's own account.** Nothing below is known to the frontend records, and none of it should be filled in by anyone else.
+**Received Sunday, December 6, 2026. Reported by Asha; not yet verified from the frontend side; still to be told in Asha's own words.**
 
-What the official instructions require of the backend (the only facts available today):
+**What Asha reported on delivery** (through George, December 6)
 
-- A public repository named `language-of-computation-week6-assignment-backend`.
-- Python FastAPI with PostgreSQL running in Docker through `docker-compose.yml`.
-- A README with startup instructions for Windows and Mac.
-- The Goodbooks-10k `books.csv` dataset.
+| Asha's reported result | Status |
+|---|---|
+| Backend development complete and merged into `main` | **Reported.** |
+| All 223 backend automated tests pass | **Reported.** To be repeated on George's Windows computer. |
+| Docker setup instructions for Mac and Windows | **Reported.** To be followed exactly as written on Windows (section 8). |
+| OpenAPI specification available | **Reported.** To be read before any integration. |
+| A frontend integration guide answering all 22 of the frontend's documented questions, including findings B4, B5, B6, and B8 | **Reported.** To be compared with the frontend's own lists. |
+| API field mappings, business rules, error handling, and an integration checklist | **Reported.** |
+| Validated on Asha's Mac | **Reported.** Asha's own result. |
+| Windows verification | **Pending**, by Asha's own account. George's computer will be the test. |
 
-For Asha to provide:
+**What has been independently verified so far** (December 6, on GitHub only)
+
+- The backend repository exists, is public, is under Asha's academic account `AshaAbdulkadir`, and has exactly the name the instructions require.
+- Asha's collaborator invitation to George exists, with write permission.
+- Nothing else. The repository's contents had not been read when this was written.
+
+**When each reported result is verified, move it to a "verified" line here with the date, who ran it, and on which computer.** Do not delete the "reported" line: the difference between the two is part of the story.
+
+**A point for the presentation.** Asha wrote the integration guide against the frontend's written questions and findings. That is the separation of frontend and backend working as intended: the frontend's documents told the backend what the frontend needed to know.
+
+**Still for Asha to provide, in Asha's own words:**
 
 - [ ] What was built: the tables, the endpoints, and the rules the backend enforces.
 - [ ] How `books.csv` is loaded into PostgreSQL.
 - [ ] Design decisions and the reasons for them.
 - [ ] What was hard, what went wrong, and how it was resolved.
-- [ ] How the backend was tested.
+- [ ] What the 223 tests cover, and how they are run.
 - [ ] How Asha used AI tools, and any mistakes they made.
 - [ ] Asha's side of the timeline, including what moved the schedule.
 - [ ] Asha's commits, branches, and pull requests.
-- [ ] Which computer and operating system Asha develops on.
+- [ ] The version of macOS and of Docker that Asha used.
 
 **Asha should read sections 1, 3, 4, and 10 before the presentation** and correct anything said about the backend or about Asha.
 
@@ -97,7 +113,9 @@ Dates and counts are from the Git history and the journal.
 | **Mon, Nov 30** | Development journal started. First interactive test of the interface: **20 findings**. Twelve fixed in three reviewed rounds. Test script added to the project. Frontend checkpoint declared: everything that could be done without the backend was done. Four documentation pull requests merged. Dashboard redesign begun. 19 commits. |
 | Dec 1 to 3 | No recorded activity. |
 | **Fri, Dec 4** | Readiness review. Wider testing produced two new findings. Dashboard approved. Interface checks rewritten so they survive real data. Loading, error, and confirmation pieces built. Official Module 6 requirements received. **Pull request #1 merged: the application reached `main`.** Two more documentation pull requests merged. 14 commits. |
-| Sat, Dec 5 or Sun, Dec 6 | **PENDING.** Backend expected. |
+| Sat, Dec 5 | Presentation notes reviewed, corrected, and merged (pull request #8). A check found that the records named two different GitHub accounts for Asha. |
+| **Sun, Dec 6** | **Backend received from Asha,** reported complete, with 223 passing tests and an integration guide. Asha's academic account confirmed. Frontend invitation re-sent to it; backend invitation received by George. Frontend baseline confirmed again: 225 results, 0 failed. |
+| Dec 6 to 9 | **PENDING.** Docker on Windows, the backend running locally, review of the specification, integration. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -140,7 +158,8 @@ These counts stop before the pull request that added these notes (#8, on a ninth
 **Collaboration between the two partners: what the records show, and do not**
 
 - Roles were split by repository on the first day.
-- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. *As of these notes, a new one has not been sent: which GitHub account to invite is being confirmed. A check on December 5 found that the records name two different accounts (see the December 5 entry in `DEVELOPMENT_LOG.md`).*
+- **The collaborator invitation is a finding in itself.** It was sent on November 23, was never accepted, and expired after seven days. Nobody noticed until December 4, because nobody checked. The assignment requires collaborator invitations. **Resolved December 6:** the first invitation had gone to Asha's professional account, not the academic one. Asha confirmed the account, and a new invitation was sent to it the same day. It took thirteen days and one question. *Record here when Asha accepts.*
+- **Asha invited George to the backend repository on December 6.** *Record here when George accepts.*
 - Pull request #1 was merged with no review or comment from anyone but George.
 - Conversations between George and Asha outside the recorded sessions are not in the records. **George and Asha should add them.**
 
@@ -281,7 +300,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 ## 8. Docker and cross-platform installation experiences
 
-**PENDING. Docker is not yet installed on George's computer, and the backend has not been received.** The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README, so this section should be written from notes taken *while it happens*, not afterward.
+**PENDING. The backend was received on December 6. Docker is not yet installed on George's computer.** Asha reports the backend validated on a Mac and Windows verification pending, so George's installation is the team's Windows test. The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README, so this section should be written from notes taken *while it happens*, not afterward.
 
 **What is known today (George's computer, checked December 4)**
 
@@ -295,7 +314,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 | Record | George (Windows) | Asha |
 |---|---|---|
-| Operating system and version | Windows 11 Home | *pending* |
+| Operating system and version | Windows 11 Home | Mac (reported); version *pending* |
 | Steps actually taken to install Docker | *pending* | *pending* |
 | How long it took, start to "hello-world" | *pending* | *pending* |
 | Restarts needed | *pending* | *pending* |
