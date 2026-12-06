@@ -2387,7 +2387,7 @@ Estimates, not measurements. The actual times will be recorded beside them.
 
 | Phase | What it covers | Estimate | Actual |
 |---|---|---|---|
-| A | Install WSL 2 and Docker Desktop on George's computer, one restart, verify with `hello-world` | 45 to 90 minutes | *pending* |
+| A | Install WSL 2 and Docker Desktop on George's computer, one restart, verify with `hello-world` | 45 to 90 minutes | **Done December 6** (second part of this entry). Duration not recorded. *George to add.* |
 | B | Accept the invitation, clone the backend into the sister folder, first start with Docker Compose, confirm the documentation page and `openapi.json`, run the backend's tests | 30 to 60 minutes; one to two hours more if Windows-specific problems appear | *pending* |
 | C | Read the specification and the integration guide; compare with the frontend's questions, findings, and checklist; write the prioritized plan | 1 to 1.5 hours | *pending* |
 | D1 | Integration branch; the request layer; real lists on all four pages; paging and search for about ten thousand books | 3 to 4 hours | *pending* |
@@ -2423,12 +2423,78 @@ Asha delivered the backend and its documents to George on December 6 and sent th
 
 This entry and the update to `MODULE8_PRESENTATION_NOTES.md` are on a new branch, `docs/backend-received`, in documentation pull request #9 for George's review. It is not merged.
 
+#### Second part: WSL 2 and Docker Desktop installed on Windows
+
+George installed both by hand on George's Windows computer and reported the steps. The AI assistant installed nothing and did not restart the computer. Afterward the installation was checked independently from the development session.
+
+**What George did, as George reported it**
+
+| Step | What happened |
+|---|---|
+| 1 | Installed WSL from an administrator terminal. Version 3.0.5. |
+| 2 | Restarted Windows. |
+| 3 | Confirmed that the default WSL version is 2, and checked for updates. |
+| 4 | Installed Docker Desktop 4.101.0 with `winget`. |
+| 5 | **Error.** In the PowerShell window that was already open, the `docker` command was not recognized. |
+| 6 | **Resolution.** Closed PowerShell and opened it again. The command worked. |
+| 7 | Ran `docker run --rm hello-world` successfully. |
+| 8 | Confirmed that Docker Desktop shows the engine running. |
+
+**Why the error happened.** The installer adds Docker's folder to the list of places Windows searches for commands. A terminal reads that list once, when it opens, so a window that was open during the installation never sees the change. Nothing was wrong with the installation.
+
+**Independent verification, December 6**
+
+| Check | Result |
+|---|---|
+| `docker --version` | Docker version 29.10.1 |
+| `docker compose version` | Docker Compose version v5.8.1 |
+| Engine | Client 29.10.1 and server 29.10.1 answer each other. Linux containers, 64-bit, on the WSL 2 kernel. |
+| `docker run --rm hello-world` | "Hello from Docker! This message shows that your installation appears to be working correctly." |
+| WSL | Version 3.0.5.0. Default version 2. One distribution, `docker-desktop`, running under version 2. |
+| Docker Desktop | 4.101.0, as `winget` lists it |
+| Containers left behind | None. One image: `hello-world`. |
+| Ports 8000, 5432, and 5173 | All free |
+
+**The same error appeared during the verification.** The development session had been open since before the installation, so its first check also reported that `docker` was not recognized. Reloading the search list inside that session, without closing it, made every check pass. George's finding was therefore reproduced a second time, on the same computer, by a different route.
+
+**What this means for the backend README.** If Asha's Windows instructions do not say "open a new terminal after installing Docker", that is a shortcoming to report: a first-time Windows user will hit this error at exactly that point. *To check when the README is read.*
+
+**Not recorded:** how long the installation took, and whether anything else needed a second attempt. *George to add, for section 8 of the presentation notes.*
+
+**Documents brought up to date in this part**
+
+`README.md`, `SUBMISSION_READINESS.md`, `INTEGRATION_TESTING_CHECKLIST.md`, and `BACKEND_INTEGRATION_PROCEDURE.md` now say that the backend has been received, that the frontend invitation was re-sent, and that Docker is installed. `MODULE8_PRESENTATION_NOTES.md` section 8 holds the Windows installation.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The first part of this entry updated the log and the presentation notes, and left four other documents saying the backend had not been received and the invitation had not been re-sent.** The README is the first thing a visitor to the repository reads. | All four updated in this part. When a fact changes, search every document for the old statement, not only the two being edited. This is lesson 65 again, one day after it was written. |
+| 2 | **The verification was run in a session opened before the installation, minutes after George described the error that causes.** The AI did not connect George's report to its own situation, and the first check failed in the same way. | Search list reloaded and the checks repeated. The failure was kept in this record, because it confirms George's finding. |
+
+**Collaboration between George and Asha**
+
+No contact recorded in this part. Both invitations were still pending when it was written: Asha's to George for the backend, and George's to Asha for the frontend.
+
+**Next steps, for George's review before anything is done**
+
+1. George accepts Asha's invitation to the backend repository.
+2. George provides the repository and documentation links, or confirms that the public repository may be read.
+3. Clone the backend into the sister folder `week6-assignment-backend`, beside the frontend folder and never inside it. Nothing in it is changed.
+4. Read the backend README's Windows instructions and follow them exactly as written. Write down every step that has to be guessed.
+5. Start the backend with Docker Compose. Record the time of the first start.
+6. Confirm the documentation page and `http://localhost:8000/openapi.json` answer. Save a dated copy of the specification with the backend commit it came from.
+7. Run the backend's tests as its README describes, and record the result beside Asha's reported 223.
+8. Read the specification and the integration guide. Compare them with the frontend's questions, findings, and checklist.
+9. Write the prioritized integration plan from the actual specification. George reviews it.
+10. Only then: create `feature/backend-integration` from `main` and begin.
+
 #### Status at the end of this entry
 
 - **Backend:** received, by Asha's report complete. Not yet cloned, run, or read on George's computer.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
 - **Frontend:** `main` at `19b088d`. Baseline 225 results, 209 passed, 0 failed, 16 observations.
-- **Docker and WSL 2:** not installed.
+- **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
 - **Integration:** not begun. It starts after the backend runs locally and its specification has been reviewed.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
@@ -2436,6 +2502,7 @@ This entry and the update to `MODULE8_PRESENTATION_NOTES.md` are on a new branch
 
 - Record a teammate's results as reported until they have been repeated. It is fair to both sides.
 - A question for a person is answered fastest by asking the person.
+- After installing a command-line tool, open a new terminal before deciding it failed.
 
 ---
 
@@ -2509,6 +2576,7 @@ This entry and the update to `MODULE8_PRESENTATION_NOTES.md` are on a new branch
 66. **When two records name a person's account differently, ask the person.** The invitation went to one account and the log named another. *(Added December 5.)*
 67. **Record a teammate's results as reported until they have been repeated.** It is fair to both sides, and it tells the audience who ran what, and where. *(Added December 6.)*
 68. **A question for a person is answered fastest by asking the person.** Thirteen days of a wrong invitation ended with one question to Asha. *(Added December 6.)*
+69. **After installing a command-line tool, open a new terminal before deciding it failed.** A terminal reads the list of command folders once, when it opens. Docker was installed correctly and still "not recognized", twice, in two windows that had been open before the installation. *(Added December 6.)*
 
 ---
 

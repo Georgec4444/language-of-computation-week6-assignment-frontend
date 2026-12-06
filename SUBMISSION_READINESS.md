@@ -25,10 +25,10 @@ The document has three parts, and they should not be confused:
 | R1 | A **public** frontend repository named `language-of-computation-week6-assignment-frontend` | George | **Met.** Verified: the name matches exactly and the repository is public. |
 | R2 | The frontend is built with **React and Vite** | George | **Met.** |
 | R3 | A **public** backend repository named `language-of-computation-week6-assignment-backend` | Asha | Not yet visible. Expected December 5 or 6. |
-| R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | In progress. Not yet received. |
-| R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | Not yet received. George's computer runs Windows, so George can try the Windows instructions and report back. |
+| R4 | The backend is **Python FastAPI** with **PostgreSQL running in Docker** through `docker-compose.yml` | Asha | **Received December 6.** Reported complete by Asha. Not yet run or checked on George's computer. |
+| R5 | The backend **README gives startup instructions for Windows and Mac** | Asha | Received December 6; Asha reports instructions for both. Not yet followed on Windows. George's computer runs Windows, so George can try the Windows instructions and report back. |
 | R6 | A library application with **books, members, and loans**, using the **Goodbooks-10k `books.csv`** dataset | Both | **Not met yet.** The interface for all three exists, but it shows labeled sample data, not the dataset. Met only when the frontend shows the backend's real data. |
-| R7 | **GitHub collaborator invitations** | Both | **Not met.** The frontend repository has no collaborator besides George. An invitation sent on November 23, to a GitHub account whose display name is Asha's, was never accepted and has expired. See "R7 needs attention" below. |
+| R7 | **GitHub collaborator invitations** | Both | **Sent, both ways, December 6. Not yet accepted.** Asha invited George to the backend. George invited Asha's academic account, `AshaAbdulkadir`, to the frontend. The November 23 invitation had gone to a different account of Asha's and expired. See below. |
 | R8 | The backend is **cloned into a sister folder, never inside the frontend repository** | George | Not yet possible. Prepared: the frontend's parent folder is ready, and the frontend repository contains no backend files (verified). |
 | R9 | Frontend integration is **based on the actual backend specification at `http://localhost:8000/openapi.json`** | George | Not started, by design. The frontend contains no API code, no invented endpoints, and no mock backend (verified). |
 | R10 | **Development on separate feature branches, followed by merging into `main`** | Both | **Met for the work so far.** All frontend work was done on feature branches. Pull request #1 (the interface) was merged into `main` on December 4 with George's approval, after a final verification. Integration will be done on a new feature branch created from `main`, and merged the same way. |
@@ -37,9 +37,9 @@ The document has three parts, and they should not be confused:
 
 ### R7 needs attention
 
-- [ ] Confirm **Asha's GitHub username.** Two GitHub accounts could be Asha's. The expired invitation went to one of them. George is to confirm with Asha which account to use before anything is sent again.
-- [ ] Send a fresh invitation to the frontend repository. Invitations expire after seven days, so it should be accepted soon after it is sent.
-- [ ] Accept Asha's invitation to the backend repository when it arrives.
+- [x] Confirm **Asha's GitHub username.** *Done December 6: Asha confirmed the academic account, `AshaAbdulkadir`.*
+- [x] Send a fresh invitation to the frontend repository. *Sent December 6. It expires on December 13 if not accepted.*
+- [ ] Accept Asha's invitation to the backend repository. *It arrived December 6. George to accept.*
 - [ ] Verify afterward that each repository lists the other partner as a collaborator.
 
 ### R10: how the merge was verified
@@ -60,7 +60,7 @@ Pull request #1 was reviewed for merge readiness on December 4, verified once mo
 ### Required of the frontend at integration (from R6, R8, R9)
 
 - [ ] The backend is cloned into a sister folder beside the frontend.
-- [ ] The backend runs through Docker Compose on George's computer. *Blocked: Docker is not installed.*
+- [ ] The backend runs through Docker Compose on George's computer. *Docker and Docker Compose were installed and verified on December 6. The backend has not been started yet.*
 - [ ] `http://localhost:8000/openapi.json` is read and saved, and the frontend's requests are built from it.
 - [ ] Books, members, and loans come from the backend, and the books are the Goodbooks-10k books.
 - [ ] The integration work is done on a feature branch and merged into `main`.
