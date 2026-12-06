@@ -120,7 +120,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 16:23** | **Member management works.** Stage 3B: add, edit, suspend, reactivate, remove, and "Suspend instead" for members with a loan history, tested with real changes in the test database. The presentation database unchanged. |
 | **Sun, Dec 6, 16:41** | **Book management works.** Stage 3C: add, edit, and delete books added through the library; once a book has been lent only its year can change and it cannot be deleted; the 10,000 imported books stay read-only. Tested with real changes in the test database. |
 | **Sun, Dec 6, 17:16** | **Integration complete.** Stage 4: the sample data and every temporary piece removed; final regression 265 / 258 / 0 / 7 (ordinary), 319 / 312 / 0 / 7 (real changes in the test database); a real outage of the test backend recovered without reloading the page; final screenshots. Waiting for George's review before the merge. |
-| Dec 7 to 9 | **PENDING.** Stage 5: the pull request, Asha's review, the merge into `main`, both links in Canvas. |
+| **Sun, Dec 6, 17:37** | **The code pull request**, [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18): six commits, one per stage, each reviewed by George; Asha's review requested by name (the formal request waits until Asha accepts the frontend invitation). Nothing merged. |
+| Dec 7 to 9 | **PENDING.** Asha's review, George's approval, the merge into `main`, both links in Canvas. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -167,6 +168,8 @@ These counts stop before the pull request that added these notes (#8, on a ninth
 - **Asha invited George to the backend repository on December 6.** *Record here when George accepts.*
 - Pull request #1 was merged with no review or comment from anyone but George.
 - Conversations between George and Asha outside the recorded sessions are not in the records. **George and Asha should add them.**
+
+**The first cross-partner review** (December 6). Pull request [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) asks Asha to review the frontend's use of the backend, with four specific questions. GitHub would not record a formal review request: reviews can only be requested from collaborators, and Asha had not yet accepted the frontend invitation. *A point for the class:* collaboration tools depend on access being set up first. That was the lesson of the expired November invitation, and it showed up again here. *Record here: when Asha reviewed, what Asha found, and what changed.*
 
 **PENDING:** the backend repository's branches and pull requests; each partner's access to the other's repository; any issues reported across repositories during integration.
 

@@ -21,7 +21,7 @@
 | R7 | GitHub collaborator invitations | **Sent both ways, not yet accepted** | George must accept Asha's backend invitation; Asha must accept the frontend one before **December 13**, when it expires |
 | R8 | Backend in a sister folder | **Met** | `week6-assignment-backend` beside the frontend |
 | R9 | Integration from the actual `openapi.json` | **Met on the feature branch** | `docs/openapi-473c12f.json`; form field names checked against it by the test |
-| R10 | Feature branches, then merge into `main` | **In progress** | Six reviewed code commits on `feature/backend-integration`; the merge is stage 5 |
+| R10 | Feature branches, then merge into `main` | **In progress** | Six reviewed code commits on `feature/backend-integration`; [pull request #18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) open, waiting for Asha's review and George's approval |
 | R11 | Both repository links in Canvas, one per line | **Not yet** | Draft at the end of this document |
 | R12 | By Wednesday, December 9, 11:59 PM | **On schedule** | Three days remain |
 
@@ -59,6 +59,43 @@
 | The presentation database shows test records | Certain, unless George decides otherwise | Mention them, or (with George's approval only) reset it on the morning of the presentation, which also refreshes the loan dates. Resetting deletes all data and is never done without approval. |
 | Something works on Windows but not on the Mac | Low | Asha to run the frontend from the README before the merge |
 | An untested browser (not Edge) behaves differently | Low | Standard React and CSS; check in a second browser if one is available |
+
+### Final submission checklist (December 6, 2026)
+
+In order. Nothing is merged without George's approval.
+
+**1. Review**
+- [x] Code pull request opened: [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18), mergeable and clean. *December 6, 17:37.*
+- [ ] Asha accepts the frontend invitation (`AshaAbdulkadir`; it expires **December 13**). *Owner: Asha.*
+- [ ] The formal review request is made once Asha is a collaborator. *Asha is named in the pull request meanwhile.*
+- [ ] Asha reviews pull request #18 and answers its four questions. *Owner: Asha.*
+- [ ] Asha runs the frontend on the Mac from the README in pull request #17. *Owner: Asha. Optional but recommended.*
+- [ ] Anything Asha finds is fixed on `feature/backend-integration`, tested, and reviewed by George.
+
+**2. Merge (only with George's final approval)**
+- [ ] Merge pull request #18 into `main` with a merge commit (keeping all six stage commits). Keep the branch.
+- [ ] Merge pull request #17 right after. Keep the branch.
+- [ ] Bring the local `main` up to date.
+- [ ] **Test `main` from a fresh clone** in a separate folder: `npm install`, `npm run dev`, with the backend running; then `npm run test:ui`.
+- [ ] Confirm all branches are still on GitHub (19, plus none deleted).
+
+**3. Access (R7)**
+- [ ] George accepts Asha's invitation to the backend repository. *Owner: George.*
+- [ ] Asha accepts George's invitation to the frontend repository. *Owner: Asha.*
+- [ ] Each repository lists the other partner as a collaborator.
+
+**4. Canvas (R11), by Wednesday, December 9, 11:59 PM**
+- [ ] Both links, one per line (draft at the end of this document).
+- [ ] Both open in a private browser window, proving they are public.
+- [ ] George and Asha each confirm what the other is submitting.
+
+**5. Module 8 presentation, Thursday, December 10**
+- [ ] Decide which computer presents (after joint testing).
+- [ ] Decide what to do about the stage 3A test records in the presentation database (member 7, loans 11 to 13). Any reset only with George's explicit approval.
+- [ ] Record a short video of the working demonstration.
+- [ ] Rehearse with Asha on the presenting computer, on the day; start Docker and both halves before the presentation.
+- [ ] Asha's own sections of `MODULE8_PRESENTATION_NOTES.md` (2 and 8).
+- [ ] Each team member uploads the PowerPoint or PDF to Canvas before 5:30 PM.
 
 ---
 

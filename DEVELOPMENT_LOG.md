@@ -252,7 +252,7 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
 | `docs/integration-stage-3b` | `c54d69e` | Merged into `main` on December 6 (pull request #15, `c7115fd`). Kept. |
 | `docs/integration-stage-3c` | `32c095b` | Merged into `main` on December 6 (pull request #16, `5db6b06`). Kept. |
-| `docs/integration-stage-4` | see pull request #17 | Created December 6 from `main`. Documentation and evidence only. To be merged right after the code, because the new README describes the integrated application. |
+| `docs/integration-stage-4` | see pull request #17 | Created December 6 from `main`. Documentation only. **Kept open until the integrated code is merged into `main`** (George, December 6), then merged right after it. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -279,7 +279,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`14b77b5`), with George's approval, after verification. Documentation and evidence only. |
 | [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`c7115fd`), with George's approval, after verification. Documentation and evidence only. |
 | [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`5db6b06`), with George's approval, after verification. Documentation and evidence only. |
-| [#17](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17) | Record integration stage 4 and the final readiness report | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#17](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17) | Record integration stage 4 and the final readiness report | Dec 6, 2026 | Open. Documentation only. Kept open until pull request #18 is merged, then merged right after it. |
+| [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) | Integrate the frontend with the library backend (stages 0 to 4) | Dec 6, 2026 | Open. **The code pull request:** six commits, 29 files, mergeable and clean. Waiting for Asha's review and George's final approval. |
 
 ---
 
@@ -3272,11 +3273,67 @@ Lint and build pass (53 modules). No check that passed before stage 4 fails now.
 - Look at the final screenshots as a user would, page by page. They found what no check had been written to find.
 - A check written because of a bug must be seen to fail on the bug.
 
+#### Eleventh part: stage 5 begins, the code pull request
+
+George approved stage 5 and set its terms:
+
+- The integrated code goes into a comprehensive code pull request, and Asha's review is requested.
+- **Nothing is merged until Asha has reviewed it and George has given final approval.**
+- Documentation pull request #17 stays open until the code is in `main`.
+- All 19 branches and the whole history are preserved for the academic record.
+- The presentation database is not touched.
+- A final submission checklist and a message for Asha are prepared.
+
+**Checked first** (17:36)
+
+| Check | Result |
+|---|---|
+| Stage 4 code | Already committed and pushed as `c319f11`; local and GitHub identical; nothing uncommitted |
+| What the code pull request changes | 29 files, code, tests, `.env.example`, and the saved specification only. No documentation. |
+| Overlap with `main` | None. Since the branch began at `412a530`, only documentation has been merged into `main`, and none of it touches `src/` or `tests/`. |
+
+**Pull request #18 opened** (17:37): "Integrate the frontend with the library backend (stages 0 to 4)", from `feature/backend-integration` into `main`. GitHub reports it mergeable and clean. Its description covers:
+
+- the integration;
+- each page and the backend operations it uses;
+- the backend's business rules as the interface shows them, rule by rule;
+- before-and-after screenshots of all four pages;
+- every test result, the database integrity checks, and the real outage;
+- the Mac and Windows comparison;
+- accessibility and responsiveness;
+- the AI mistakes that mattered most for this code, and lessons;
+- outstanding observations and limitations;
+- four questions for Asha;
+- links to every supporting document.
+
+The before-and-after screenshots are embedded. The "after" images come from the documentation branch of pull request #17, and both sets were confirmed to load.
+
+**Asha's review could not be requested formally.** GitHub answered "Reviews may only be requested from collaborators". Asha has not yet accepted the frontend invitation sent on December 6; GitHub lists Asha's access as read only, as for anyone on a public repository. The pull request names Asha (`@AshaAbdulkadir`), which notifies Asha. **Once Asha accepts the invitation, the formal request can be made.** A message for George to send Asha was prepared.
+
+**Nothing was merged.** Pull request #18 waits for Asha's review and George's final approval; #17 stays open until #18 is merged.
+
+**The final submission checklist** is in `SUBMISSION_READINESS.md`, after the readiness report. It lists every remaining step in order, with its owner: the review, the two merges in order, a fresh-clone test of `main`, the invitations, the Canvas submission, and the presentation.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The code pull request contains code only | The documentation is in #17, as George's rule requires; #17 is merged right after, so `main` never describes code it does not have |
+| Asha is named in the pull request | The formal request is refused until the invitation is accepted; the mention reaches Asha now |
+| The pull request asks Asha four questions | It is the first review by a second person in this repository; specific questions get specific answers |
+| A merge commit is planned (not "squash") | It keeps all six stage commits in `main`'s history, as George asked for the academic record |
+
+**Collaboration.** The first pull request in this repository to ask for a review by the other partner. Both invitations were still pending at 17:38: George had not accepted Asha's backend invitation, and Asha had not accepted the frontend one, which expires on December 13.
+
+**Lessons from this part (also added to the running list)**
+
+- A review can be requested only from a collaborator. Accept invitations before asking for reviews.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `5db6b06`. On `feature/backend-integration`: **stages 0 to 4 committed (`c319f11`), the integration complete and tested** (ordinary run 265 / 258 / 0 / 7; write run 319 / 312 / 0 / 7). Not merged into `main`: stage 5, after George's review and Asha's.
+- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, `c319f11`, six commits) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
 - **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
@@ -3305,6 +3362,7 @@ Lint and build pass (53 modules). No check that passed before stage 4 fails now.
 - After a change, update every place that shows the changed number.
 - Look at the final screenshots as a user would.
 - A check written because of a bug must be seen to fail on the bug.
+- Accept invitations before asking for reviews.
 
 ---
 
@@ -3398,6 +3456,7 @@ Lint and build pass (53 modules). No check that passed before stage 4 fails now.
 86. **After a change, update every place that shows the changed number, not only the page that made it.** The indicator said 10,000 books after the 10,001st was added. *(Added December 6.)*
 87. **Look at the final screenshots as a user would, page by page.** They found member actions sticking out of their cards, which no check had been written to find. *(Added December 6.)*
 88. **A check written because of a bug must be seen to fail on the bug.** The new card check was run against the old layout first, and failed there. *(Added December 6.)*
+89. **A review can be requested only from a collaborator. Accept invitations before asking for reviews.** GitHub refused to request Asha's review of pull request #18 because the frontend invitation was still pending. *(Added December 6.)*
 
 ---
 
