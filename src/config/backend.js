@@ -1,15 +1,12 @@
-// Backend connection status — the single source of truth for the UI.
+// Whether the interface may send changes (add, edit, delete, checkout,
+// return) to the backend.
 //
-// This stays `false` until Asha's FastAPI backend is cloned, running in
-// Docker, and its real openapi.json has been reviewed. No API endpoints
-// are defined in the frontend yet, by design.
+// The connection itself is no longer a setting: the indicator in the top bar
+// asks the backend's real health check (src/hooks/useBackendHealth.js).
+// Sending changes is switched on operation by operation in stage 3 of
+// INTEGRATION_PLAN.md. Until then every such action stays visibly switched
+// off, with the reason below.
 
-export const BACKEND_CONNECTED = false
+export const SAVING_ENABLED = false
 
-export const BACKEND_STATUS = {
-  label: 'Backend not connected',
-  detail:
-    'The FastAPI backend has not been connected yet. Data shown is static sample data for visual preview only, and saving is disabled.',
-}
-
-export const DISABLED_REASON = 'Available once the backend is connected'
+export const DISABLED_REASON = 'Not available yet: saving changes to the backend is still being built'

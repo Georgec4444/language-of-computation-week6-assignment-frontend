@@ -112,10 +112,20 @@
   background: currentColor;
 }
 
-.backend-status.is-disconnected {
+.backend-status.is-unavailable {
   background: var(--red-50);
   color: var(--red-700);
   border: 1px solid #f6c7c2;
+}
+
+.backend-status.is-checking {
+  background: var(--gray-50);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+.backend-status__detail {
+  font-weight: 500;
 }
 
 .backend-status.is-connected {

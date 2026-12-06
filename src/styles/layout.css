@@ -322,10 +322,15 @@
     width: 100%;
   }
 
-  /* Keep the full "Backend not connected" label visible on small phones;
-     drop the topbar title instead so nothing overflows. */
+  /* Keep the full connection label visible on small phones; drop the topbar
+     title and the book count instead so nothing overflows. The count stays
+     in the indicator's tooltip. */
   .topbar .backend-status {
     font-size: var(--text-xs);
+  }
+
+  .topbar .backend-status__detail {
+    display: none;
   }
 }
 

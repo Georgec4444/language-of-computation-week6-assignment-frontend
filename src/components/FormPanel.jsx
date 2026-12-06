@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { BACKEND_CONNECTED } from '../config/backend'
+import { SAVING_ENABLED } from '../config/backend'
 import Icon from './Icon'
 
-// Side panel for add/edit forms. The submit button stays disabled until the
-// backend is connected, and the panel says so plainly.
+// Side panel for add/edit forms. The submit button stays disabled until
+// saving to the backend is switched on, and the panel says so plainly.
 //
 // On open, the panel scrolls itself into view and takes keyboard focus, so it
 // is never opened out of sight. Escape, Cancel, and X all close it and return
@@ -72,12 +72,13 @@ function FormPanel({ title, subtitle, submitLabel, onClose, children }) {
       <form className="form" onSubmit={handleSubmit} noValidate>
         {children}
 
-        {!BACKEND_CONNECTED && (
+        {!SAVING_ENABLED && (
           <div className="notice notice--muted">
             <Icon name="info" />
             <p>
-              Saving is disabled because the backend is not connected. Fields
-              will be finalized from the backend&apos;s API specification.
+              Saving is not available yet. Sending changes to the backend is
+              still being built, and these fields will follow the
+              backend&apos;s API specification.
             </p>
           </div>
         )}
@@ -86,7 +87,7 @@ function FormPanel({ title, subtitle, submitLabel, onClose, children }) {
           <button type="button" className="btn btn--secondary" onClick={close}>
             Cancel
           </button>
-          <button type="submit" className="btn btn--primary" disabled={!BACKEND_CONNECTED}>
+          <button type="submit" className="btn btn--primary" disabled={!SAVING_ENABLED}>
             {submitLabel}
           </button>
         </div>

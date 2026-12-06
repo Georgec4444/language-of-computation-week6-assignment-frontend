@@ -1,4 +1,4 @@
-import { BACKEND_CONNECTED, DISABLED_REASON } from '../config/backend'
+import { DISABLED_REASON, SAVING_ENABLED } from '../config/backend'
 import Icon from './Icon'
 
 const NOTE_ID = 'disabled-actions-note'
@@ -31,11 +31,11 @@ function DisabledAction({ icon, label, subject, reason = DISABLED_REASON, varian
 // One visible sentence per list explaining why its actions are switched off.
 // Render it once on any page that shows DisabledAction buttons.
 export function DisabledActionsNote({ action }) {
-  if (BACKEND_CONNECTED) return null
+  if (SAVING_ENABLED) return null
   return (
     <p className="disabled-note" id={NOTE_ID}>
       <Icon name="info" size={14} />
-      <span>{action} is turned off until the backend is connected.</span>
+      <span>{action} is not available yet. Saving changes to the backend is still being built.</span>
     </p>
   )
 }

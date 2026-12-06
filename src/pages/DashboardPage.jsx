@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
-import { BACKEND_CONNECTED } from '../config/backend'
 import { usePageTitle } from '../hooks/usePageTitle'
 
-// Live counts will come from the backend. Until then the dashboard shows
-// placeholders rather than fabricated numbers.
+// Live counts come from GET /api/dashboard in stage 2 of INTEGRATION_PLAN.md.
+// Until then the dashboard shows placeholders rather than fabricated numbers.
 const STATS = [
   { label: 'Books in catalog', icon: 'book' },
   { label: 'Registered members', icon: 'users' },
@@ -39,8 +38,8 @@ const SECTIONS = [
 const PROGRESS = [
   { label: 'React + Vite frontend set up', done: true },
   { label: 'Interface layout designed', done: true },
-  { label: 'Backend cloned and running in Docker', done: false },
-  { label: 'API reviewed from openapi.json', done: false },
+  { label: 'Backend cloned and running in Docker', done: true },
+  { label: 'API reviewed from openapi.json', done: true },
   { label: 'Frontend connected to the real API', done: false },
 ]
 
@@ -70,9 +69,7 @@ function DashboardPage() {
             <div>
               <div className="stat-card__value">—</div>
               <div className="stat-card__label">{stat.label}</div>
-              {!BACKEND_CONNECTED && (
-                <div className="stat-card__hint">Awaiting backend</div>
-              )}
+              <div className="stat-card__hint">Not loaded yet</div>
             </div>
           </div>
         ))}

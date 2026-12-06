@@ -5,12 +5,16 @@
 // clicks, types, presses keys, hovers, resizes the window, and measures the
 // result. It needs no extra npm packages (Node 22+ for the built-in WebSocket).
 //
-// It tests the interface only. It makes no backend requests and contains no
-// API endpoints.
+// It tests the interface. Of the backend it asks only the health check
+// (GET /api/health), to know what the connection indicator should say, and it
+// never sends a request that changes data. An outage is simulated inside the
+// test browser, so the backend's containers are never stopped.
 //
 // Usage:
-//   1. Start the app in another terminal:   npm run dev
-//   2. Run the checks:                      npm run test:ui
+//   1. Start the backend (sister folder week6-assignment-backend):
+//                                           docker compose up --build -d
+//   2. Start the app in another terminal:   npm run dev
+//   3. Run the checks:                      npm run test:ui
 //   3. Compare with an earlier run:         npm run test:ui -- --compare path/to/earlier-results.json
 //
 // Results are written to test-results/ (ignored by Git).
@@ -20,12 +24,14 @@
 //   BROWSER_PATH   full path to msedge / chrome if it is not found automatically
 //   UI_BASE_URL    address of the running app (default http://localhost:5173)
 //   UI_DEBUG_PORT  DevTools port to use (default 9333)
+//   UI_API_URL     address of the backend (default http://localhost:8000)
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const BASE = process.env.UI_BASE_URL || 'http://localhost:5173'
+const API = (process.env.UI_API_URL || 'http://localhost:8000').replace(/\/+$/, '')
 const PORT = Number(process.env.UI_DEBUG_PORT) || 9333
 const OUT = join(process.cwd(), 'test-results')
 const compareIndex = process.argv.indexOf('--compare')
@@ -61,6 +67,18 @@ try {
   console.error(`The app is not running at ${BASE}. Start it first in another terminal with:  npm run dev`)
   process.exit(2)
 }
+// What the backend says right now decides what the indicator should say. The
+// checks run either way: with the backend stopped, the indicator must say so.
+let backendHealth = null
+try {
+  const r = await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(4000) })
+  const body = await r.json()
+  if (r.ok && body.status === 'ok') backendHealth = body
+} catch {
+  /* unreachable: backendHealth stays null */
+}
+const EXPECTED_STATUS = backendHealth ? 'Backend connected' : 'Backend unavailable'
+if (!backendHealth) console.warn(`NOTE: the backend is not answering at ${API}. The checks expect the indicator to say "${EXPECTED_STATUS}".`)
 if (COMPARE && !existsSync(COMPARE)) {
   console.error(`Cannot find the results file to compare with: ${COMPARE}`)
   process.exit(2)
@@ -90,6 +108,10 @@ async function getJson(path, opts) {
 
 const results = []
 const consoleMsgs = []
+// While an outage is being simulated on purpose, the browser's own network
+// errors are expected. They are counted here instead of as console errors.
+let simulatingOutage = false
+let expectedNetworkErrors = 0
 // Groups of checks that were left out of this run on purpose, with the reason.
 const skipped = []
 // The browser's own version string, saved with the results so that two runs
@@ -142,8 +164,11 @@ try {
         consoleMsgs.push({ type: m.params.type, text: m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300) })
     } else if (m.method === 'Runtime.exceptionThrown') {
       consoleMsgs.push({ type: 'exception', text: (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300) })
+    } else if (m.method === 'Fetch.requestPaused') {
+      onRequestPaused(m.params)
     } else if (m.method === 'Log.entryAdded') {
-      if (['error', 'warning'].includes(m.params.entry.level))
+      if (simulatingOutage && m.params.entry.source === 'network') expectedNetworkErrors++
+      else if (['error', 'warning'].includes(m.params.entry.level))
         consoleMsgs.push({ type: 'log-' + m.params.entry.level, text: m.params.entry.text.slice(0, 300), url: m.params.entry.url })
     }
   }
@@ -153,6 +178,29 @@ try {
       pending.set(i, { res, rej })
       ws.send(JSON.stringify({ id: i, method, params }))
     })
+
+  // Simulated backend outage: requests to the backend are answered inside the
+  // test browser, so nothing reaches (or stops) the real containers.
+  let outageMode = null
+  function onRequestPaused(params) {
+    const requestId = params.requestId
+    if (outageMode === '503') {
+      const body = JSON.stringify({ error: { code: 'database_unavailable', message: 'Simulated outage: the database is unavailable.', details: [] } })
+      send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: 503,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: new URL(BASE).origin },
+        ],
+        body: Buffer.from(body).toString('base64'),
+      }).catch(() => {})
+    } else if (outageMode === 'refused') {
+      send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' }).catch(() => {})
+    } else {
+      send('Fetch.continueRequest', { requestId }).catch(() => {})
+    }
+  }
 
   async function ev(body) {
     const r = await send('Runtime.evaluate', { expression: `(async()=>{${body}})()`, awaitPromise: true, returnByValue: true })
@@ -172,6 +220,7 @@ try {
     empty(){return document.querySelector('.empty-state__title')?.textContent||null},
     foot(){return document.querySelector('.table-footnote')?.textContent||null},
     tick:(ms=90)=>new Promise(r=>setTimeout(r,ms)),
+    status(){return document.querySelector('.backend-status__label')?.textContent.trim()||null},
     ae(){const e=document.activeElement;if(!e||e===document.body)return 'body';const r=e.getBoundingClientRect();return e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0]+' "'+(e.textContent||e.id||'').trim().slice(0,22)+'" left='+Math.round(r.left)},
     panel(){const p=document.querySelector('.form-panel');if(!p)return null;return {title:p.querySelector('.panel__title')?.textContent,sub:p.querySelector('.panel__subtitle')?.textContent,values:[...p.querySelectorAll('input,select')].map(i=>i.value),submit:p.querySelector('button[type=submit]')?.textContent.trim(),submitDisabled:p.querySelector('button[type=submit]')?.disabled,notice:!!p.querySelector('.notice--muted'),topInView:T.topInView(p),inView:T.inView(p)}},
     contrast(el){if(!el)return null;const parse=c=>{const m=c.match(/[\\d.]+/g).map(Number);return {r:m[0],g:m[1],b:m[2],a:m[3]??1}};const stack=[];for(let e=el;e;e=e.parentElement){const c=parse(getComputedStyle(e).backgroundColor);if(c.a>0){stack.push(c);if(c.a===1)break}}let base={r:255,g:255,b:255};for(const c of stack.reverse()){base={r:c.r*c.a+base.r*(1-c.a),g:c.g*c.a+base.g*(1-c.a),b:c.b*c.a+base.b*(1-c.a)}}let op=1;for(let e=el;e;e=e.parentElement){op*=parseFloat(getComputedStyle(e).opacity)}const f=parse(getComputedStyle(el).color);const a=f.a*op;const fg={r:f.r*a+base.r*(1-a),g:f.g*a+base.g*(1-a),b:f.b*a+base.b*(1-a)};const L=c=>{const k=[c.r,c.g,c.b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*k[0]+.7152*k[1]+.0722*k[2]};const l1=L(fg),l2=L(base);const cs=getComputedStyle(el);return {ratio:+((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)).toFixed(2),px:parseFloat(cs.fontSize),weight:+cs.fontWeight}},
@@ -194,6 +243,15 @@ try {
       } catch {
         /* navigating */
       }
+    }
+    // Wait for the connection indicator's first answer (at most 6 seconds).
+    for (let i = 0; i < 60; i++) {
+      try {
+        if ((await ev(`return T.status()`)) !== 'Checking backend…') break
+      } catch {
+        /* navigating */
+      }
+      await sleep(100)
     }
     await sleep(150)
   }
@@ -220,8 +278,8 @@ try {
     const titles = {}
     for (const [path, h] of [['/', 'Dashboard'], ['/books', 'Books'], ['/members', 'Members'], ['/loans', 'Loans']]) {
       await goto(path)
-      const r = await ev(`return {h1:T.h1(),title:document.title,active:T.qa('.nav__link.active').map(a=>a.textContent.trim()).join(),current:T.qa('[aria-current=page]').map(a=>a.textContent.trim()).join(),status:T.q('.backend-status')?.textContent.trim()}`)
-      expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === 'Backend not connected', r)
+      const r = await ev(`return {h1:T.h1(),title:document.title,active:T.qa('.nav__link.active').map(a=>a.textContent.trim()).join(),current:T.qa('[aria-current=page]').map(a=>a.textContent.trim()).join(),status:T.status()}`)
+      expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === EXPECTED_STATUS, r)
       titles[path] = r.title
     }
     const pageNames = { '/': 'Dashboard', '/books': 'Books', '/members': 'Members', '/loans': 'Loans' }
@@ -263,13 +321,71 @@ try {
     await vp(1440, 900)
   })
 
+  // ------------------------------------------------------------ BACKEND CONNECTION (stage 1)
+  await section('backend', async () => {
+    const B = 'backend'
+    await vp(1440, 900)
+    await goto('/')
+    const st = await ev(`const e=T.q('.backend-status'); return {label:T.status(), detail:T.q('.backend-status__detail')?.textContent.trim()||null, role:e?.getAttribute('role'), title:e?.title||'', cls:e?.className||''}`)
+    const bookText = backendHealth ? new Intl.NumberFormat('en-US').format(backendHealth.books) + ' books' : null
+    expect(B, `the indicator reports the backend's real state: "${EXPECTED_STATUS}"`, st.label === EXPECTED_STATUS, st)
+    if (backendHealth) {
+      expect(B, `the indicator shows the book count from the health check (${bookText})`, st.detail === '· ' + bookText, st.detail)
+      expect(B, 'the indicator is a status region, and its tooltip names the server address and date', st.role === 'status' && st.title.includes(API) && st.title.includes(backendHealth.as_of), st.title)
+    }
+    const req = await ev(`return performance.getEntriesByType('resource').filter(e=>e.name.startsWith(${JSON.stringify(API)})).map(e=>({path:new URL(e.name).pathname, status:e.responseStatus}))`)
+    expect(B, 'the app itself asked the backend\'s health check', req.some((x) => x.path === '/api/health'), req)
+    if (backendHealth) {
+      expect(B, 'a request from the app\'s own address reaches the backend in a real browser (no security block)', req.some((x) => x.path === '/api/health' && x.status === 200), req)
+      const direct = await ev(`try{const r=await fetch(${JSON.stringify(API + '/api/health')}); const b=await r.json(); return {ok:r.ok, books:b.books}}catch(e){return {error:String(e)}}`)
+      expect(B, 'the page can read the backend\'s answer (the backend allows this address)', direct.ok === true && direct.books === backendHealth.books, direct)
+    }
+
+    // Simulated outages, answered inside the test browser.
+    await send('Fetch.enable', { patterns: [{ urlPattern: `${API}/*` }] })
+    simulatingOutage = true
+    try {
+      outageMode = 'refused'
+      await goto('/books')
+      const down = await ev(`return {label:T.status(), title:T.q('.backend-status')?.title||'', h1:T.h1(), rows:T.rows(), cls:T.q('.backend-status')?.className||''}`)
+      expect(B, 'backend unreachable: the indicator says "Backend unavailable" and explains why in its tooltip', down.label === 'Backend unavailable' && /cannot reach/i.test(down.title) && down.cls.includes('is-unavailable'), down)
+      expect(B, 'backend unreachable: the page still works instead of going blank', down.h1 === 'Books' && down.rows > 0, down)
+      await shot('backend-unavailable-1440')
+
+      outageMode = '503'
+      await ev(`window.dispatchEvent(new Event('focus')); await T.tick(800)`)
+      const busy = await ev(`return {label:T.status(), title:T.q('.backend-status')?.title||''}`)
+      expect(B, 'backend answers 503: the indicator shows the backend\'s own error message', busy.label === 'Backend unavailable' && busy.title.includes('Simulated outage: the database is unavailable.'), busy)
+
+      outageMode = null
+      await send('Fetch.disable')
+      await ev(`window.dispatchEvent(new Event('focus')); await T.tick(1000)`)
+      const back = await ev(`return {label:T.status()}`)
+      expect(B, `when the backend comes back, the indicator recovers by itself on the next check ("${EXPECTED_STATUS}")`, back.label === EXPECTED_STATUS, back)
+    } finally {
+      outageMode = null
+      simulatingOutage = false
+      await send('Fetch.disable').catch(() => {})
+    }
+    if (backendHealth) {
+      await goto('/')
+      await shot('backend-connected-1440')
+      await vp(375, 667)
+      await goto('/')
+      const small = await ev(`const e=T.q('.backend-status'); const r=e.getBoundingClientRect(); return {label:T.status(), detailShown:!!T.q('.backend-status__detail')&&T.q('.backend-status__detail').offsetParent!==null, fits:r.left>=0&&r.right<=window.innerWidth}`)
+      expect(B, '375px: the indicator keeps its full label on screen; the book count moves to the tooltip', small.label === EXPECTED_STATUS && !small.detailShown && small.fits, small)
+      await shot('backend-connected-375')
+      await vp(1440, 900)
+    }
+  })
+
   // ------------------------------------------------------------ DASHBOARD
   await section('dashboard', async () => {
     await goto('/')
     const d = await ev(`return {stats:T.qa('.stat-card').length,values:T.qa('.stat-card__value').map(e=>e.textContent).join(''),hints:T.qa('.stat-card__hint').length,cards:T.qa('.section-card').length,checklist:T.qa('.checklist li').map(li=>({t:li.textContent.trim(),done:li.classList.contains('is-done'),srText:li.innerText}))}`)
     expect('dashboard', '4 stat cards show placeholders, not numbers', d.stats === 4 && d.values === '————' && d.hints === 4, d.values)
     expect('dashboard', '3 section cards', d.cards === 3)
-    expect('dashboard', 'checklist: 2 done, 3 pending', d.checklist.filter((c) => c.done).length === 2 && d.checklist.length === 5)
+    expect('dashboard', 'checklist: 4 done, 1 pending (backend running and API reviewed, December 6)', d.checklist.filter((c) => c.done).length === 4 && d.checklist.length === 5)
     const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
     expect('dashboard', 'every checklist item says in text whether it is done', sr === 5, `${sr} of 5 items`)
 
@@ -584,8 +700,8 @@ try {
       for (const p of pages) {
         await vp(w, h)
         await goto(p)
-        const o = await ev(`return {ov:T.overflow(),status:T.inView(T.q('.backend-status'))&&T.q('.backend-status').getBoundingClientRect().right<=window.innerWidth,statusText:T.q('.backend-status').textContent.trim()}`)
-        if (o.ov > 0 || !o.status || o.statusText !== 'Backend not connected') bad.push(`${p}:${JSON.stringify(o)}`)
+        const o = await ev(`return {ov:T.overflow(),status:T.inView(T.q('.backend-status'))&&T.q('.backend-status').getBoundingClientRect().right<=window.innerWidth,statusText:T.status()}`)
+        if (o.ov > 0 || !o.status || o.statusText !== EXPECTED_STATUS) bad.push(`${p}:${JSON.stringify(o)}`)
       }
       expect('responsive', `${w}px: no sideways scrolling on any page; status label fully visible`, bad.length === 0, bad.join(' | '))
     }
@@ -903,14 +1019,15 @@ try {
 }
 
 const resultsFile = join(OUT, 'ui-check-results.json')
-writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, browser: browserVersion, skipped, results, consoleMsgs }, null, 2))
+writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, api: API, backend: backendHealth, browser: browserVersion, skipped, results, consoleMsgs, expectedNetworkErrors }, null, 2))
 const count = (s) => results.filter((r) => r.status === s).length
 console.log(`BROWSER ${browserVersion}`)
 console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
 for (const s of skipped) console.log(`SKIPPED: ${s}`)
 const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs === n).length
 console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
-console.log(`CONSOLE errors/warnings: ${consoleMsgs.length}`)
+console.log(`BACKEND ${backendHealth ? `answering at ${API}: ${backendHealth.books} books, server date ${backendHealth.as_of}` : `not answering at ${API}`}`)
+console.log(`CONSOLE errors/warnings: ${consoleMsgs.length} (plus ${expectedNetworkErrors} expected network errors during the simulated outage)`)
 for (const m of consoleMsgs.slice(0, 15)) console.log('  [' + m.type + '] ' + m.text)
 for (const r of results) if (r.status !== 'PASS') console.log(`${r.status}${r.needs ? ' (' + NEEDS[r.needs] + ')' : ''} | ${r.area} | ${r.name} | ${r.detail}`)
 console.log('--- PASSED ---')
