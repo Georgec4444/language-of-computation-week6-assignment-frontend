@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member management was added with an isolated test database (sections 3, 5, 7, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member and book management were added with an isolated test database (sections 3, 5, 7, and 9).
 
 ## How to use these notes
 
@@ -18,7 +18,7 @@ This is source material for the slides, not the slides. George is preparing the 
 
 | Requirement | Section | State |
 |---|---|---|
-| A short demonstration of the frontend running against the actual backend on localhost | 9 | Real data on all four pages; checkout, return, and member management work (December 6, stages 3A and 3B). Book operations: stage 3C. Demonstration not yet rehearsed |
+| A short demonstration of the frontend running against the actual backend on localhost | 9 | **Every operation the backend provides works in the interface** (December 6, stages 3A to 3C): checkout and return; add, edit, suspend, and remove members; add, edit, and delete library books. Demonstration not yet rehearsed |
 | Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
 | Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for Windows:** Docker installed and the backend running, with times, one error, and README notes recorded. Asha's Mac account pending |
 | GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
@@ -118,7 +118,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 16:01** | **The first real checkout and return through the interface.** Stage 3A: books are lent and returned in Asha's database, refusals shown in the backend's own words. Every test record listed; the shelf and the loans out back where they started. |
 | **Sun, Dec 6, 16:16** | **An isolated test database.** George asked whether stage 3A had tested in an isolated database (it had not: in the presentation data) and required one. A second copy of the backend on port 8001, under its own Docker project, healthy in 9 seconds. |
 | **Sun, Dec 6, 16:23** | **Member management works.** Stage 3B: add, edit, suspend, reactivate, remove, and "Suspend instead" for members with a loan history, tested with real changes in the test database. The presentation database unchanged. |
-| Dec 7 to 9 | **PENDING.** Book operations (stage 3C), clean-up and testing (stage 4), submission (stage 5). |
+| **Sun, Dec 6, 16:41** | **Book management works.** Stage 3C: add, edit, and delete books added through the library; once a book has been lent only its year can change and it cannot be deleted; the 10,000 imported books stay read-only. Tested with real changes in the test database. |
+| Dec 7 to 9 | **PENDING.** Clean-up and final testing (stage 4), submission (stage 5). |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -234,7 +235,11 @@ Beside the frontend's 225 interface results (209 passed, 0 failed, 16 observatio
 
 **A point for the class:** the question "is this the database we are going to present from?" should be asked before the first test that writes, not after.
 
-**PENDING:** tests of the book operations (stage 3C).
+**Book management** (December 6, stage 3C). Write run in the test database: **325 results, 318 passed, 0 failed**, with every earlier stage's checks repeated. The presentation database never changed.
+
+**A point for the class:** the backend's rules decide what the interface offers. A book that has been lent shows its title, authors, and ISBN locked, with the reason, because the backend keeps them for the loan history. The interface asks the backend first, and never offers what the backend would refuse.
+
+**PENDING:** final regression after clean-up (stage 4).
 
 ---
 
@@ -360,7 +365,17 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | `95-member-remove-confirm-test-db-1440.png` | Removing a member who never borrowed |
 | `96-member-cannot-be-removed-1440.png` | A member with a loan history: "cannot be removed", with "Suspend instead" |
 
-*Still to take:* book operations (stage 3C); a recording of the demonstration.
+**Book management** (December 6, stage 3C; all in the isolated test database)
+
+| File | What it shows |
+|---|---|
+| `100-book-add-filled-test-db-1440.png`, `101-book-added-test-db-1440.png` | Adding a book; the message gives its number, 1,000,000 |
+| `102-book-isbn-taken-test-db-1440.png` | An ISBN another book has, refused beside the field |
+| `103-book-edit-locked-after-loan-test-db-1440.png` | Editing a book that has been lent: only the year is open, and the form says why |
+| `104-book-cannot-be-deleted-test-db-1440.png` | A lent book cannot be deleted, with the reason |
+| `105-book-delete-confirm-test-db-1440.png` | Deleting a book never lent |
+
+*Still to take:* a recording of the demonstration; the final "after" set once clean-up has removed the project checklist.
 
 ---
 
@@ -459,7 +474,7 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 ## 9. Backend integration and live demonstration
 
-**Integration has reached real data on every page, working checkout and return, and member management (December 6).** Stages 0 to 3A are committed; stage 3B waits for George's review before commit. Book operations are stage 3C. Write tests now use an isolated test database on port 8001.
+**Every operation the backend provides now works in the interface (December 6, stages 3A to 3C).** Stages 0 to 3B are committed; stage 3C waits for George's review before commit. Stage 4 is clean-up and final testing. Write tests use the isolated test database on port 8001.
 
 **What the specification settles, before any code** (read December 6 from the running backend)
 

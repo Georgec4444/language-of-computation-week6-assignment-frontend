@@ -223,6 +223,9 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `1a64988` | Dec 6, 2026 | `docs/integration-stage-3a` | Record integration stage 3A: the first real checkouts and returns | 12 files. Documentation and evidence only. |
 | `e3ad4f5` | Dec 6, 2026 | `feature/backend-integration` | Check out and return books through the backend: stage 3A | 7 files. Reviewed and approved by George before commit. |
 | `14b77b5` | Dec 6, 2026 | `main` | Merge pull request #14 (stage 3A recorded) | Merge commit |
+| `c54d69e` | Dec 6, 2026 | `docs/integration-stage-3b` | Record integration stage 3B: member management and an isolated test database | 13 files. Documentation and evidence only. |
+| `a4dde60` | Dec 6, 2026 | `feature/backend-integration` | Manage members through the backend: stage 3B | 5 files. Reviewed and approved by George before commit. |
+| `c7115fd` | Dec 6, 2026 | `main` | Merge pull request #15 (stage 3B recorded) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -239,11 +242,12 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `e3ad4f5`, plus uncommitted stage 3B work | Created December 6 from `main` for the integration. Stages 0 to 3A committed and pushed after George's reviews. **Stage 3B is not committed yet:** it waits for George's review. |
+| `feature/backend-integration` | `a4dde60`, plus uncommitted stage 3C work | Created December 6 from `main` for the integration. Stages 0 to 3B committed and pushed after George's reviews. **Stage 3C is not committed yet:** it waits for George's review. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
 | `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
 | `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
-| `docs/integration-stage-3b` | see pull request #15 | Created December 6 from `main`. Documentation and evidence only. |
+| `docs/integration-stage-3b` | `c54d69e` | Merged into `main` on December 6 (pull request #15, `c7115fd`). Kept. |
+| `docs/integration-stage-3c` | see pull request #16 | Created December 6 from `main`. Documentation and evidence only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -268,7 +272,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`07a3a24`), with George's approval, after verification. Documentation and evidence only. |
 | [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`490aef5`), with George's approval, after verification. Documentation and evidence only. |
 | [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`14b77b5`), with George's approval, after verification. Documentation and evidence only. |
-| [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`c7115fd`), with George's approval, after verification. Documentation and evidence only. |
+| [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -3058,13 +3063,97 @@ Lint and build pass. No check that passed before fails now. **The presentation d
 - Isolate test data from demonstration data before the first write, not after.
 - Focus cannot land on a field that is switched off. Move it after the form unlocks.
 
+#### Ninth part: stage 3C, book management
+
+George reviewed stage 3B, approved committing it and merging pull request #15 after verification, and asked for stage 3C: adding, editing, and deleting eligible books by Asha's specification and rules. The read-only protection for the 10,000 imported books was to stay. All database-changing tests were to use the isolated test database on port 8001, with no change to the presentation database.
+
+**Carried over** (16:35 to 16:36)
+
+| Item | Result |
+|---|---|
+| Stage 3B | Committed as `a4dde60` and pushed. |
+| Pull request #15 | Contents checked (13 files, documentation and evidence only, no private details), then merged as `c7115fd`. Local `main` brought up to date. All 17 branches on GitHub kept. |
+
+**What was built** (16:36 to 16:37)
+
+| Piece | What it does |
+|---|---|
+| `getBook`, `addBook`, `updateBook`, `deleteBook` in `src/api/library.js` | `GET`, `POST`, `PATCH`, `DELETE` on `/api/books`, exactly as the specification describes |
+| Add book | Title and authors are required, and each is named beside its field. A year that is not a whole number is caught before sending. ISBN and year are optional. An ISBN already in use, an invalid ISBN, or year 0 is refused by the backend, and its message appears beside the field it names. After saving, a message gives the new book's number, with a **"Show this book"** button that searches for it. |
+| Edit (books added through the library only) | The backend is asked first what may change (`editable_fields`). A book never lent: every field is open. **A book that has been lent: title, authors, and ISBN are shown but locked, with the reason; only the year can still be corrected.** Only changed fields are sent; an emptied ISBN or year is sent as "remove". |
+| Delete (books added through the library only) | The backend is asked first (`deletable`). A book never lent: a red confirmation, focus on Cancel. A book that has been lent: "… cannot be deleted", with the reason (past loans still refer to it), and only "Close". |
+| Imported books | Unchanged: "Read-only", no buttons, and the explanation under the list. **The 10,000 imported books remain read-only.** |
+| Connection indicator | Checks the book count again immediately after a book is added or deleted (see AI mistake 3). |
+
+**Testing**
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 3B (committed), ordinary | presentation, read-only | 266 | 259 | 0 | 7 | 0 |
+| **Stage 3C, ordinary** | presentation, read-only | **271** | **264** | **0** | **7** | **0** |
+| **Stage 3C, write run** (final) | **isolated test** | **325** | **318** | **0** | **7** | **0** |
+| Stage 3C, production build | presentation, read-only | 259 | 252 | 0 | 7 | 0 |
+
+Lint and build pass. **Regression: no check that passed before stage 3C fails now.** Every earlier stage's checks ran again in each run, including the real checkouts, returns, and member changes, in the test database. **The presentation database was compared before and after every run and never changed:** 10,000 books, 7 members, 13 loans, 8 out, 9,992 copies on the shelf. Asha's repository is unchanged (checked: clean).
+
+**What the real book changes covered** (in the test database, through the interface):
+
+- **Adding a book:**
+  - stored as a library book numbered from 1,000,000, with one copy, the ISBN cleaned of hyphens, and the year;
+  - the indicator's count updates at once;
+  - "Show this book" finds it, with Edit and Delete.
+- **Three refusals, each beside its field, nothing saved:**
+  - an ISBN another book has (409);
+  - an invalid ISBN (422);
+  - year 0 (422).
+- **Editing a book never lent:** a new title and the year -450, shown as "450 BCE".
+- **After the book was lent and returned:**
+  - the form locks title, authors, and ISBN and says why;
+  - the year can still be corrected;
+  - the backend refuses a new title (409);
+  - Delete explains the book cannot be deleted, and the backend refuses (409).
+- **Deleting a book never lent:** red confirmation; the book is gone from the backend (404); focus moves to the message.
+- **An imported book:** "Read-only", no buttons, and the backend refuses both edit and delete (409 `imported_book_locked`).
+
+**What the checks without writes covered** (presentation database): the empty form, Enter with a field missing, a year that is not a number, an ISBN in use, a validation message, an unreachable server, "Saving…" with the fields locked, and Cancel, Escape, and the X button.
+
+**Records in the test database from stage 3C** (full list in `presentation-evidence/isolated-test-database.md`): books 1,000,000 and 1,000,002, each lent once and returned, and kept because the library must keep a lent book; books 1,000,001 and 1,000,003, added and deleted; loans 12 to 15, all returned; members 9 and 10, added and removed.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Edit and Delete ask the backend first | The list does not say what may change; the book's detail does. Showing a field as open when the backend will refuse it would be a trap. |
+| Locked fields are shown, not hidden | The reader sees what the book is, and the note says why it cannot change. |
+| "Show this book" after adding | A new book sorts by title among 10,000 and would otherwise be hard to find. Changing the search without being asked would be surprising. |
+| The year is checked as a whole number before sending | It is the one rule the interface can state plainly. Every other rule (valid ISBN, year 0, the range) is left to the backend, whose message is shown. |
+| A book was lent through the backend, not the interface, to give it a history | Checkout through the interface was already tested in stage 3A; this step only needed the history. It is logged with the other records. |
+| Stage 3A's write check now uses an imported book | After stage 3C, the highest-numbered available book is a library test book; the stage 3A check should not depend on stage 3C's records. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A new check's description contained an apostrophe that ended its text early.** The script would not start, so nothing ran and nothing was written. | Reworded without the apostrophe. |
+| 2 | **The fix for mistake 1 replaced from the first match of "the connection indicator", which was in a comment far earlier in the file, and so deleted a large block of the test script.** The syntax check caught it at once; nothing ran, nothing was committed. | The script was restored from its committed version, which was first confirmed identical to the saved copy, and the stage 3C changes were applied again. All three runs were repeated on the rebuilt script. *Lesson: an edit by text search must match exactly one place, and must be checked before it is used.* |
+| 3 | **After a book was added, the connection indicator still said "10,000 books"** until its next check, up to 30 seconds later. Found in a screenshot, then confirmed against the backend (10,001). | The Books page now asks the indicator to check again after adding or deleting a book. A check confirms it. |
+
+**Not done, on purpose:** nothing committed on the feature branch after `a4dde60`; the presentation database not written to, reset, or stopped; no volume deleted; Asha's repository unchanged; no branch deleted or history rewritten.
+
+**Collaboration.** For Asha: every book rule behaved exactly as `docs/BUSINESS_RULES.md` describes (BR-03 to BR-05), including the ISBN cleaning and "only the year once lent". The ISBN refusal says "This ISBN already belongs to book 1." Like the loan-limit message, the book's title would read better than its number. Both collaborator invitations were still pending at 16:52.
+
+**Lessons from this part (also added to the running list)**
+
+- An edit made by searching text must match exactly one place, and the result must be checked before it is used.
+- After a change, update every place that shows the changed number, not only the page that made it.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `14b77b5`. On `feature/backend-integration`: stages 0 to 3A committed (`e3ad4f5`). **Stage 3B built and tested (write run in the isolated test database: 301 results, 294 passed, 0 failed), not yet committed,** waiting for George's review.
+- **Frontend:** `main` at `c7115fd`. On `feature/backend-integration`: stages 0 to 3B committed (`a4dde60`). **Stage 3C built and tested (write run in the isolated test database: 325 results, 318 passed, 0 failed), not yet committed,** waiting for George's review.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0 to 3B of `INTEGRATION_PLAN.md` done and tested. Loans and members can be changed through the interface. Stage 3C (books) waits for George's approval. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). From stage 3B on, writes go only to the isolated test database on port 8001.
+- **Integration:** stages 0 to 3C of `INTEGRATION_PLAN.md` done and tested. **Every operation the backend provides is now available in the interface:** loans, members, and books added through the library; the 10,000 imported books stay read-only. Stage 4 (clean-up and final testing) waits for George's approval. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). From stage 3B on, writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -3087,6 +3176,8 @@ Lint and build pass. No check that passed before fails now. **The presentation d
 - Say which database, by name, every time data is written.
 - Isolate test data from demonstration data before the first write.
 - Focus cannot land on a field that is switched off.
+- An edit made by searching text must match exactly one place.
+- After a change, update every place that shows the changed number.
 
 ---
 
@@ -3176,6 +3267,8 @@ Lint and build pass. No check that passed before fails now. **The presentation d
 82. **Say which database, by name, every time data is written. "Local" is not the same as "safe to change".** Stage 3A's writes were "local" and also in the presentation data. *(Added December 6.)*
 83. **Isolate test data from demonstration data before the first write, not after.** A second copy of the backend under its own project name took 9 seconds. *(Added December 6.)*
 84. **Focus cannot land on a field that is switched off. Move it after the form unlocks.** *(Added December 6.)*
+85. **An edit made by searching text must match exactly one place, and the result must be checked before it is used.** A replacement that matched a comment deleted a block of the test script; the syntax check caught it before anything ran. *(Added December 6.)*
+86. **After a change, update every place that shows the changed number, not only the page that made it.** The indicator said 10,000 books after the 10,001st was added. *(Added December 6.)*
 
 ---
 

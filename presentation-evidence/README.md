@@ -44,6 +44,7 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `85-return-refused-simulated-1440.png` | A refused return, simulated in the test browser | Error handling |
 | `90` to `95-member-*-test-db-1440.png` | December 6, stage 3B, in the isolated test database: adding, an email already in use, suspending, removing | **Member management working** |
 | `96-member-cannot-be-removed-1440.png` | A member with a loan history cannot be removed: "Suspend instead" | Business rules shown to the user |
+| `100` to `105-book-*-test-db-1440.png` | December 6, stage 3C, in the isolated test database: adding a book, an ISBN in use, editing a lent book (only the year open), a lent book that cannot be deleted, deleting a book never lent | **Book management working** |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 
