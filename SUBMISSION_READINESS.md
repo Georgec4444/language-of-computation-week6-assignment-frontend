@@ -18,7 +18,7 @@
 | R4 | FastAPI, PostgreSQL in Docker through `docker-compose.yml` | **Met** (Asha) | Run on Windows December 6; 223 of 223 backend tests pass on Windows and on Mac, test for test |
 | R5 | Backend README for Windows and Mac | **Met** (Asha) | Windows steps followed exactly and worked; three small additions suggested to Asha |
 | R6 | Books, members, and loans on the Goodbooks-10k data | **Met on the feature branch** | All four pages read the backend; every operation works; final screenshots 120 to 127 |
-| R7 | GitHub collaborator invitations | **Sent both ways, not yet accepted** | George must accept Asha's backend invitation; Asha must accept the frontend one before **December 13**, when it expires |
+| R7 | GitHub collaborator invitations | **Half done** | George accepted Asha's backend invitation (write access verified December 6, 17:41). Asha must still accept the frontend invitation before **December 13**. |
 | R8 | Backend in a sister folder | **Met** | `week6-assignment-backend` beside the frontend |
 | R9 | Integration from the actual `openapi.json` | **Met on the feature branch** | `docs/openapi-473c12f.json`; form field names checked against it by the test |
 | R10 | Feature branches, then merge into `main` | **In progress** | Six reviewed code commits on `feature/backend-integration`; [pull request #18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) open, waiting for Asha's review and George's approval |
@@ -80,7 +80,7 @@ In order. Nothing is merged without George's approval.
 - [ ] Confirm all branches are still on GitHub (19, plus none deleted).
 
 **3. Access (R7)**
-- [ ] George accepts Asha's invitation to the backend repository. *Owner: George.*
+- [x] George accepts Asha's invitation to the backend repository. *Done December 6: write access verified.*
 - [ ] Asha accepts George's invitation to the frontend repository. *Owner: Asha.*
 - [ ] Each repository lists the other partner as a collaborator.
 
@@ -88,6 +88,11 @@ In order. Nothing is merged without George's approval.
 - [ ] Both links, one per line (draft at the end of this document).
 - [ ] Both open in a private browser window, proving they are public.
 - [ ] George and Asha each confirm what the other is submitting.
+
+**4b. Physical iPhone checks (not required; settles four findings)**
+- [x] Tailnet-only link set up, using the isolated test database. *December 6.*
+- [ ] George runs the 20 checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11, and records the results.
+- [ ] Afterwards: stop the phone server and remove the Tailscale entry (`tailscale serve --https=8445 off`).
 
 **5. Module 8 presentation, Thursday, December 10**
 - [ ] Decide which computer presents (after joint testing).
@@ -134,7 +139,7 @@ The document has three parts, and they should not be confused:
 
 - [x] Confirm **Asha's GitHub username.** *Done December 6: Asha confirmed the academic account, `AshaAbdulkadir`.*
 - [x] Send a fresh invitation to the frontend repository. *Sent December 6. It expires on December 13 if not accepted.*
-- [ ] Accept Asha's invitation to the backend repository. *It arrived December 6. George to accept.*
+- [x] Accept Asha's invitation to the backend repository. *Done December 6: George has write access.*
 - [ ] Verify afterward that each repository lists the other partner as a collaborator.
 
 ### R10: how the merge was verified

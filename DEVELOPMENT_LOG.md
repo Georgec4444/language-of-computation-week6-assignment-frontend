@@ -3329,11 +3329,68 @@ The before-and-after screenshots are embedded. The "after" images come from the 
 
 - A review can be requested only from a collaborator. Accept invitations before asking for reviews.
 
+#### Twelfth part: backend access, and physical iPhone testing over Tailscale
+
+While pull request #18 waits for Asha's review, George asked for three things:
+
+- Verify George's access to the backend repository, now that the invitation is accepted.
+- Set up secure physical iPhone testing over George's existing Tailscale connection.
+- Provide a step-by-step iPhone checklist for the outstanding mobile findings.
+
+The conditions:
+
+- Do not touch George's other Tailscale services (the GC4 Trading Dashboard and the Master Portfolio).
+- Do not expose the application publicly.
+- Use the isolated test database for any change.
+- Merge nothing.
+
+**Backend access** (17:41). George accepted Asha's invitation. Verified on GitHub: George has **write** access to `AshaAbdulkadir/language-of-computation-week6-assignment-backend`, and no invitation is pending for George. The frontend invitation to Asha was still pending, and expires December 13.
+
+**Tailscale, read first, changed only by adding** (17:41 to 17:43)
+
+| Step | Result |
+|---|---|
+| Read the existing configuration | Two tailnet-only services already published on this computer: port 443 and port 8443, each to a local program. No public exposure (Funnel). Saved to a file before any change. |
+| Chose a free port | 8445 on the tailnet; 5180 locally |
+| A separate copy of the app's development server | Listens on `127.0.0.1:5180` only (not the computer's network). Accepts only the tailnet host name (another name gets 403). Started with a temporary configuration file **outside the repository**, so no application code changed. |
+| API requests from the phone | The app is started with its backend address set to its own Tailscale address. The server passes `/api` to the **isolated test backend on port 8001**. Checked: the phone path reports 10,004 books (the test database), not 10,000 (the presentation database). |
+| Tailscale entry added | `tailscale serve --bg --https=8445 http://127.0.0.1:5180`: tailnet only |
+| The two existing services | **Compared before and after: unchanged**, and both still answer (200) |
+| Public exposure | None: no Funnel configuration exists |
+
+**Tested through the Tailscale address** (17:42):
+
+- **Address:** the page answers over HTTPS in 0.03 seconds, and the API answers through it.
+- **iPhone-size check:** a script loaded all four pages at 390 by 844, with touch emulation and an iPhone user agent. Every page showed the test database's data, with no sideways scrolling and no console errors.
+- **A change through the phone path:** one test member ("UI Check Phone Path", member 13) was added through the Tailscale address and deleted again. Both happened in the test database; the presentation database never had it.
+
+**Not done by the AI:** the physical test itself, on George's iPhone. The link and the checklist are ready; section 11 of `INTEGRATION_TESTING_CHECKLIST.md` was rewritten for the integrated application, with 20 checks, including checkout, return, members, and books on the phone, and the four findings (B7, B10, A10, B11) and the decision (A9).
+
+**Privacy.** The Tailscale address contains George's computer name and tailnet name. It was given to George directly and is kept out of this public repository; the documents say `<this computer>.<tailnet>.ts.net`.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Tailscale serve, not opening the development server to the Wi-Fi network | Tailnet only, with HTTPS, and no change to the Windows firewall. The December 4 attempt to open the server to the network had been stopped by a permission check. |
+| A new port (8445), and nothing else changed | George's other services stay exactly as they were. Removing the entry (`tailscale serve --https=8445 off`) removes only it. |
+| The phone uses the test backend for everything, reads included | One rule is simpler than two, and no tap on the phone can change the presentation data. |
+| A configuration file outside the repository | The phone set-up is a testing aid, not part of the application. No code pull request is needed, and pull request #18 is unchanged. |
+| Hot reload switched off for the phone copy | Its socket would not reach the phone, and would only add errors. |
+
+**AI mistakes and corrections in this part:** none found.
+
+**Records in the test database:** member 13, "UI Check Phone Path", added and deleted through the Tailscale address.
+
+**Lessons from this part (also added to the running list)**
+
+- Read a shared configuration before adding to it, and compare it afterwards. "Do not touch the other services" is a check, not a hope.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, `c319f11`, six commits) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged.
+- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, `c319f11`, six commits) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged. **Physical iPhone testing** is ready over Tailscale (tailnet only, test database), waiting for George.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
 - **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
@@ -3363,6 +3420,7 @@ The before-and-after screenshots are embedded. The "after" images come from the 
 - Look at the final screenshots as a user would.
 - A check written because of a bug must be seen to fail on the bug.
 - Accept invitations before asking for reviews.
+- Read a shared configuration before adding to it, and compare it afterwards.
 
 ---
 
@@ -3457,6 +3515,7 @@ The before-and-after screenshots are embedded. The "after" images come from the 
 87. **Look at the final screenshots as a user would, page by page.** They found member actions sticking out of their cards, which no check had been written to find. *(Added December 6.)*
 88. **A check written because of a bug must be seen to fail on the bug.** The new card check was run against the old layout first, and failed there. *(Added December 6.)*
 89. **A review can be requested only from a collaborator. Accept invitations before asking for reviews.** GitHub refused to request Asha's review of pull request #18 because the frontend invitation was still pending. *(Added December 6.)*
+90. **Read a shared configuration before adding to it, and compare it afterwards.** The Tailscale entries for George's other services were saved before the iPhone entry was added, and checked unchanged after. *(Added December 6.)*
 
 ---
 

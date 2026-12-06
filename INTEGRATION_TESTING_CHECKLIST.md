@@ -297,41 +297,62 @@ Items marked *December 4* were checked by script in Microsoft Edge on sample dat
 - [ ] `README.md` explains how to run the frontend and backend together.
 - [ ] `DEVELOPMENT_LOG.md` records the integration results, including what failed.
 
-## 11. iPhone checks (George, by hand; no backend needed)
+## 11. Physical iPhone checks (George, by hand, over Tailscale)
 
-Added December 4, 2026. These settle the "needs a real device" findings and are the project's first test in a second browser, because every browser on an iPhone uses Safari's engine. About 20 minutes.
+**Rewritten December 6, 2026**, for the integrated application. The earlier set-up (opening the development server to the Wi-Fi network) is replaced by a private Tailscale address. These checks settle the four findings that need a real phone (B7, B10, A10, B11) and the decision A9. They are also the project's first test in a second browser engine: every browser on an iPhone uses Safari's. About 30 minutes.
 
-**What emulation already showed (Microsoft Edge pretending to be a phone, December 4).** At 375, 390, and 430px wide, and at 844px wide in landscape: no page scrolls sideways; the menu opens with links 43px tall; forms open in view with keyboard focus inside. This is a prediction of what the iPhone will show, not a result from one.
+**Emulation already showed** (Microsoft Edge pretending to be an iPhone, 390 by 844, through the Tailscale address, December 6): all four pages load the test database's data, nothing scrolls sideways, and there are no console errors.
 
-**Set-up**
+### How the iPhone reaches the application
 
-1. Put the iPhone and the computer on the same Wi-Fi network.
-2. On the computer, stop the development server if it is running, then start it so other devices can reach it: `npm run dev -- --host`
-3. If Windows asks whether to allow Node.js through the firewall, allow it for private networks only.
-4. Vite prints a line starting with `Network:`. Type that address into Safari on the iPhone.
-5. When finished, stop the server and start it again without `--host`.
+| Part | Setting | Why |
+|---|---|---|
+| A separate copy of the app's development server | Listens on `127.0.0.1:5180` only, with a temporary configuration file kept **outside the repository** | No application code changes. Nothing on the computer's network ports. |
+| Tailscale serve | `https://<this computer>.<tailnet>.ts.net:8445` → `127.0.0.1:5180`, **tailnet only** | Reachable only from devices signed in to George's tailnet. Tailscale Funnel (public exposure) is not used. HTTPS comes from Tailscale. |
+| API requests from the phone | Sent to the page's own address and passed by the server to the **isolated test backend on port 8001** | On the phone, "localhost" would mean the phone. **Every change made from the iPhone goes to the test database, never to the presentation database.** |
+| George's other Tailscale services | The two existing tailnet-only entries (ports 443 and 8443) | Not changed. Compared before and after; both still answer. |
 
-Use this only on a home or other trusted network. Do not write the network address in any project document.
+The connection indicator on the phone shows the **test** database's book count (10,004 on December 6), which is how to tell it apart from the presentation data (10,000).
 
-**Record first:** iPhone model, iOS version, date.
+**Start** (both backends already running; the frontend folder; Git Bash):
+
+```
+LIBRARY_PROJECT_DIR="$(pwd -W)" LIBRARY_TAILNET_HOST="<this computer>.<tailnet>.ts.net" \
+VITE_API_BASE_URL="https://<this computer>.<tailnet>.ts.net:8445" \
+npx vite --config <scratch folder>/vite.iphone.config.mjs
+```
+
+The Tailscale entry, once (PowerShell): `tailscale serve --bg --https=8445 http://127.0.0.1:5180`
+
+**Stop:** stop the server (Ctrl+C), then `tailscale serve --https=8445 off`. That removes only this entry. *Do not run `tailscale serve reset`: it would remove George's other services too.*
+
+The exact address is George's tailnet name and is kept out of this public repository.
+
+### The checks
+
+**Record first:** iPhone model, iOS version, Safari version (Settings, Apps, Safari), date and time.
 
 | # | Do this | Look for | Settles |
 |---|---|---|---|
-| 1 | Open Dashboard, Books, Members, and Loans, upright and then sideways. | Nothing cut off at the right. No sideways scrolling. In landscape, nothing hidden behind the notch. | Responsive layout |
-| 2 | Tap the menu button. Tap a link. Open the menu again and tap outside it. | The menu opens, navigates, and closes. | Phone menu |
-| 3 | On Books, tap **Add book**, then tap the Title field. | **Does the page zoom in when the field is tapped?** Does it zoom back out afterward? | B11 |
-| 4 | Tap ISBN, then Year. On Members, tap Email. On Loans, New checkout: tap Book, then Due date. | Number keys for ISBN and Year. An email keyboard with @. A picker for the dropdown and for the date. | Form fields |
-| 5 | On Loans, look at the filter tabs. | Can the "Returned" tab be seen? If not, is it obvious that the tabs can be swiped? | B7 |
-| 6 | On Members, tap an email address. Then tap elsewhere. | Does the full address appear? Does it go away? (Addresses are only cut short on phones about 375px wide or narrower, such as an iPhone SE.) | B10 |
-| 7 | Tap Edit, Delete, the "Sample data / Empty state" switch, and the menu button, several times each. | Any missed taps or wrong buttons? These are 30 to 38px tall; Apple suggests 44. | A10 |
-| 8 | On Books, scroll to the bottom and back. | The top bar stays in place. The last record can be reached. Nothing jumps as Safari's address bar hides and returns. | Layout on iOS |
-| 9 | Tap a Dashboard card. Come back. | The card does not stay "lifted" after the tap. | Touch behavior |
-| 10 | Open a form. Close it with Cancel, then with X. | The form opens where it can be seen and closes both ways. | B1, A2 on a phone |
-| 11 | On Books, scroll down, open Members from the menu, then swipe back. | Books returns to where it was. | Back and Forward |
-| 12 | In Safari's **aA** menu, set text to 150%. Look at all four pages. | Nothing overlaps or is cut off. | Text size |
-| 13 | Turn on Dark Mode in iOS and reload. | The page stays light and readable. | Appearance |
-| 14 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 |
-| 15 | *Optional, 5 minutes.* Turn on VoiceOver. On Books, swipe through one row. | "Edit: Pride and Prejudice", not just "Edit". A switched-off button says why. | A3, A5, first screen-reader test |
-| 16 | Take a screenshot of each page. | Save them for the Module 8 presentation. | Evidence |
+| 1 | Open the address. Look at the top bar. | "Backend connected". Tap and hold the indicator: is there any way to see the book count on a phone? (On phones the count is in a tooltip, which touch screens may not show.) | Connection on iOS |
+| 2 | Open Dashboard, Books, Members, Loans, upright and then sideways. | Nothing cut off at the right; no sideways scrolling; in landscape, nothing hidden behind the notch or the Dynamic Island. | Responsive layout |
+| 3 | Tap the menu button, tap a page, open the menu again and tap outside it. | It opens, navigates, and closes. | Phone menu |
+| 4 | On Books, tap **Add book**, then tap the Title field. Then the Year field. | **Does the page zoom in when a field is tapped?** Does it zoom back out? | **B11** |
+| 5 | On Loans, look at the filter tabs. | Can "Returned" be seen? If not, is it obvious that the tabs can be swiped? Swipe them. | **B7** |
+| 6 | On Members, find an email address shown with "…". Tap it, then tap elsewhere. | Does the full address appear? Does it go away? | **B10** |
+| 7 | Tap Edit, Suspend, Remove, Previous, Next, the tabs, and the menu button, several times each. | Any missed taps, or the wrong button? Most are 32 to 40 points tall; Apple suggests 44. | **A10** |
+| 8 | On Members, tap through with VoiceOver *(optional)*, or just note: each email is a separate stop when using a keyboard. | Is the extra stop per member helpful (it shows the full address) or a nuisance? | **A9** (a decision) |
+| 9 | On Books, search "gilgamesh", then "978-0-439-02348-1", then "rowling". Page forward and back. | Search answers within a second; "1750 BCE"; paging works with taps. | Search and paging on iOS |
+| 10 | **Check out a book** (Loans, New checkout): search a book, choose it; search "UI Check", choose the test member; Check out book. | The keyboard does not hide the results list; the choice shows "Change"; the confirmation appears. *This changes the test database only.* | Checkout on iOS |
+| 11 | **Return it:** Mark returned, then the confirmation's button. | The dialog fits the screen; the buttons are easy to tap; the row says "Returned". | Return on iOS |
+| 12 | **Add a member**, edit the phone number, Suspend, Reactivate, Remove. Use a name starting "UI Check". | The email keyboard has "@"; the phone field shows the phone keypad; every dialog fits. | Members on iOS |
+| 13 | **Add a book** with an ISBN typed with hyphens; then Delete it. | The new book's message; "Show this book" works; the delete confirmation fits. | Books on iOS |
+| 14 | Open a form, then close it with Cancel, then with X. Open a confirmation and close it with Cancel. | Each closes; the page does not jump to the top. | Forms and dialogs |
+| 15 | On Books, scroll to the bottom and back. | The top bar stays; nothing jumps as Safari's address bar hides and returns. | iOS layout |
+| 16 | In Safari's **aA** menu, set the text to 150 %. Look at all four pages. | Nothing overlaps or is cut off. | Text size |
+| 17 | Turn on Dark Mode and reload. | The page stays light and readable. | Appearance |
+| 18 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 on iOS |
+| 19 | *Optional:* VoiceOver on. On Books, swipe through one row. On Loans, swipe to "Mark returned". | "Read-only" for imported books; "Mark returned: *title*, *member*" for loans. | First screen-reader test |
+| 20 | Take a screenshot of each page and of the checkout confirmation. | Save them for the Module 8 presentation. | Evidence |
 
-Write each result in `DEVELOPMENT_LOG.md`: what was seen, not only pass or fail.
+**After testing:** write each result in `DEVELOPMENT_LOG.md`, describing what was seen, not only pass or fail. Mark B7, B10, A10, and B11 in section 8 as confirmed, fixed, or accepted. Then stop the phone server and remove the Tailscale entry, as described above.

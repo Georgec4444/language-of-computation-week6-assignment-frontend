@@ -121,7 +121,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 16:41** | **Book management works.** Stage 3C: add, edit, and delete books added through the library; once a book has been lent only its year can change and it cannot be deleted; the 10,000 imported books stay read-only. Tested with real changes in the test database. |
 | **Sun, Dec 6, 17:16** | **Integration complete.** Stage 4: the sample data and every temporary piece removed; final regression 265 / 258 / 0 / 7 (ordinary), 319 / 312 / 0 / 7 (real changes in the test database); a real outage of the test backend recovered without reloading the page; final screenshots. Waiting for George's review before the merge. |
 | **Sun, Dec 6, 17:37** | **The code pull request**, [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18): six commits, one per stage, each reviewed by George; Asha's review requested by name (the formal request waits until Asha accepts the frontend invitation). Nothing merged. |
-| Dec 7 to 9 | **PENDING.** Asha's review, George's approval, the merge into `main`, both links in Canvas. |
+| **Sun, Dec 6, 17:43** | **iPhone testing set up over Tailscale:** a tailnet-only address for George's phone, with every change going to the isolated test database. George's backend access verified (write). |
+| Dec 7 to 9 | **PENDING.** Physical iPhone checks; Asha's review; George's approval; the merge into `main`; both links in Canvas. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -214,6 +215,8 @@ The production build has 12 fewer on purpose: a development-only preview page is
 5. **The first failure of a new check was the check's fault.** It expected the Tab key never to leave a dialog. A browser's own dialog lets it reach the toolbar, correctly.
 6. **Two measurements changed when no code had.** The cause was the test environment. The results file now records the browser's version.
 7. **The checks no longer name sample records.** They read what the page shows and work out the expected answer, so they will survive real data.
+
+**Testing on a real iPhone, safely** (December 6). The phone reaches the application through George's private Tailscale network, not the open Wi-Fi and not the internet. Everything the phone changes goes to the isolated test database. George's other services on the same Tailscale connection were checked unchanged. *Record here: the iPhone results, and which of B7, B10, A10, B11 they settle.*
 
 **Not tested, and said so:** any browser but Microsoft Edge; a real phone; a screen reader; a real Windows contrast theme. Phone and contrast results so far come from emulation.
 
