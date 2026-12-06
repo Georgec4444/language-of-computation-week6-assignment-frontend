@@ -152,9 +152,9 @@ Run each check on Books, Members, and Loans.
 For each action: do it in the interface, then confirm the change in the backend's own documentation page or database, then refresh the browser and confirm it is still there.
 
 **Books**
-- [ ] Add a book with valid details. It appears in the list.
-- [ ] Edit a book. The change shows in the list.
-- [ ] Delete a book. The interface asks for confirmation first, then the book is gone.
+- [x] Add a book with valid details. It appears in the list. *December 6, stage 3C, in the isolated test database; "Show this book" finds it.*
+- [x] Edit a book. The change shows in the list. *December 6, stage 3C: a book never lent (all fields) and a lent one (year only).*
+- [x] Delete a book. The interface asks for confirmation first, then the book is gone. *December 6, stage 3C: offered only for a book never lent; a lent book explains why it cannot be deleted.*
 
 **Members**
 - [x] Add a member with valid details. *December 6, stage 3B, in the isolated test database; confirmed in the backend's records.*

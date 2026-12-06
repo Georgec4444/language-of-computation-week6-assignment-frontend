@@ -186,9 +186,11 @@ Needs George's go-ahead on the data question below. In this order, most central 
 - [x] Remove is offered only when the member's detail says `deletable`. When the backend refuses because of loan history, the message offers "Suspend instead".
 
 **3c. Books: add, edit, delete (about 1.5 hours)**
-- [ ] Add: `title`, `authors`, optional `isbn` and `publication_year`.
-- [ ] Imported books show no Edit or Delete, with one visible sentence saying that imported catalog records are read-only.
-- [ ] For books added through the application: Edit opens the detail and enables only the fields in `editable_fields`; Delete is offered only when `deletable` is true.
+
+*Built and tested December 6 (about 2 minutes of building, 15 of testing and correcting). Real changes tested only in the isolated test database. Waiting for George's review before commit.*
+- [x] Add: `title`, `authors`, optional `isbn` and `publication_year`.
+- [x] Imported books show no Edit or Delete, with one visible sentence saying that imported catalog records are read-only.
+- [x] For books added through the application: Edit opens the detail and enables only the fields in `editable_fields`; Delete is offered only when `deletable` is true.
 
 **In all three:** the form stays open with what was typed when the backend refuses; each 422 message is placed beside the field it names; the submit button shows it is working and cannot be pressed twice; after success the list is refreshed and focus returns to a sensible place.
 

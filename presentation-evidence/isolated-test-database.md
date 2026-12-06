@@ -40,7 +40,9 @@ VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
 UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
 ```
 
-## Records in the test database (December 6, write run 1, 16:23)
+## Records in the test database
+
+### Stage 3B (December 6, write run 1, 16:23)
 
 | Record | State |
 |---|---|
@@ -49,6 +51,17 @@ UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:
 | Member 8, UI Check Member 1206222409 | Added, edited, suspended, reactivated, and **removed** through the interface |
 
 **The presentation database was compared before and after the run, and was unchanged:** 7 members, 13 loans, 8 out, 9,992 copies on the shelf.
+
+### Stage 3C (December 6, two write runs, 16:40 and 16:45)
+
+| Record | State |
+|---|---|
+| Loans 12 and 14, book 10000 to member 7 | Returned (stage 3A's checks, repeated) |
+| Members 9 and 10 | Added and removed through the interface (stage 3B's checks, repeated) |
+| Books 1,000,000 and 1,000,002, "UI Check Book …" | Added and edited through the interface, then lent once and returned (loans 13 and 15). **Kept:** a lent book cannot be deleted. |
+| Books 1,000,001 and 1,000,003, "UI Check Book … To Delete" | Added and **deleted** through the interface |
+
+The test database afterwards: 10,002 books, 7 members, 15 loans, 8 out. **The presentation database was unchanged by both runs.**
 
 ## Stopping it, and what not to do
 
