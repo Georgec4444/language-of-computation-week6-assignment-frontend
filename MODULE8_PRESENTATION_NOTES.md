@@ -4,7 +4,7 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, and the backend was verified there (sections 2, 3, 5, 8, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, and integration began (sections 3, 5, 7, and 9).
 
 ## How to use these notes
 
@@ -113,7 +113,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6** | **Backend received from Asha,** reported complete, with 223 passing tests and an integration guide. Asha's academic account confirmed. Frontend invitation re-sent to it; backend invitation received by George. Frontend baseline confirmed again: 225 results, 0 failed. **WSL 2 and Docker Desktop installed on George's Windows computer** and verified. |
 | **Sun, Dec 6, afternoon** | **Backend cloned, started, and verified on Windows in about two minutes.** 223 of 223 tests pass, as on Asha's Mac. Specification read: 17 operations. |
 | Sun, Dec 6, evening | Integration plan written from the actual specification, in six stages with two milestones. Waiting for George's approval. |
-| Dec 7 to 9 | **PENDING.** Integration by the plan (Monday: real data on every page; Tuesday: operations; Wednesday: testing and submission). |
+| **Sun, Dec 6, 15:18** | **The frontend talked to the backend for the first time in a browser.** Stages 0 and 1: the connection indicator now reads the backend's real health check, "Backend connected · 10,000 books". Interface check 236 results, 0 failed. Waiting for George's review before commit. |
+| Dec 7 to 9 | **PENDING.** Real data on every page (stage 2), operations (stage 3), testing and submission. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
 
@@ -207,7 +208,7 @@ The production build has 12 fewer on purpose: a development-only preview page is
 
 **Not tested, and said so:** any browser but Microsoft Edge; a real phone; a screen reader; a real Windows contrast theme. Phone and contrast results so far come from emulation.
 
-**The backend's tests, run on both computers** (December 6)
+**The backend's tests, run on both computers** (December 6). *Name for name: all 223 test names are the same on both computers, and every one passed on both. Raw output and the comparison: `presentation-evidence/backend-tests-mac-and-windows/`.*
 
 | Suite | Asha's Mac | George's Windows computer |
 |---|---|---|
@@ -302,7 +303,15 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | `10` to `15`: four pages, the menu, and a form at phone size | Responsive design |
 | `16`, `17`: loading, error, empty, and delete confirmation | Prepared for integration without inventing an API |
 
-**PENDING, the most important pair of the presentation:** each page **before** (sample data, "Backend not connected") and **after** (real Goodbooks-10k data from Asha's backend). Take the "after" set as soon as integration works, at the same window size as the "before" set (1920 x 940).
+**New on December 6** (stage 1 of the integration):
+
+| File | What it shows |
+|---|---|
+| `40-backend-connected-1440.png` | The first contact: the indicator reads the backend's health check, "Backend connected · 10,000 books". The cards still say "Not loaded yet": stage 2 fills them. |
+| `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works |
+| `42-backend-connected-375.png` | The indicator at phone size |
+
+**PENDING, the most important pair of the presentation:** each page **before** (sample data, "Backend not connected") and **after** (real Goodbooks-10k data from Asha's backend). Take the "after" set as soon as stage 2 works, at the same window size as the "before" set (1920 x 940).
 
 ---
 
@@ -401,7 +410,7 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 ## 9. Backend integration and live demonstration
 
-**PENDING. Integration has not begun.** The backend is running on George's computer and its specification has been read (December 6). Integration starts after George reviews the plan, on a new feature branch created from `main`.
+**Integration has begun (December 6).** Stages 0 and 1 of `INTEGRATION_PLAN.md` are built and tested on `feature/backend-integration`, waiting for George's review: the frontend asks the backend's health check, and the indicator shows the real state. Real data on the pages is stage 2.
 
 **What the specification settles, before any code** (read December 6 from the running backend)
 
@@ -419,11 +428,12 @@ The Windows instructions worked exactly as written, with nothing guessed. Three 
 
 **To record during integration**
 
+- [x] The first request from the frontend to the backend in a browser: December 6, about 15:18, `GET /api/health`, 200, 10,000 books (screenshot 40).
 - [ ] The date and time the frontend first showed a real book from the backend. Take a screenshot.
 - [ ] Every difference between the sample data's placeholder field names and the real ones.
 - [ ] Which operations the API provides, and which the interface supports.
 - [ ] How ten thousand books are paged and searched, and how fast.
-- [ ] Whether the browser could reach the backend directly, or a development proxy was needed.
+- [x] Whether the browser could reach the backend directly, or a development proxy was needed. *Directly, confirmed in the browser on December 6. No proxy.*
 - [ ] Each of the four findings that waited on the backend (B4, B5, B6, B8), and how it was settled. *Asha's guide answers all four, and each answer was confirmed on the running backend on December 6. The interface changes are still to be made.*
 - [ ] Every problem, with the exact error, who fixed it, and in which repository.
 - [ ] The test results before and after.

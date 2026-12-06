@@ -138,18 +138,18 @@ Each stage ends with the same four checks: lint, build, the interface check, and
 
 ### Stage 0. Preparation (about 30 minutes)
 
-- [ ] George approves this plan.
-- [ ] Confirm the backend is running and healthy; confirm the frontend baseline (225 / 209 / 0 / 16).
-- [ ] Create `feature/backend-integration` from `main`.
-- [ ] Save the specification as `docs/openapi-473c12f.json`.
-- [ ] Add `.env.example`; confirm `.env` is ignored by Git.
+- [x] George approves this plan. *December 6, by merging pull request #11.*
+- [x] Confirm the backend is running and healthy; confirm the frontend baseline (225 / 209 / 0 / 16). *December 6.*
+- [x] Create `feature/backend-integration` from `main`. *December 6, at `412a530`.*
+- [x] Save the specification as `docs/openapi-473c12f.json`. *Done; not yet committed.*
+- [x] Add `.env.example`; confirm `.env` is ignored by Git. *Done; not yet committed.*
 
 ### Stage 1. The connection (about 1 hour) — Required
 
-- [ ] `src/api/client.js`, with the one error shape.
-- [ ] `BackendStatus` asks `GET /api/health` and shows one of three states: connected (with the number of books), cannot reach the server, or checking. `BACKEND_CONNECTED` stops being a fixed value in a file.
-- [ ] First proof in a real browser: one request from `http://localhost:5173` succeeds with no security error in the console. *This is the check that could only be done from the command line on December 6.*
-- [ ] With the backend stopped, the indicator says so and the pages do not go blank.
+- [x] `src/api/client.js`, with the one error shape. *Built December 6; not yet committed.*
+- [x] `BackendStatus` asks `GET /api/health` and shows one of three states: connected (with the number of books), cannot reach the server, or checking. `BACKEND_CONNECTED` stops being a fixed value in a file.
+- [x] First proof in a real browser: one request from `http://localhost:5173` succeeds with no security error in the console. *This is the check that could only be done from the command line on December 6.*
+- [x] With the backend stopped, the indicator says so and the pages do not go blank. *Tested with a simulated outage inside the test browser, so the containers were not stopped. A real stop is in George's manual checks.*
 
 ### Stage 2. Real data on every page (about 4 hours) — Required
 
@@ -361,6 +361,8 @@ These are estimates. The actual times go in the journal beside them. The last es
 ---
 
 ## Decisions for George
+
+*George's answers, December 6: 1, approved. 2, use the existing database; never delete or reset it without George's explicit approval. 3, hide Edit and Delete for imported books, with an explanation. 4, remove the project checklist at clean-up. 5, Asha reviews the integration pull request before the final merge. 6, decided after joint testing.*
 
 | # | Decision | Recommendation |
 |---|---|---|

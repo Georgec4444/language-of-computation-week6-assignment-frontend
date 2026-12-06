@@ -212,6 +212,8 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `e570bdd` | Dec 6, 2026 | `main` | Merge pull request #9 (arrival of the backend, Docker installation) | Merge commit |
 | `c7f8618` | Dec 6, 2026 | `docs/backend-verified-on-windows` | Record the backend verified on Windows: 223 of 223 tests pass | 5 files. Documentation only. |
 | `2d3ac3d` | Dec 6, 2026 | `main` | Merge pull request #10 (backend verified on Windows) | Merge commit |
+| `64fbe9b` | Dec 6, 2026 | `docs/integration-plan` | Add the integration plan, built from the backend's actual specification | 4 files. Documentation only. |
+| `412a530` | Dec 6, 2026 | `main` | Merge pull request #11 (integration plan, approved by George) | Merge commit |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -227,7 +229,9 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/module8-presentation-notes` | `80d0a19` | Merged into `main` on December 5 (pull request #8, `19b088d`). Kept. |
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
-| `docs/integration-plan` | see pull request #11 | Created December 6 from `main`. Documentation only. |
+| `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
+| `feature/backend-integration` | `412a530`, plus uncommitted stage 0 and 1 work | Created December 6 from `main` for the integration. **Nothing committed on it yet:** the stage 0 and 1 changes wait for George's review. |
+| `docs/integration-stage-1` | see pull request #12 | Created December 6 from `main`. Documentation only. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -248,7 +252,8 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#8](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/8) | Add Module 8 presentation notes | Dec 4, 2026 | **Merged** into `main` on Dec 5, 2026 (`19b088d`), with George's approval, after a review and one correction commit (`80d0a19`). Documentation only. |
 | [#9](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/9) | Record the arrival of the backend and the Docker installation | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`e570bdd`), with George's approval. Three commits. Documentation only. |
 | [#10](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/10) | Record the backend verified on Windows | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`2d3ac3d`), with George's approval. Documentation only. |
-| [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | Open when this line was written. Documentation only: `INTEGRATION_PLAN.md` and the fourth part of the December 6 entry. Waiting for George's approval of the plan. |
+| [#11](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/11) | Add the integration plan | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`412a530`), with George's approval. Merging it was George's approval of the plan. Documentation only. |
+| [#12](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/12) | Record integration stages 0 and 1 | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
 
 ---
 
@@ -2662,13 +2667,107 @@ Six decisions are left to George at the end of the plan: approval itself; the te
 
 `INTEGRATION_PLAN.md` and this part are on a new branch, `docs/integration-plan`, in documentation pull request #11. It is not merged: merging it is how George approves the plan.
 
+#### Fifth part: integration begins, stages 0 and 1
+
+George approved merging pull request #11, which approved the integration plan, and asked for stages 0 and 1 only, then a report. George also settled five of the plan's six decisions:
+
+| # | Decision | George's answer |
+|---|---|---|
+| 2 | Test data | Use the existing local database for integration testing. **Do not delete or reset it without George's explicit approval.** |
+| 3 | Imported books | Hide Edit and Delete for the 10,000 imported, read-only books, with an explanation. |
+| 4 | The Dashboard's project checklist | Remove it during the final clean-up. |
+| 5 | Asha's review | Plan for Asha to review the integration pull request before the final merge. |
+| 6 | Which computer presents | Decided after the two partners have tested together. |
+
+**Carried over.** Pull request #11 was merged into `main` as `412a530`. Local `main` and GitHub `main` both at `412a530`.
+
+**Stage 0: preparation** (15:14 to 15:16, about two minutes; estimate 30 minutes)
+
+| Step | Result |
+|---|---|
+| Backend running and healthy | Both containers healthy; 10,000 books |
+| New branch `feature/backend-integration` from `main` | Created at `412a530` |
+| `docs/openapi-473c12f.json` | The backend's own copy of its specification at commit `473c12f`. Confirmed identical in content to what the running backend serves. |
+| `.env.example` | `VITE_API_BASE_URL=http://localhost:8000`. Confirmed that Git ignores `.env` and `.env.local` and does not ignore `.env.example`. |
+
+**Stage 1: the connection** (15:16 to 15:31, about fifteen minutes of building and testing; estimate one hour)
+
+| New or changed | What it does |
+|---|---|
+| `src/api/client.js` (new) | The one place the frontend talks to the backend. Every failure comes out in the backend's own error shape. A request that never arrives becomes "Cannot reach the library server"; one that hangs for ten seconds becomes "took too long". A request replaced by a newer one is cancelled quietly. No new packages. |
+| `src/api/health.js` (new) | `GET /api/health`, the only request in this stage. |
+| `src/hooks/useBackendHealth.js` (new) | Asks the health check when the app opens, every 30 seconds, and when the window regains focus or the network comes back. |
+| `src/components/BackendStatus.jsx` | The indicator in the top bar now reports the backend's real state: **"Backend connected · 10,000 books"**, "Backend unavailable" with the reason in its tooltip, or "Checking backend…". On a phone the book count moves into the tooltip so the label still fits. |
+| `src/config/backend.js` | The fixed "not connected" setting is gone. What remains is a separate switch for sending changes, still off until stage 3, with a truthful reason. |
+| Wording on switched-off actions, forms, and Dashboard cards | They used to say the backend "is not connected", which became untrue the moment the indicator turned green. They now say saving is "not available yet" and the cards say "Not loaded yet". |
+| Dashboard project checklist | "Backend cloned and running in Docker" and "API reviewed from openapi.json" are now ticked: 4 of 5. The card itself goes at clean-up, by George's decision. |
+| `tests/ui-check.mjs` | Asks the backend's health check first, to know what the indicator should say. Twelve new checks, including a simulated outage (below). Still sends no request that changes data. |
+
+**Testing**
+
+| Run | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|
+| Before stage 1 (main, December 6) | 225 | 209 | 0 | 16 | 0 |
+| **Stage 1, development server** | **236** | **220** | **0** | **16** | **0** |
+| Stage 1, production build | 224 | 208 | 0 | 16 | 0 |
+
+Lint and build pass. The production build has 12 fewer results on purpose: the development-only preview page is not in it.
+
+**Compared with the baseline:** no check that passed before fails now. Twelve checks were added and one replaced (the Dashboard checklist count, from 2 to 4 done). The 16 observations are the same 16; nine still need the backend's data, which is stage 2.
+
+**The first request from the frontend to the backend in a real browser.** Recorded by the interface check at about 15:18 on December 6: the app, served at `http://localhost:5173`, asked `GET /api/health` and received 200, and the page could read the answer (10,000 books). No security error. On December 6 this could only be shown from the command line; it is now shown in the browser.
+
+**The outage, tested without touching the backend.** The interface check answers the backend's requests itself inside the test browser, so the real containers are never stopped and the database is never touched:
+
+- "Connection refused": the indicator says "Backend unavailable", its tooltip says the server cannot be reached, and the Books page still works.
+- A 503 answer with the backend's error shape: the tooltip shows the backend's own message, proving the error shape is read.
+- Back to normal: on the next check the indicator returns to "Backend connected" by itself.
+
+The two network errors the browser logs during the simulated outage are counted separately and are not console errors.
+
+**Two measurements moved, and the cause was found.** At 375 pixels, two observations changed between the baseline and this run: member emails cut off went from 6 of 6 to 3 of 6, and the hidden part of the Loans tabs from 142 to 127 pixels. Microsoft Edge had updated itself in between (158.0.4370.33 to 158.0.4370.61). To tell the two causes apart, **the unchanged code from `main` was run in the updated browser** on a second port: it gave the same new values, 3 of 6 and 127 pixels. So the change came from the browser, not from stage 1. This is the same 15-pixel effect seen on December 4, and recording the browser's version (decided then) is what made it traceable.
+
+**Screenshots** (in `presentation-evidence/screenshots/`)
+
+- `40-backend-connected-1440.png`: the Dashboard with "Backend connected · 10,000 books".
+- `41-backend-unavailable-simulated-1440.png`: the Books page during the simulated outage, still working.
+- `42-backend-connected-375.png`: the indicator at phone size.
+
+**The cross-platform test evidence, preserved.** George asked specifically that the evidence of 223 backend tests passing on both computers be kept for the presentation. Its only copy had been in a temporary folder. Both suites were run again on Windows in verbose mode (15:25 to 15:26; 164 and 59 passed; the application's data unchanged), and each test name was compared with Asha's recorded Mac output: **all 223 names are the same on both computers, and every one passed on both.** The raw Windows output and a comparison table are now in `presentation-evidence/backend-tests-mac-and-windows/`.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The stage 0 and 1 code is **not committed** | The plan says George reviews each stage in a real browser before it is committed. It is on `feature/backend-integration`, uncommitted, with the development server running. |
+| The indicator asks the backend every 30 seconds and on focus | Often enough to notice the backend stopping during a demonstration, rarely enough to be invisible in the backend's logs. |
+| No address typed into the code | `VITE_API_BASE_URL`, with `http://localhost:8000` as the default, so the app runs with no `.env` file, as the backend does. |
+| Wording changed on switched-off actions | A page saying "the backend is not connected" beside a green "Backend connected" would have been false. |
+| The outage is simulated, not real | George decides what happens to the containers. A test that stops them could also interrupt George's own work. |
+| The specification copy is the backend's own file | It is readable and is exactly what Asha published. Its content was compared with the running specification. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The first version of the health hook triggered the linter's warning about updating state directly inside an effect.** | Rewritten so the state is only set when the answer arrives. Lint passes with no warnings. |
+| 2 | **The first attempt to run the old code for comparison failed twice:** a folder link was made with a wrong relative path, and the second attempt found the empty folder the first had left. Nothing in the project was affected. | Checked that the leftover folder was empty before removing it, then made the link with a full path. |
+| 3 | **A one-step edit of the Dashboard file failed because the file uses Windows line endings** and the replacement text did not. Nothing was changed by it. | Made with the editor instead. |
+
+**Not done in this part, on purpose:** nothing was committed to the feature branch; no request that changes data was sent; the backend's containers and database were not stopped, reset, or changed; Asha's repository was not changed (checked: clean). Both collaborator invitations were still pending at 15:27.
+
+**Lessons from this part (also added to the running list)**
+
+- When a measurement moves and two things changed, run the old code under the new conditions. One extra run tells the causes apart.
+- Wording that was true before a change can become false because of it. Search the interface for statements the change has made untrue.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `19b088d`. Baseline 225 results, 209 passed, 0 failed, 16 observations.
+- **Frontend:** `main` at `412a530`. Stages 0 and 1 built and tested on `feature/backend-integration` (236 results: 220 passed, 0 failed, 16 observations), **not yet committed**, waiting for George's review.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** not begun. `INTEGRATION_PLAN.md` is written and waits for George's approval. No application code has been changed.
+- **Integration:** stages 0 and 1 of `INTEGRATION_PLAN.md` done and tested. The frontend talks to the backend for the first time: the connection indicator reads the real health check. Stage 2 (real data on every page) waits for George's review.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -2680,6 +2779,8 @@ Six decisions are left to George at the end of the plan: approval itself; the te
 - A README is tested by someone who did not write it, on a computer the author does not have.
 - Read all of a teammate's documents before reporting a problem with them.
 - Decide what must exist before deciding what would be good to have.
+- When a measurement moves and two things changed, run the old code under the new conditions.
+- Search the interface for statements a change has made untrue.
 
 ---
 
@@ -2758,6 +2859,8 @@ Six decisions are left to George at the end of the plan: approval itself; the te
 71. **A README is tested by someone who did not write it, on a computer the author does not have.** Asha's had never been run on Windows. It worked the first time, and the test still found three things worth adding. *(Added December 6.)*
 72. **Read all of a teammate's documents before reporting a problem with them.** A "question for Asha" about 23 columns and 22 fields was answered in a document of Asha's that had not yet been read. *(Added December 6.)*
 73. **Decide what must exist before deciding what would be good to have, and commit the first before starting the second.** The integration plan has a "submittable" milestone before any operation that changes data. *(Added December 6.)*
+74. **When a measurement moves and two things changed, run the old code under the new conditions.** On December 6 the code and the browser both changed; the unchanged code in the new browser showed the browser was the cause. *(Added December 6.)*
+75. **Search the interface for statements a change has made untrue.** Connecting the indicator made "the backend is not connected" false in three other places. *(Added December 6.)*
 
 ---
 

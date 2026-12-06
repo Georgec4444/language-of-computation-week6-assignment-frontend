@@ -33,8 +33,13 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `22-high-contrast-dashboard-progress-bar-missing.png` | Emulated high-contrast mode: the progress bar has vanished | A finding still open (A11) |
 | `23-high-contrast-loans-selected-tab-unclear.png` | Emulated high-contrast mode: the selected tab cannot be told apart | A finding still open (A11) |
 | `30-books-320px-before-fixes-nov30.png`, `31-books-320px-after-fixes.png` | Books on a 320px screen before and after the fixes | Before and after |
+| `40-backend-connected-1440.png` | December 6: the first contact with the real backend. The indicator reads the health check: "Backend connected · 10,000 books" | The two halves meeting |
+| `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
+| `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 
 `wider-checks-2026-12-04.json` holds the raw measurements from the December 4 wider checks.
+
+`backend-tests-mac-and-windows/` holds the evidence that **the backend's 223 tests pass on both team members' computers, test for test**: the raw Windows output from December 6 and a table comparing it with Asha's Mac run.
 
 *To capture:* each page with real data; the backend's documentation page beside the matching frontend page; a validation error from the backend shown in the interface; the "cannot reach the server" state; photographs or screenshots from George's iPhone; the two halves running together.
 
