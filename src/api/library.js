@@ -3,7 +3,7 @@ import { apiRequest } from './client'
 // The operations the four pages use, exactly as described in
 // docs/openapi-473c12f.json. Reads first; the two operations that change data
 // (checkout and return, stage 3a) are at the end. Add, edit, and delete for
-// books arrive in stage 3c. Member operations (stage 3b) follow the loans.
+// books (stage 3c) come last.
 
 // GET /api/dashboard -> { as_of, books: {titles, copies, available_copies},
 //   members: {total, active, suspended},
@@ -71,4 +71,33 @@ export function updateMember(memberId, changes, options) {
 // member_has_loan_history once the member has ever borrowed; suspend instead.
 export function removeMember(memberId, options) {
   return apiRequest(`/api/members/${encodeURIComponent(memberId)}`, { ...options, method: 'DELETE' })
+}
+
+// GET /api/books/{book_id} -> BookDetail: the list fields plus raw (imported
+// books only), has_loan_history, editable_fields, and deletable.
+//   imported (source 'csv'):      editable_fields [],                 deletable false
+//   added, never lent:            all four fields editable,          deletable true
+//   added, lent at least once:    ['publication_year'] only,         deletable false
+export function getBook(bookId, options) {
+  return apiRequest(`/api/books/${encodeURIComponent(bookId)}`, options)
+}
+
+// POST /api/books with { title, authors, isbn?, publication_year? }. The book
+// gets an id from 1,000,000 up and one copy. 201 -> BookDetail.
+// 409 isbn_taken; 422 with details per field (an invalid ISBN, year 0, ...).
+export function addBook(fields, options) {
+  return apiRequest('/api/books', { ...options, method: 'POST', body: fields })
+}
+
+// PATCH /api/books/{book_id} with fields from the book's editable_fields only.
+// isbn: null removes the ISBN; publication_year: null means unknown.
+// 409 imported_book_locked, book_identity_locked, isbn_taken; 422.
+export function updateBook(bookId, changes, options) {
+  return apiRequest(`/api/books/${encodeURIComponent(bookId)}`, { ...options, method: 'PATCH', body: changes })
+}
+
+// DELETE /api/books/{book_id} -> 204; the book's copies go with it.
+// 409 imported_book_locked, book_has_loan_history.
+export function deleteBook(bookId, options) {
+  return apiRequest(`/api/books/${encodeURIComponent(bookId)}`, { ...options, method: 'DELETE' })
 }

@@ -1119,6 +1119,30 @@
   border-color: var(--red-700);
 }
 
+/* A button that reads as a link inside a message. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* A field the backend will not change (for example a lent book's title). */
+.input[readonly] {
+  border-style: dashed;
+  background: var(--gray-50);
+  color: var(--gray-700);
+}
+
+.book-locked-note {
+  margin: 0 0 var(--space-3);
+}
+
 /* ---------- Record picker (search, then choose) ---------- */
 .picker__status {
   min-height: 1.25em;

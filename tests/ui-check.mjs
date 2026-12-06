@@ -114,7 +114,7 @@ if (WRITE) {
     console.error(`Refusing --write: the backend is not answering at ${API}.`)
     process.exit(2)
   }
-  console.warn(`WRITE MODE: real checkouts, returns, and member changes at ${API} (not the presentation database). Test records use names starting "UI Check". Each run leaves one returned loan in that database's history.`)
+  console.warn(`WRITE MODE: real checkouts, returns, member changes, and book changes at ${API} (not the presentation database). Test records use names starting "UI Check". Each run leaves one returned loan in that database's history.`)
 }
 if (!backendHealth) console.warn(`NOTE: the backend is not answering at ${API}. The checks expect the indicator to say "${EXPECTED_STATUS}".`)
 if (COMPARE && !existsSync(COMPARE)) {
@@ -696,29 +696,57 @@ try {
     await settle()
     expect(B, '"Try again" loads the catalog once the backend answers', (await ev(`return T.rows()`)) === 25)
 
-    // The Add book form: real field names, saving still switched off.
+    // The Add book form: real field names, ready to save. Every request that
+    // would change data is answered inside the test browser.
+    const beforeB = await apiGet('/api/dashboard')
     await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
     const a = await ev(`return {...T.panel(),names:T.qa('.form-panel input').map(i=>i.name),labels:T.qa('.form-panel .field__label').map(l=>l.textContent),focus:T.ae()}`)
     expect(B, 'Add book opens an empty form with the backend\'s fields: Title, Authors, ISBN, Publication year', a.title === 'Add a book' && a.values.every((v) => v === '') && a.labels.join() === 'Title,Authors,ISBN,Publication year', a)
-    expect(B, 'Add book submit is disabled with an explanation', a.submitDisabled === true && a.notice, a.submit)
+    expect(B, 'Add book is ready to save: submit switched on, no "not available yet" notice', a.submitDisabled === false && !a.notice, a.submit)
     expect(B, 'opening the form moves keyboard focus into it', await ev(`return T.q('.form-panel').contains(document.activeElement)`), a.focus)
     await ev(`const i=T.q('#book-title'); i.focus(); T.set(i,'Test Title'); await T.tick()`)
     expect(B, 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
     await key('Enter', 13, '\r')
-    const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows()}`)
-    expect(B, 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 25, afterEnter)
-    await key('Escape', 27)
-    const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
-    expect(B, 'Escape closes the form', afterEsc.open === false)
-    expect(B, 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
-    if (!afterEsc.open) await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    await sleep(200)
+    const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows(),errors:T.qa('.form-panel .field__error').map(e=>e.id+': '+e.textContent),focus:document.activeElement?.id}`)
+    expect(B, 'pressing Enter with Authors missing sends nothing: Authors is named and focused, the form stays open', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 25 && afterEnter.errors.join('|') === 'book-authors-error: Enter at least one author.' && afterEnter.focus === 'book-authors', afterEnter)
+    await ev(`T.set(T.q('#book-authors'),'Sim Author'); T.set(T.q('#book-publication_year'),'19x9'); await T.tick(); T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const yr = await ev(`return {error:document.getElementById('book-publication_year-error')?.textContent||null,focus:document.activeElement?.id}`)
+    expect(B, 'a year that is not a whole number is named beside the field before anything is sent', yr.error === 'Enter a whole number, such as 1999, or -500 for 500 BCE.' && yr.focus === 'book-publication_year', yr)
+    await ev(`T.set(T.q('#book-publication_year'),'1999'); T.set(T.q('#book-isbn'),'978-0-00-000000-2'); await T.tick()`)
+    for (const [why, mode, response, check] of [
+      ['an ISBN already in use (409 isbn_taken) is shown beside the ISBN field, which receives focus', 'respond', { status: 409, body: { error: { code: 'isbn_taken', message: 'Simulated: another book already has this ISBN.', details: [] } } }, (r) => r.isbnError === 'Simulated: another book already has this ISBN.' && r.focus === 'book-isbn'],
+      ['a validation message (422) is shown beside the field it names', 'respond', { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'publication_year', message: 'Simulated: year 0 does not exist.' }] } } }, (r) => r.yearError === 'Simulated: year 0 does not exist.'],
+      ['a save that never reaches the server shows an alert and keeps everything typed', 'refused', null, (r) => /cannot reach/i.test(r.formError || '') && r.values.join('|') === 'Test Title|Sim Author|978-0-00-000000-2|1999'],
+    ]) {
+      await withIntercept('/api/books*', mode, async () => {
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(500)
+        const r = await ev(`return {isbnError:document.getElementById('book-isbn-error')?.textContent||null,yearError:document.getElementById('book-publication_year-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null,focus:document.activeElement?.id,open:!!T.q('.form-panel'),values:['title','authors','isbn','publication_year'].map(f=>document.getElementById('book-'+f).value)}`)
+        expect(B, `adding a book: ${why}; the form stays open`, r.open && check(r), r)
+      }, { method: 'POST', response })
+    }
+    await withIntercept('/api/books*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,fieldsDisabled:T.qa('.form-panel input').every(i=>i.disabled)}`)
+      expect(B, 'while a book is being saved the button says "Saving…", cannot be pressed twice, and the fields are locked', busy.text === 'Saving…' && busy.disabled && busy.fieldsDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(300)
     await ev(`T.btn('Cancel').click(); await T.tick()`)
     const closed = await ev(`return {panel:!!T.q('.form-panel'),focus:T.ae()}`)
     expect(B, 'Cancel closes the form', closed.panel === false)
     expect(B, 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
+    await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    await key('Escape', 27)
+    const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
+    expect(B, 'Escape closes the form', afterEsc.open === false)
+    expect(B, 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
     await ev(`T.btn('Add book').click(); await T.tick()`)
     await ev(`T.q('.icon-btn[aria-label="Close form"]').click(); await T.tick()`)
     expect(B, 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
+    const afterB = await apiGet('/api/dashboard')
+    expect(B, 'none of the simulated saves reached the backend: its book count is unchanged', afterB.books.titles === beforeB.books.titles, { before: beforeB.books, after: afterB.books })
 
     // Is a form visible when it is opened while the page is scrolled down?
     for (const [w, h, path, how, label] of [
@@ -1062,7 +1090,7 @@ try {
       expect(W, `the test member "${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}" (${TEST_MEMBER.email}) exists, is active, and has no unreturned loans`, !!tester && tester.status === 'active' && tester.active_loans === 0, tester)
       // The book: the available imported book with the highest id, so the run
       // does not touch the demonstration loans.
-      const book = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 1 }))).items[0]
+      const book = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 100 }))).items.find((b) => b.source === 'csv')
       const before = await dash()
 
       // 1. A successful checkout through the interface.
@@ -1103,7 +1131,7 @@ try {
 
       // 2. A refusal through the interface: a member already at the limit.
       const atLimit = (await apiGet('/api/members' + qs({ status: 'active', page_size: 100 }))).items.find((m) => m.active_loans >= 5 && m.member_id !== tester.member_id)
-      const other = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 2 }))).items.find((b) => b.book_id !== book.book_id)
+      const other = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 100 }))).items.find((b) => b.book_id !== book.book_id && b.source === 'csv')
       if (atLimit && other) {
         await goto('/loans')
         await ev(`T.btn('New checkout').click(); await T.tick()`)
@@ -1301,6 +1329,160 @@ try {
       expect(W, 'the test member is reactivated for later runs', (await findByEmail(TEST_MEMBER.email))?.status === 'active')
       const after = await apiGet('/api/dashboard')
       expect(W, 'at the end, the member counts are back where this part started', JSON.stringify(after.members) === JSON.stringify(before.members), { before: before.members, after: after.members })
+    })
+  }
+
+  // ------------------------------------------------------------ BOOK WRITES (only with --write, isolated database)
+  if (WRITE) {
+    await section('book-writes', async () => {
+      const W = 'book-writes'
+      const send2 = async (method, path, body) => {
+        const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const waitNotice = async (re) => {
+        for (let i = 0; i < 50; i++) {
+          await sleep(100)
+          const n = await ev(`const n=T.q('.notice--success'); return n?{text:n.textContent.trim(),focus:document.activeElement===n}:null`)
+          if (n && re.test(n.text)) return n
+        }
+        return null
+      }
+      const rowButtons = (title) => `(()=>{const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(title)}); return tr?{actions:tr.children[4].textContent.trim(),year:tr.children[2].textContent.trim(),isbn:tr.children[1].textContent.trim(),buttons:[...tr.querySelectorAll('button')].map(b=>b.getAttribute('aria-label'))}:null})()`
+      const clickRow = (title, label) => `T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(title)}).querySelector('[aria-label=${JSON.stringify(label + ': ' + title).replace(/"/g, '\\"')}]').click()`
+      const fill = (v) => `T.set(T.q('#book-title'),${JSON.stringify(v.title)}); T.set(T.q('#book-authors'),${JSON.stringify(v.authors)}); T.set(T.q('#book-isbn'),${JSON.stringify(v.isbn ?? '')}); T.set(T.q('#book-publication_year'),${JSON.stringify(v.year ?? '')}); await T.tick()`
+      const byTitle = async (title) => (await apiGet('/api/books' + qs({ q: title, page_size: 10 }))).items.find((b) => b.title === title)
+      // A valid ISBN-13 (979-8 prefix) that no book has yet.
+      const makeIsbn = async () => {
+        for (let n = 0; n < 20; n++) {
+          const body = '9798' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0')
+          const sum = [...body].reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0)
+          const isbn = body + ((10 - (sum % 10)) % 10)
+          if ((await apiGet('/api/books' + qs({ q: isbn, page_size: 1 }))).total === 0) return isbn
+        }
+        throw new Error('could not find an unused ISBN')
+      }
+      const stamp = new Date().toISOString().replace(/\D/g, '').slice(4, 14)
+      const isbn = await makeIsbn()
+      const BOOK = { title: `UI Check Book ${stamp}`, authors: 'UI Check Author', isbn: `${isbn.slice(0, 3)}-${isbn.slice(3, 4)}-${isbn.slice(4, 9)}-${isbn.slice(9, 12)}-${isbn.slice(12)}`, year: '1999' }
+      const before = await apiGet('/api/dashboard')
+
+      // 1. Add, through the interface.
+      await vp(1440, 900)
+      await goto('/books')
+      await ev(`T.btn('Add book').click(); await T.tick()`)
+      await ev(fill(BOOK))
+      await shot('write-book-add-filled-1440')
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const added = await waitNotice(/^Added /)
+      const created = await byTitle(BOOK.title)
+      const detail = created ? await apiGet(`/api/books/${created.book_id}`) : null
+      if (created) writeLog.push({ what: 'book created through the interface', book_id: created.book_id, title: created.title })
+      expect(W, 'adding a book through the interface: the form closes and a message gives the new book\'s number', !!added && !!created && added.text.startsWith(`Added “${BOOK.title}” to the catalog as book ${created.book_id.toLocaleString('en-US')}`), added)
+      expect(W, 'the backend stored it as a library book (number from 1,000,000) with one copy, the ISBN cleaned of hyphens, and the year', !!detail && detail.source === 'manual' && detail.book_id >= 1000000 && detail.total_copies === 1 && detail.isbn_13 === isbn && detail.publication_year === 1999 && detail.deletable === true && detail.editable_fields.join() === 'title,authors,isbn,publication_year', detail && { source: detail.source, book_id: detail.book_id, isbn_13: detail.isbn_13, year: detail.publication_year, deletable: detail.deletable, editable_fields: detail.editable_fields })
+      await ev(`T.qa('.notice--success .link-button')[0]?.click()`)
+      await settle()
+      const row = await ev(`return ${rowButtons(BOOK.title)}`)
+      const indicator = await ev(`return T.q('.backend-status__detail')?.textContent.trim()||null`)
+      const titlesNow = (await apiGet('/api/dashboard')).books.titles
+      expect(W, 'the book count in the connection indicator is updated at once after the book is added', indicator === `· ${titlesNow.toLocaleString('en-US')} books`, { indicator, backend: titlesNow })
+      expect(W, '"Show this book" finds it, and its row offers Edit and Delete instead of "Read-only"', !!row && row.buttons.join() === `Edit: ${BOOK.title},Delete: ${BOOK.title}` && row.actions !== 'Read-only', row)
+      await shot('write-book-added-1440')
+
+      // 2. Refusals through the interface (nothing is saved).
+      const imported = (await apiGet('/api/books' + qs({ sort: 'book_id', order: 'asc', page_size: 1 }))).items[0]
+      for (const [why, v, field, wantCode] of [
+        ['an ISBN another book already has (typed with hyphens)', { title: 'UI Check Refused', authors: 'UI Check Author', isbn: `${imported.isbn_13.slice(0, 3)}-${imported.isbn_13.slice(3)}` }, 'isbn', 'isbn_taken'],
+        ['an ISBN that is not valid', { title: 'UI Check Refused', authors: 'UI Check Author', isbn: '12345' }, 'isbn', 'validation_error'],
+        ['the year 0, which does not exist', { title: 'UI Check Refused', authors: 'UI Check Author', year: '0' }, 'publication_year', 'validation_error'],
+      ]) {
+        await ev(`T.btn('Add book').click(); await T.tick()`)
+        await ev(fill(v))
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(700)
+        simulatingOutage = false
+        const r = await ev(`return {open:!!T.q('.form-panel'),error:document.getElementById('book-${field}-error')?.textContent||null,focus:document.activeElement?.id}`)
+        const payload = { title: v.title, authors: v.authors, ...(v.isbn ? { isbn: v.isbn } : {}), ...(v.year ? { publication_year: Number(v.year) } : {}) }
+        const direct = await send2('POST', '/api/books', payload)
+        const wantMsg = direct.body?.error?.code === 'validation_error' ? direct.body.error.details.find((d) => d.field === field)?.message : direct.body?.error?.message
+        expect(W, `adding a book with ${why} is refused (${wantCode}); the backend's message is shown beside the field`, r.open && direct.body?.error?.code === wantCode && r.error === wantMsg && r.focus === `book-${field}`, { page: r, backend: direct.body?.error })
+        if (wantCode === 'isbn_taken') await shot('write-book-isbn-taken-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      }
+      expect(W, 'the refused books were not saved', (await apiGet('/api/dashboard')).books.titles === before.books.titles + 1)
+
+      // 3. Edit, through the interface, while it has never been lent: everything can change.
+      const newTitle = `${BOOK.title} Edited`
+      await search(BOOK.title)
+      await ev(`${clickRow(BOOK.title, 'Edit')}`)
+      await sleep(600)
+      const form1 = await ev(`return {title:T.q('.form-panel .panel__title')?.textContent,readonly:T.qa('.form-panel input[readonly]').map(i=>i.name),values:['title','authors','isbn','publication_year'].map(f=>document.getElementById('book-'+f).value)}`)
+      expect(W, 'Edit asks the backend what may change: for a book never lent, every field is open, pre-filled with the backend\'s values', form1.title === 'Edit book' && form1.readonly.length === 0 && form1.values.join('|') === `${BOOK.title}|${BOOK.authors}|${isbn}|1999`, form1)
+      await ev(`T.set(T.q('#book-title'),${JSON.stringify(newTitle)}); T.set(T.q('#book-publication_year'),'-450'); await T.tick(); T.q('.form-panel button[type=submit]').click()`)
+      const saved = await waitNotice(/^Saved the changes/)
+      const edited = await apiGet(`/api/books/${created.book_id}`)
+      await search(newTitle)
+      const row2 = await ev(`return ${rowButtons(newTitle)}`)
+      expect(W, 'editing through the interface: the backend has the new title and year, and the row shows "450 BCE"', !!saved && edited.title === newTitle && edited.publication_year === -450 && row2?.year === '450 BCE', { message: saved?.text, backend: { title: edited.title, year: edited.publication_year }, row: row2 })
+
+      // 4. Once lent, only the year can change, and the book cannot be deleted.
+      const tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      const loan = await send2('POST', '/api/loans', { book_id: created.book_id, member_id: tester.member_id })
+      if (loan.status === 201) writeLog.push({ what: 'loan created to give the test book a loan history (permanent record)', loan_id: loan.body.loan_id, book_id: created.book_id, member_id: tester.member_id })
+      const returned = loan.status === 201 ? await send2('POST', `/api/loans/${loan.body.loan_id}/return`) : null
+      if (returned?.status === 200) writeLog.push({ what: 'loan returned', loan_id: loan.body.loan_id })
+      expect(W, 'the test book was lent once and returned (through the backend), so it now has a loan history', loan.status === 201 && returned?.status === 200, { checkout: loan.status, return: returned?.status })
+      await search(newTitle)
+      await ev(`${clickRow(newTitle, 'Edit')}`)
+      await sleep(600)
+      const form2 = await ev(`return {readonly:T.qa('.form-panel input[readonly]').map(i=>i.name),note:T.q('#book-locked-note')?.textContent.trim()||null}`)
+      expect(W, 'for a lent book the form locks title, authors, and ISBN, leaves the year open, and says why', form2.readonly.join() === 'title,authors,isbn' && /has been lent/.test(form2.note || ''), form2)
+      await shot('write-book-edit-locked-1440')
+      await ev(`T.set(T.q('#book-publication_year'),'-451'); await T.tick(); T.q('.form-panel button[type=submit]').click()`)
+      const saved2 = await waitNotice(/^Saved the changes/)
+      const identity = await send2('PATCH', `/api/books/${created.book_id}`, { title: 'UI Check Not Allowed' })
+      expect(W, 'the year of a lent book can still be corrected; the backend refuses a new title (409 book_identity_locked)', !!saved2 && (await apiGet(`/api/books/${created.book_id}`)).publication_year === -451 && identity.status === 409 && identity.body?.error?.code === 'book_identity_locked', { year: (await apiGet(`/api/books/${created.book_id}`)).publication_year, backend: identity.body?.error })
+      await settle()
+      await ev(`${clickRow(newTitle, 'Delete')}`)
+      await sleep(600)
+      const kept = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const keptDirect = await send2('DELETE', `/api/books/${created.book_id}`)
+      expect(W, 'a lent book is not offered for deletion: the reason is given; the backend refuses it too (409 book_has_loan_history)', kept.open && kept.title === `“${newTitle}” cannot be deleted` && kept.buttons.join() === 'Close' && keptDirect.status === 409 && keptDirect.body?.error?.code === 'book_has_loan_history', { dialog: kept, backend: keptDirect.body?.error })
+      await shot('write-book-cannot-delete-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+
+      // 5. A book never lent can be deleted, through the interface.
+      const BOOK2 = { title: `UI Check Book ${stamp} To Delete`, authors: 'UI Check Author' }
+      await ev(`T.btn('Add book').click(); await T.tick()`)
+      await ev(fill(BOOK2))
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await waitNotice(/^Added /)
+      const created2 = await byTitle(BOOK2.title)
+      if (created2) writeLog.push({ what: 'book created through the interface (to delete)', book_id: created2.book_id, title: created2.title })
+      await search(BOOK2.title)
+      const row3 = await ev(`return ${rowButtons(BOOK2.title)}`)
+      expect(W, 'a book added without ISBN or year shows a dash and "Unknown"', row3?.isbn === '—' && row3?.year === 'Unknown', row3)
+      await ev(`${clickRow(BOOK2.title, 'Delete')}`)
+      await sleep(600)
+      const del = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),danger:!!d.querySelector('.btn--danger'),focus:document.activeElement?.textContent.trim()}`)
+      expect(W, 'deleting a book never lent asks first, in red, with focus on Cancel', del.title === `Delete “${BOOK2.title}”?` && del.buttons.join() === 'Cancel,Delete' && del.danger && del.focus === 'Cancel', del)
+      await shot('write-book-delete-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const deleted = await waitNotice(/^Deleted /)
+      const gone = created2 ? await send2('GET', `/api/books/${created2.book_id}`) : null
+      if (gone?.status === 404) writeLog.push({ what: 'book deleted through the interface', book_id: created2.book_id })
+      expect(W, 'deleting through the interface: the backend no longer has the book, and focus moves to the message', !!deleted && deleted.focus && gone?.status === 404, { message: deleted?.text, focus: deleted?.focus, backendStatus: gone?.status })
+
+      // 6. The 10,000 imported books stay read-only, in the interface and at the backend.
+      const lockedEdit = await send2('PATCH', `/api/books/${imported.book_id}`, { publication_year: 2000 })
+      const lockedDelete = await send2('DELETE', `/api/books/${imported.book_id}`)
+      await search(imported.title)
+      const importedRow = await ev(`return ${rowButtons(imported.title)}`)
+      expect(W, 'an imported book shows "Read-only" with no buttons, and the backend refuses to edit or delete it (409 imported_book_locked)', importedRow?.actions === 'Read-only' && importedRow?.buttons.length === 0 && lockedEdit.body?.error?.code === 'imported_book_locked' && lockedDelete.body?.error?.code === 'imported_book_locked', { row: importedRow, edit: lockedEdit.body?.error?.code, delete: lockedDelete.body?.error?.code })
+      const after = await apiGet('/api/dashboard')
+      expect(W, 'at the end: one more title (the lent test book, which the library must keep), the shelf otherwise unchanged, no loan out', after.books.titles === before.books.titles + 1 && after.books.available_copies === before.books.available_copies + 1 && after.loans.active === before.loans.active, { before: before.books, after: after.books, loansOut: after.loans.active })
     })
   }
 
@@ -1509,7 +1691,7 @@ try {
     }
     await goto('/books')
     await ev(`T.btn('Add book').click(); await T.tick()`)
-    for (const s of ['.field__label', '.field__hint', '.notice--muted p', '.btn--primary:disabled', '.panel__subtitle', '.form-panel .btn--secondary']) {
+    for (const s of ['.field__label', '.field__hint', '.form-panel .btn--primary', '.panel__subtitle', '.form-panel .btn--secondary']) {
       const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
       if (c) contrast.push({ p: '/books form', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
     }

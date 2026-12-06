@@ -16,8 +16,13 @@ async function readHealth(signal) {
   }
 }
 
-// Asks the backend's health check when the app opens, every 30 seconds, and
-// whenever the window regains focus or the network comes back.
+// Pages dispatch this event after adding or deleting a record, so the
+// indicator's book count is checked again at once instead of up to 30 s later.
+export const LIBRARY_CHANGED = 'library-data-changed'
+
+// Asks the backend's health check when the app opens, every 30 seconds,
+// whenever the window regains focus or the network comes back, and after
+// the catalog changes.
 //
 // state: 'checking' (no answer yet), 'connected', or 'unavailable'.
 // health: the last successful answer. error: the last failure (an ApiError).
@@ -38,10 +43,12 @@ export function useBackendHealth() {
     const timer = setInterval(check, RECHECK_MS)
     window.addEventListener('focus', check)
     window.addEventListener('online', check)
+    window.addEventListener(LIBRARY_CHANGED, check)
     return () => {
       clearInterval(timer)
       window.removeEventListener('focus', check)
       window.removeEventListener('online', check)
+      window.removeEventListener(LIBRARY_CHANGED, check)
       controller?.abort()
     }
   }, [])
