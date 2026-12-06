@@ -3386,6 +3386,63 @@ The conditions:
 
 - Read a shared configuration before adding to it, and compare it afterwards. "Do not touch the other services" is a check, not a hope.
 
+#### Thirteenth part: the first physical iPhone test
+
+George opened the application on a real **iPhone 17 Pro**, in Safari, through Tailscale over a **5G cellular connection**, at about 5:47 to 5:48 PM Central, and reported the results. These are George's observations; the AI recorded them and checked what could be checked from the computer.
+
+**What George verified (visual checks):**
+
+- the backend connection;
+- all four pages;
+- readable, responsive cards upright;
+- the Loans page adapting to landscape;
+- the numbers on screen.
+
+**The numbers matched the test backend exactly** when checked at 17:50: 10,004 books, 9,996 copies available, 7 members, 8 loans out, and 19 loans with 11 returned and 2 overdue. They also agree with each other: the 8 copies not on the shelf are the 8 loans out. Every member's email in George's screenshots was readable in full.
+
+**What was not tested, and is not marked as passed:**
+
+- the menu;
+- tapping into fields (finding B11);
+- tap targets (A10);
+- the email Tab stops (A9);
+- search and paging;
+- checkout and return;
+- member and book changes, and form validation;
+- closing forms and dialogs;
+- scrolling;
+- text size, Dark Mode, and Reduce Motion;
+- VoiceOver;
+- landscape for Dashboard, Books, and Members.
+
+**Two findings from the real phone.** Each was measured in emulation at this phone's size (402 by 874 points), through the same Tailscale address (17:50 to 17:53):
+
+| Finding | On the iPhone | In emulation | Proposed fix (not made) |
+|---|---|---|---|
+| **B7** (existing): the "Returned" tab is hard to find | Partly hidden upright | **Confirmed:** at 402 points only 6 of the tab's 112 pixels show; 106 pixels of the tab strip are hidden, with no sign that it can be swiped. At 375 points it is fully hidden. The page itself never scrolls sideways. | On narrow screens, put the four tabs on two rows (two by two), so every tab and its count is visible and nothing scrolls sideways at all |
+| **B12** (new): the "Actions" heading clipped in landscape | Clipped | **Not reproduced:** at 874 points the table has a 798-pixel frame and needs at least 722; the heading fits. | Let the due-date note ("· 1 day overdue") drop to a second line, so the table needs less width and has room to spare in Safari; George's landscape screenshot would confirm the cause |
+
+**The likely cause of B12.** The table switches to cards only when its frame is narrower than 740 pixels. In landscape, Safari keeps content out of the camera areas, so the page gets less width than in Edge's emulation, and Apple's text is slightly wider. If the table then needs more room than it has, it scrolls inside its frame and the last column, "Actions", is cut off. This explains what George saw, but it is not confirmed: Safari cannot be measured from this computer.
+
+**No code was changed.** Both fixes would change pull request #18 while Asha is reviewing it, so they wait for George's approval.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Only what George reported is recorded as tested | George asked for that explicitly. A visual check is not an interaction test. |
+| The two findings were measured before being written up | B7 was confirmed and given a number; B12 was not reproduced, so it is described as not reproduced, with a likely cause and no claim of certainty. |
+| Fixes proposed, not made | Pull request #18 is under review. A change now would need George's approval and a fresh look by Asha. |
+| B12 is a new finding, not part of B3 | B3 (tables scrolling inside their frame) was fixed and checked in Edge; this appears only in Safari's landscape view. |
+
+**AI mistakes and corrections in this part:** none found.
+
+**Collaboration.** Asha had not yet reviewed pull request #18 or accepted the frontend invitation (checked 17:41).
+
+**Lessons from this part (also added to the running list)**
+
+- An emulator predicts; a real device decides. B7 was predicted on December 4 and confirmed on a real phone on December 6. B12 was never predicted, and appeared only on the real phone.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
@@ -3421,6 +3478,7 @@ The conditions:
 - A check written because of a bug must be seen to fail on the bug.
 - Accept invitations before asking for reviews.
 - Read a shared configuration before adding to it, and compare it afterwards.
+- An emulator predicts; a real device decides.
 
 ---
 
@@ -3516,6 +3574,7 @@ The conditions:
 88. **A check written because of a bug must be seen to fail on the bug.** The new card check was run against the old layout first, and failed there. *(Added December 6.)*
 89. **A review can be requested only from a collaborator. Accept invitations before asking for reviews.** GitHub refused to request Asha's review of pull request #18 because the frontend invitation was still pending. *(Added December 6.)*
 90. **Read a shared configuration before adding to it, and compare it afterwards.** The Tailscale entries for George's other services were saved before the iPhone entry was added, and checked unchanged after. *(Added December 6.)*
+91. **An emulator predicts; a real device decides.** B7 was predicted in emulation and confirmed on an iPhone 17 Pro; B12 appeared only on the real phone and could not be reproduced in emulation. *(Added December 6.)*
 
 ---
 

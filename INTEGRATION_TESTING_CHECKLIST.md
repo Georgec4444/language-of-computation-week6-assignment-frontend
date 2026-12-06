@@ -213,10 +213,10 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **B4.** A book's year displays differently in the table and in the edit form for years before year 1. *Resolved December 6 (stage 2): the backend sends a whole number, negative for BCE; the table shows "1750 BCE" and "Unknown". Checked against the running backend. The edit form's year applies only to books added through the library (stage 3).*
 - [x] **B5.** Search limits. *Resolved December 6 (stage 2): the backend searches. ISBNs with hyphens, years, and words from two fields all find what the backend finds; checked. Dates are not searchable, by the backend's design.*
 - [x] **B6.** The Loans tab counts ignore the search text. *Resolved December 6 (stage 2): the counts are the backend's, which follow the search; checked for three searches.*
-- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped.
+- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.*
 - [x] **B8.** The checkout form allows a due date in the past. *Resolved December 6 (stage 2): the form has no due-date field; the server sets 14 days.*
 - [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
-- [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested.
+- [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested. *December 6, iPhone 17 Pro: every email in George's screenshots was readable in full. Tapping a shortened address was not tried, so the tooltip on touch is still untested; narrower phones (375 points) still shorten some addresses.*
 
 **Accessibility**
 - [x] **A1.** On small screens, the Tab key reaches the menu links while the menu is closed and invisible. *Fixed November 30: the closed menu is hidden from the keyboard and from screen readers.*
@@ -228,12 +228,16 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **A7.** Heading levels: the Members page skips a level, and the "Page not found" screen has no main heading. *Fixed November 30. Re-check after integration: any new page or section must keep one main heading and not skip a level.*
 - [x] **A8.** The keyboard focus ring is faint and would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting. *Fixed November 30: a solid outline, a skip link as the first Tab stop, and a reduced-motion rule. Verified by inspecting the styles. High-contrast mode and the reduced-motion setting were not switched on; see section 10.*
 - [ ] **A9.** *(Needs human judgment.)* Member email tooltips add six extra Tab stops with no described role.
-- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).*
+- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).* *Not yet tried on the iPhone (December 6).*
+
+**Added December 6, 2026.** Found on a real iPhone 17 Pro.
+
+- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.*
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
 - [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lost their meaning: the Dashboard progress bar, the selected Loans tab, and the selected "Sample data / Empty state" option. *December 6: the Loans tab was fixed (December 4); the progress bar and the switch no longer exist (stage 4). Nothing known remains; confirmation on a real contrast theme is still to do.*
-- [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it.
+- [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it. *Not yet tried on the iPhone (December 6).*
 
 ## 9. Regression: what already works must still work
 
@@ -354,5 +358,34 @@ The exact address is George's tailnet name and is kept out of this public reposi
 | 18 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 on iOS |
 | 19 | *Optional:* VoiceOver on. On Books, swipe through one row. On Loans, swipe to "Mark returned". | "Read-only" for imported books; "Mark returned: *title*, *member*" for loans. | First screen-reader test |
 | 20 | Take a screenshot of each page and of the checkout confirmation. | Save them for the Module 8 presentation. | Evidence |
+
+### Results of the first physical test (December 6, 2026)
+
+**Device and conditions:** iPhone 17 Pro, Safari, through Tailscale over a **5G cellular connection** (not Wi-Fi). About 5:47 to 5:48 PM Central. Tested by George; reported by George.
+
+**What George verified (visual checks only):**
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Connection | **Passed.** "Backend connected". |
+| 2 | Layout, upright | **Passed** for Dashboard, Books, Members, and Loans: readable, responsive cards. |
+| 2 | Layout, sideways | **Loans only**: the page adapts to landscape, with one finding (B12, below). The other three pages were not reported in landscape. |
+| — | Numbers on screen | Dashboard: 10,004 books, 9,996 copies available, 7 members, 8 loans out. Loans: 19 in total, 11 returned, 2 overdue. **They match the test backend exactly** (checked at 17:50), and agree with each other: 10,004 − 9,996 = 8 copies out = 8 loans out. |
+| 5 | B7, the "Returned" tab | **Finding confirmed on the real phone:** the tab is partly hidden upright. |
+| 6 | B10, member emails | **Observation:** every email address in George's screenshots is readable in full on this phone. Tapping a shortened address was not tried, so the touch behavior of the tooltip is **not tested**. |
+| 20 | Screenshots | Taken by George on the phone |
+
+**Not tested yet, and not marked as passed:** the menu (3), B11 zoom on tapping a field (4), A10 tap targets (7), A9 (8), search and paging (9), checkout (10), return (11), member and book changes and form validation (12, 13), closing forms and dialogs (14), scrolling (15), text size (16), Dark Mode (17), Reduce Motion (18), VoiceOver (19), and landscape for Dashboard, Books, and Members.
+
+**The two findings, measured in emulation at this phone's size** (Microsoft Edge, 402 by 874 points upright, 874 by 402 sideways, through the same Tailscale address):
+
+- **B7, the "Returned" tab, is confirmed.**
+  - At 402 points, only 6 of the tab's 112 pixels show: 106 pixels of the tab strip are out of sight, and nothing shows that the strip can be swiped.
+  - At 375 points none of the tab shows; at 440 points, 44 pixels show.
+  - The page itself does not scroll sideways at any of these widths. Screenshot `140`.
+- **B12, the "Actions" heading sideways, is not reproduced in Edge.**
+  - At 874 points the Loans table is shown as a table, in a frame 798 pixels wide. It needs at least 722, so it fits, and the heading is not clipped. Screenshot `141`.
+  - The likely cause on the iPhone: Safari keeps page content out of the camera areas in landscape, so the page gets less width than 874. Apple's text is also slightly wider than Edge's. With less room than the table needs, the table scrolls sideways inside its own frame, and its last column is cut off.
+  - This is the likeliest explanation, not a confirmed one: Safari cannot be measured from this computer.
 
 **After testing:** write each result in `DEVELOPMENT_LOG.md`, describing what was seen, not only pass or fail. Mark B7, B10, A10, and B11 in section 8 as confirmed, fixed, or accepted. Then stop the phone server and remove the Tailscale entry, as described above.
