@@ -238,9 +238,15 @@ function LoansPage() {
       header: 'Due',
       render: (l) =>
         l.status === 'overdue' ? (
+          // The note sits on its own line, so the Due column needs little width
+          // and the table keeps room to spare in a phone held sideways
+          // (finding B12). The hidden comma makes a screen reader pause.
           <span className="text-danger">
             {formatDate(l.due_on)}
-            <span className="cell-note"> · {l.days_overdue} {l.days_overdue === 1 ? 'day' : 'days'} overdue</span>
+            <span className="cell-note">
+              <span className="visually-hidden">, </span>
+              {l.days_overdue} {l.days_overdue === 1 ? 'day' : 'days'} overdue
+            </span>
           </span>
         ) : (
           formatDate(l.due_on)

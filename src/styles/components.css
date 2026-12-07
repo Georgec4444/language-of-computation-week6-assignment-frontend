@@ -342,6 +342,26 @@
   border-bottom-color: var(--color-accent);
 }
 
+/* Narrow screens: the four tabs in two rows of two, so every tab and its
+   count is visible without swiping (finding B7, confirmed on an iPhone 17
+   Pro: at 402 points only 6 pixels of "Returned" showed). Nothing scrolls. */
+@media (max-width: 560px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-2);
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .tabs__tab {
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    box-shadow: inset 0 -1px 0 var(--color-border);
+  }
+}
+
 .tabs__count {
   min-width: 20px;
   padding: 0 6px;
@@ -518,7 +538,10 @@
   color: var(--gray-700);
 }
 
+/* A short note under a value in a table cell, such as "3 days overdue".
+   On its own line, so it does not widen its column (finding B12). */
 .cell-note {
+  display: block;
   font-size: var(--text-xs);
   white-space: nowrap;
 }

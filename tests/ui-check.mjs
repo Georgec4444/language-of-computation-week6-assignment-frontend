@@ -944,7 +944,7 @@ try {
       rec(L, 'a search and a tab with no loan in common show a clear message', 'ERROR', 'no search in the current data leaves a tab empty')
     }
     // Dates are not searchable, by the backend's design (finding B5). The page must give the backend's answer.
-    const dateText = rows0[0].due.split(' · ')[0]
+    const dateText = rows0[0].due.replace(/,\s*\d+ days? overdue$/, '')
     const dateApi = await apiGet('/api/loans' + qs({ status: 'all', q: dateText, page_size: 25 }))
     const dr = await search(dateText)
     expect(L, 'searching for a due date as the table shows it gives the backend\'s answer (dates are not searchable, by design; finding B5)', dr.rows === dateApi.items.length, { query: dateText, backendTotal: dateApi.total, rows: dr.rows })
@@ -1553,8 +1553,31 @@ try {
     const cards = await ev(`const td=T.qa('.data-table tbody tr')[0].children[1]; const tabs=T.q('.tabs'); return {tdDisplay:getComputedStyle(td).display,label:getComputedStyle(td,'::before').content,tabsHiddenPx:tabs.scrollWidth-tabs.clientWidth,tabsVScroll:tabs.scrollHeight>tabs.clientHeight,lastTabVisible:T.qa('.tabs__tab')[3].getBoundingClientRect().right<=window.innerWidth}`)
     expect('responsive', '375px: table rows become labelled cards', cards.tdDisplay === 'flex' && cards.label.includes('Checked out'), cards)
     expect('responsive', '375px: Loans tabs have no vertical scroll', !cards.tabsVScroll)
-    note('responsive', '375px: is the "Returned" tab visible without swiping?', { visible: cards.lastTabVisible, hiddenPx: cards.tabsHiddenPx }, 'device')
     await shot('loans-375')
+    // Finding B7 (confirmed on an iPhone 17 Pro, December 6): every tab must
+    // be visible without swiping, and nothing may scroll sideways.
+    const tabFit = []
+    for (const [w, h] of [[320, 568], [375, 667], [402, 874], [440, 956], [560, 900]]) {
+      await vp(w, h)
+      await goto('/loans')
+      const t = await ev(`const tabs=T.q('.tabs'); const r=tabs.getBoundingClientRect(); const out=T.qa('.tabs__tab').filter(b=>{const x=b.getBoundingClientRect(); return x.left<r.left-0.5||x.right>r.right+0.5||x.right>window.innerWidth}).map(b=>b.textContent.trim()); return {hiddenPx:tabs.scrollWidth-tabs.clientWidth,out,page:T.overflow()}`)
+      if (t.hiddenPx > 0 || t.out.length || t.page > 0) tabFit.push(`${w}px: ${JSON.stringify(t)}`)
+      if (w === 402) await shot('loans-tabs-402')
+    }
+    expect('responsive', 'phones from 320 to 560px wide: all four Loans tabs are fully visible without swiping, and nothing scrolls sideways (B7)', tabFit.length === 0, tabFit.join(' | ') || 'all four visible at 320, 375, 402, 440, 560')
+    // Finding B12 (seen on an iPhone 17 Pro held sideways, December 6): in
+    // landscape the Loans table must fit its frame with room to spare, so
+    // that Safari's narrower view and wider text cannot cut off a column.
+    const landFit = []
+    for (const [w, h] of [[874, 402], [844, 390], [932, 430], [812, 375]]) {
+      await vp(w, h)
+      await goto('/loans')
+      const m = await ev(`const wrap=T.q('.table-wrap'); const table=wrap.querySelector('table'); const asTable=getComputedStyle(table.querySelector('thead')).display!=='none'&&getComputedStyle(T.q('.data-table tbody td')).display!=='flex'; const keep=table.style.width; table.style.width='min-content'; await T.tick(60); const min=table.getBoundingClientRect().width; table.style.width=keep; return {asTable,frame:wrap.clientWidth,min:Math.round(min),overflow:wrap.scrollWidth-wrap.clientWidth}`)
+      const spare = m.asTable ? (m.frame - m.min) / m.frame : 1
+      if (m.overflow > 0 || spare < 0.1) landFit.push(`${w}x${h}: ${JSON.stringify({ ...m, spare: +spare.toFixed(3) })}`)
+      if (w === 874) await shot('loans-landscape-874')
+    }
+    expect('responsive', 'phones held sideways (812 to 932px): the Loans table fits with at least 10% room to spare, so no column is cut off (B12)', landFit.length === 0, landFit.join(' | ') || 'room to spare at 874, 844, 932, 812')
     await vp(320, 568)
     await goto('/books')
     await shot('books-320')
