@@ -5,13 +5,32 @@
 // clicks, types, presses keys, hovers, resizes the window, and measures the
 // result. It needs no extra npm packages (Node 22+ for the built-in WebSocket).
 //
-// It tests the interface only. It makes no backend requests and contains no
-// API endpoints.
+// It tests the interface against the real backend. It asks the backend the
+// same questions the pages ask (health, dashboard, books, members, loans), so
+// that every expected answer comes from the backend itself.
+//
+// By default it sends no request that changes data: a checkout or return the
+// interface tries to send is answered (or refused) inside the test browser and
+// never reaches the backend. Only with --write does it make real checkouts and
+// returns and member changes, against a backend on this computer that is NOT
+// the presentation backend on port 8000 (George, December 6: write tests use
+// an isolated test database). Each --write run leaves one returned loan in the
+// test database's history, which cannot be deleted; the run prints and saves
+// every record it creates. An outage is simulated inside the
+// test browser, so the backend's containers are never stopped.
 //
 // Usage:
-//   1. Start the app in another terminal:   npm run dev
-//   2. Run the checks:                      npm run test:ui
+//   1. Start the backend (sister folder week6-assignment-backend):
+//                                           docker compose up --build -d
+//   2. Start the app in another terminal:   npm run dev
+//   3. Run the checks:                      npm run test:ui
 //   3. Compare with an earlier run:         npm run test:ui -- --compare path/to/earlier-results.json
+//   4. Real changes (writes), against the ISOLATED test backend only:
+//        start it in the backend folder (PowerShell):
+//          $env:API_PORT='8001'; docker compose -p week6-library-test up --build -d; Remove-Item Env:API_PORT
+//        serve the app against it on an address the backend allows:
+//          VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
+//        then:  UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
 //
 // Results are written to test-results/ (ignored by Git).
 // Exit code: 0 = no failures, 1 = at least one FAIL or ERROR, 2 = could not run.
@@ -20,12 +39,14 @@
 //   BROWSER_PATH   full path to msedge / chrome if it is not found automatically
 //   UI_BASE_URL    address of the running app (default http://localhost:5173)
 //   UI_DEBUG_PORT  DevTools port to use (default 9333)
+//   UI_API_URL     address of the backend (default http://localhost:8000)
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const BASE = process.env.UI_BASE_URL || 'http://localhost:5173'
+const API = (process.env.UI_API_URL || 'http://localhost:8000').replace(/\/+$/, '')
 const PORT = Number(process.env.UI_DEBUG_PORT) || 9333
 const OUT = join(process.cwd(), 'test-results')
 const compareIndex = process.argv.indexOf('--compare')
@@ -61,6 +82,41 @@ try {
   console.error(`The app is not running at ${BASE}. Start it first in another terminal with:  npm run dev`)
   process.exit(2)
 }
+// What the backend says right now decides what the indicator should say. The
+// checks run either way: with the backend stopped, the indicator must say so.
+let backendHealth = null
+try {
+  const r = await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(4000) })
+  const body = await r.json()
+  if (r.ok && body.status === 'ok') backendHealth = body
+} catch {
+  /* unreachable: backendHealth stays null */
+}
+const EXPECTED_STATUS = backendHealth ? 'Backend connected' : 'Backend unavailable'
+
+// Writes happen only when asked for, and only against a backend on this computer.
+const WRITE = process.argv.includes('--write')
+const TEST_MEMBER = { first_name: 'UI Check', last_name: 'Test Member', email: 'ui-check.test-member@example.edu' }
+const writeLog = []
+if (WRITE) {
+  const host = new URL(API).hostname
+  if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
+    console.error(`Refusing --write: the backend address ${API} is not on this computer.`)
+    process.exit(2)
+  }
+  // Port 8000 is the presentation database. Writes go to the isolated test
+  // backend (port 8001) unless George explicitly allows otherwise.
+  if ((new URL(API).port || '80') === '8000' && !process.argv.includes('--allow-presentation-db')) {
+    console.error(`Refusing --write: ${API} is the presentation database. Start the isolated test backend on port 8001 and set UI_API_URL (see the top of this file).`)
+    process.exit(2)
+  }
+  if (!backendHealth) {
+    console.error(`Refusing --write: the backend is not answering at ${API}.`)
+    process.exit(2)
+  }
+  console.warn(`WRITE MODE: real checkouts, returns, member changes, and book changes at ${API} (not the presentation database). Test records use names starting "UI Check". Each run leaves one returned loan in that database's history.`)
+}
+if (!backendHealth) console.warn(`NOTE: the backend is not answering at ${API}. The checks expect the indicator to say "${EXPECTED_STATUS}".`)
 if (COMPARE && !existsSync(COMPARE)) {
   console.error(`Cannot find the results file to compare with: ${COMPARE}`)
   process.exit(2)
@@ -90,6 +146,10 @@ async function getJson(path, opts) {
 
 const results = []
 const consoleMsgs = []
+// While an outage is being simulated on purpose, the browser's own network
+// errors are expected. They are counted here instead of as console errors.
+let simulatingOutage = false
+let expectedNetworkErrors = 0
 // Groups of checks that were left out of this run on purpose, with the reason.
 const skipped = []
 // The browser's own version string, saved with the results so that two runs
@@ -142,8 +202,11 @@ try {
         consoleMsgs.push({ type: m.params.type, text: m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300) })
     } else if (m.method === 'Runtime.exceptionThrown') {
       consoleMsgs.push({ type: 'exception', text: (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300) })
+    } else if (m.method === 'Fetch.requestPaused') {
+      onRequestPaused(m.params)
     } else if (m.method === 'Log.entryAdded') {
-      if (['error', 'warning'].includes(m.params.entry.level))
+      if (simulatingOutage && m.params.entry.source === 'network') expectedNetworkErrors++
+      else if (['error', 'warning'].includes(m.params.entry.level))
         consoleMsgs.push({ type: 'log-' + m.params.entry.level, text: m.params.entry.text.slice(0, 300), url: m.params.entry.url })
     }
   }
@@ -153,6 +216,56 @@ try {
       pending.set(i, { res, rej })
       ws.send(JSON.stringify({ id: i, method, params }))
     })
+
+  // Simulated backend outage: requests to the backend are answered inside the
+  // test browser, so nothing reaches (or stops) the real containers.
+  let outageMode = null
+  // Only requests with this method are intercepted (null: every method).
+  let outageMethod = null
+  // For mode 'respond': { status, body } to answer with.
+  let outageResponse = null
+  const held = []
+  // A held request that would change data is never let through: it is failed.
+  const releaseHeld = (fail = false) => {
+    while (held.length) {
+      const requestId = held.shift()
+      if (fail) send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' }).catch(() => {})
+      else send('Fetch.continueRequest', { requestId }).catch(() => {})
+    }
+  }
+  function onRequestPaused(params) {
+    const requestId = params.requestId
+    if (outageMethod && params.request.method !== outageMethod) {
+      send('Fetch.continueRequest', { requestId }).catch(() => {})
+    } else if (outageMode === 'respond' && outageResponse) {
+      send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: outageResponse.status,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: new URL(BASE).origin },
+        ],
+        body: Buffer.from(JSON.stringify(outageResponse.body)).toString('base64'),
+      }).catch(() => {})
+    } else if (outageMode === 'hold') {
+      held.push(requestId)
+    } else if (outageMode === '503') {
+      const body = JSON.stringify({ error: { code: 'database_unavailable', message: 'Simulated outage: the database is unavailable.', details: [] } })
+      send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: 503,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: new URL(BASE).origin },
+        ],
+        body: Buffer.from(body).toString('base64'),
+      }).catch(() => {})
+    } else if (outageMode === 'refused') {
+      send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' }).catch(() => {})
+    } else {
+      send('Fetch.continueRequest', { requestId }).catch(() => {})
+    }
+  }
 
   async function ev(body) {
     const r = await send('Runtime.evaluate', { expression: `(async()=>{${body}})()`, awaitPromise: true, returnByValue: true })
@@ -172,6 +285,7 @@ try {
     empty(){return document.querySelector('.empty-state__title')?.textContent||null},
     foot(){return document.querySelector('.table-footnote')?.textContent||null},
     tick:(ms=90)=>new Promise(r=>setTimeout(r,ms)),
+    status(){return document.querySelector('.backend-status__label')?.textContent.trim()||null},
     ae(){const e=document.activeElement;if(!e||e===document.body)return 'body';const r=e.getBoundingClientRect();return e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0]+' "'+(e.textContent||e.id||'').trim().slice(0,22)+'" left='+Math.round(r.left)},
     panel(){const p=document.querySelector('.form-panel');if(!p)return null;return {title:p.querySelector('.panel__title')?.textContent,sub:p.querySelector('.panel__subtitle')?.textContent,values:[...p.querySelectorAll('input,select')].map(i=>i.value),submit:p.querySelector('button[type=submit]')?.textContent.trim(),submitDisabled:p.querySelector('button[type=submit]')?.disabled,notice:!!p.querySelector('.notice--muted'),topInView:T.topInView(p),inView:T.inView(p)}},
     contrast(el){if(!el)return null;const parse=c=>{const m=c.match(/[\\d.]+/g).map(Number);return {r:m[0],g:m[1],b:m[2],a:m[3]??1}};const stack=[];for(let e=el;e;e=e.parentElement){const c=parse(getComputedStyle(e).backgroundColor);if(c.a>0){stack.push(c);if(c.a===1)break}}let base={r:255,g:255,b:255};for(const c of stack.reverse()){base={r:c.r*c.a+base.r*(1-c.a),g:c.g*c.a+base.g*(1-c.a),b:c.b*c.a+base.b*(1-c.a)}}let op=1;for(let e=el;e;e=e.parentElement){op*=parseFloat(getComputedStyle(e).opacity)}const f=parse(getComputedStyle(el).color);const a=f.a*op;const fg={r:f.r*a+base.r*(1-a),g:f.g*a+base.g*(1-a),b:f.b*a+base.b*(1-a)};const L=c=>{const k=[c.r,c.g,c.b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*k[0]+.7152*k[1]+.0722*k[2]};const l1=L(fg),l2=L(base);const cs=getComputedStyle(el);return {ratio:+((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)).toFixed(2),px:parseFloat(cs.fontSize),weight:+cs.fontWeight}},
@@ -194,6 +308,25 @@ try {
       } catch {
         /* navigating */
       }
+    }
+    // Wait for the connection indicator's first answer and for the page's own
+    // data (at most 6 seconds each). The preview page shows a loading
+    // indicator on purpose, so it is not waited for there.
+    for (let i = 0; i < 60; i++) {
+      try {
+        if ((await ev(`return T.status()`)) !== 'Checking backend…') break
+      } catch {
+        /* navigating */
+      }
+      await sleep(100)
+    }
+    for (let i = 0; i < 60; i++) {
+      try {
+        if (await ev(`return !T.q('main .loading') || location.pathname.startsWith('/preview')`)) break
+      } catch {
+        /* navigating */
+      }
+      await sleep(100)
     }
     await sleep(150)
   }
@@ -220,8 +353,8 @@ try {
     const titles = {}
     for (const [path, h] of [['/', 'Dashboard'], ['/books', 'Books'], ['/members', 'Members'], ['/loans', 'Loans']]) {
       await goto(path)
-      const r = await ev(`return {h1:T.h1(),title:document.title,active:T.qa('.nav__link.active').map(a=>a.textContent.trim()).join(),current:T.qa('[aria-current=page]').map(a=>a.textContent.trim()).join(),status:T.q('.backend-status')?.textContent.trim()}`)
-      expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === 'Backend not connected', r)
+      const r = await ev(`return {h1:T.h1(),title:document.title,active:T.qa('.nav__link.active').map(a=>a.textContent.trim()).join(),current:T.qa('[aria-current=page]').map(a=>a.textContent.trim()).join(),status:T.status()}`)
+      expect('nav', `direct load ${path}`, r.h1 === h && r.active === h && r.current === h && r.status === EXPECTED_STATUS, r)
       titles[path] = r.title
     }
     const pageNames = { '/': 'Dashboard', '/books': 'Books', '/members': 'Members', '/loans': 'Loans' }
@@ -263,15 +396,79 @@ try {
     await vp(1440, 900)
   })
 
+  // ------------------------------------------------------------ BACKEND CONNECTION (stage 1)
+  await section('backend', async () => {
+    const B = 'backend'
+    await vp(1440, 900)
+    await goto('/')
+    const st = await ev(`const e=T.q('.backend-status'); return {label:T.status(), detail:T.q('.backend-status__detail')?.textContent.trim()||null, role:e?.getAttribute('role'), title:e?.title||'', cls:e?.className||''}`)
+    const bookText = backendHealth ? new Intl.NumberFormat('en-US').format(backendHealth.books) + ' books' : null
+    expect(B, `the indicator reports the backend's real state: "${EXPECTED_STATUS}"`, st.label === EXPECTED_STATUS, st)
+    if (backendHealth) {
+      expect(B, `the indicator shows the book count from the health check (${bookText})`, st.detail === '· ' + bookText, st.detail)
+      expect(B, 'the indicator is a status region, and its tooltip names the server address and date', st.role === 'status' && st.title.includes(API) && st.title.includes(backendHealth.as_of), st.title)
+    }
+    const req = await ev(`return performance.getEntriesByType('resource').filter(e=>e.name.startsWith(${JSON.stringify(API)})).map(e=>({path:new URL(e.name).pathname, status:e.responseStatus}))`)
+    expect(B, 'the app itself asked the backend\'s health check', req.some((x) => x.path === '/api/health'), req)
+    if (backendHealth) {
+      expect(B, 'a request from the app\'s own address reaches the backend in a real browser (no security block)', req.some((x) => x.path === '/api/health' && x.status === 200), req)
+      const direct = await ev(`try{const r=await fetch(${JSON.stringify(API + '/api/health')}); const b=await r.json(); return {ok:r.ok, books:b.books}}catch(e){return {error:String(e)}}`)
+      expect(B, 'the page can read the backend\'s answer (the backend allows this address)', direct.ok === true && direct.books === backendHealth.books, direct)
+    }
+
+    // Simulated outages, answered inside the test browser.
+    await send('Fetch.enable', { patterns: [{ urlPattern: `${API}/*` }] })
+    simulatingOutage = true
+    try {
+      outageMode = 'refused'
+      await goto('/books')
+      const down = await ev(`return {label:T.status(), title:T.q('.backend-status')?.title||'', h1:T.h1(), rows:T.rows(), cls:T.q('.backend-status')?.className||'', nav:T.qa('.nav__link').length, alert:T.q('.error-message')?.getAttribute('role')||null, alertText:T.q('.error-message__text')?.textContent||'', retry:!!T.btn('Try again')}`)
+      expect(B, 'backend unreachable: the indicator says "Backend unavailable" and explains why in its tooltip', down.label === 'Backend unavailable' && /cannot reach/i.test(down.title) && down.cls.includes('is-unavailable'), down)
+      expect(B, 'backend unreachable: the page does not go blank; it keeps its heading and menu and says it cannot reach the server, with "Try again"', down.h1 === 'Books' && down.nav === 4 && down.alert === 'alert' && /cannot reach/i.test(down.alertText) && down.retry, down)
+      await shot('backend-unavailable-1440')
+
+      outageMode = '503'
+      await ev(`window.dispatchEvent(new Event('focus')); await T.tick(800)`)
+      const busy = await ev(`return {label:T.status(), title:T.q('.backend-status')?.title||''}`)
+      expect(B, 'backend answers 503: the indicator shows the backend\'s own error message', busy.label === 'Backend unavailable' && busy.title.includes('Simulated outage: the database is unavailable.'), busy)
+
+      outageMode = null
+      await send('Fetch.disable')
+      await ev(`window.dispatchEvent(new Event('focus')); await T.tick(1000)`)
+      const back = await ev(`return {label:T.status()}`)
+      expect(B, `when the backend comes back, the indicator recovers by itself on the next check ("${EXPECTED_STATUS}")`, back.label === EXPECTED_STATUS, back)
+    } finally {
+      outageMode = null
+      simulatingOutage = false
+      await send('Fetch.disable').catch(() => {})
+    }
+    if (backendHealth) {
+      await goto('/')
+      await shot('backend-connected-1440')
+      await vp(375, 667)
+      await goto('/')
+      const small = await ev(`const e=T.q('.backend-status'); const r=e.getBoundingClientRect(); return {label:T.status(), detailShown:!!T.q('.backend-status__detail')&&T.q('.backend-status__detail').offsetParent!==null, fits:r.left>=0&&r.right<=window.innerWidth}`)
+      expect(B, '375px: the indicator keeps its full label on screen; the book count moves to the tooltip', small.label === EXPECTED_STATUS && !small.detailShown && small.fits, small)
+      await shot('backend-connected-375')
+      await vp(1440, 900)
+    }
+  })
+
   // ------------------------------------------------------------ DASHBOARD
   await section('dashboard', async () => {
     await goto('/')
     const d = await ev(`return {stats:T.qa('.stat-card').length,values:T.qa('.stat-card__value').map(e=>e.textContent).join(''),hints:T.qa('.stat-card__hint').length,cards:T.qa('.section-card').length,checklist:T.qa('.checklist li').map(li=>({t:li.textContent.trim(),done:li.classList.contains('is-done'),srText:li.innerText}))}`)
-    expect('dashboard', '4 stat cards show placeholders, not numbers', d.stats === 4 && d.values === '————' && d.hints === 4, d.values)
+    const dash = await (await fetch(API + '/api/dashboard')).json()
+    const fmtN = (n) => new Intl.NumberFormat('en-US').format(n)
+    const wantValues = [dash.books.titles, dash.members.total, dash.loans.active, dash.loans.overdue].map(fmtN).join('|')
+    const shownValues = await ev(`return T.qa('.stat-card__value').map(e=>e.textContent.trim()).join('|')`)
+    expect('dashboard', '4 stat cards show the backend\'s numbers: books, members, active loans, overdue loans', d.stats === 4 && shownValues === wantValues && d.hints === 0, { shown: shownValues, backend: wantValues })
+    const details = await ev(`return T.qa('.stat-card__detail').map(e=>e.textContent.trim())`)
+    expect('dashboard', 'each card adds a detail from the same answer (copies available, active and suspended, due soon, as-of date)', details.length === 4 && details[0] === `${fmtN(dash.books.available_copies)} of ${fmtN(dash.books.copies)} copies available` && details[1] === `${fmtN(dash.members.active)} active, ${fmtN(dash.members.suspended)} suspended` && details[2] === `${fmtN(dash.loans.due_soon)} due soon`, details)
     expect('dashboard', '3 section cards', d.cards === 3)
-    expect('dashboard', 'checklist: 2 done, 3 pending', d.checklist.filter((c) => c.done).length === 2 && d.checklist.length === 5)
-    const sr = await ev(`return T.qa('.checklist li').map(li=>li.querySelector('[aria-label],.visually-hidden')?1:0).reduce((a,b)=>a+b,0)`)
-    expect('dashboard', 'every checklist item says in text whether it is done', sr === 5, `${sr} of 5 items`)
+    const temp = await ev(`return {checklist:T.qa('.checklist li').length,progress:!!T.q('[role=progressbar]'),preview:/Frontend preview/.test(document.body.innerText),footer:T.q('.sidebar__footer')?.innerText.replace(/\\s+/g,' ').trim()||null}`)
+    expect('dashboard', 'the temporary integration checklist and progress bar are gone, and so is the "Frontend preview" label', temp.checklist === 0 && !temp.progress && !temp.preview, temp)
+    expect('dashboard', 'the sidebar credits the book data and its license (goodbooks-10k, CC BY-SA 4.0)', temp.footer === 'Book data: goodbooks-10k Zygmunt Zając, CC BY-SA 4.0', temp.footer)
 
     // Dashboard layout on a wide desktop (the section starts at 1440x900).
     const box = `e=>{const r=e.getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}}`
@@ -281,32 +478,33 @@ try {
     const lefts = new Set(lay.cards.map((c) => c.l)).size
     const tops = new Set(lay.cards.map((c) => c.t)).size
     const sameSize = lay.cards.every((c) => Math.abs(c.w - lay.cards[0].w) <= 1 && Math.abs(c.h - lay.cards[0].h) <= 1)
-    expect('dashboard', '1440px: the four lower cards form a two-by-two grid of equal size', lay.cards.length === 4 && lefts === 2 && tops === 2 && sameSize, lay.cards)
+    expect('dashboard', '1440px: the three section cards sit in one row, of equal size', lay.cards.length === 3 && lefts === 3 && tops === 1 && sameSize, lay.cards)
 
-    // The progress bar must show exactly what the checklist shows, never more.
-    const pr = await ev(`const bar=T.q('[role=progressbar]'); if(!bar) return null; const items=T.qa('.checklist li'); const done=items.filter(li=>li.classList.contains('is-done')).length; const fill=bar.firstElementChild.getBoundingClientRect().width/bar.getBoundingClientRect().width; return {now:+bar.getAttribute('aria-valuenow'),max:+bar.getAttribute('aria-valuemax'),text:bar.getAttribute('aria-valuetext'),checklistDone:done,checklistTotal:items.length,fillShare:+fill.toFixed(3),named:!!bar.getAttribute('aria-labelledby')}`)
-    expect(
-      'dashboard',
-      'the progress bar matches the checklist: completed steps out of total steps',
-      !!pr && pr.now === pr.checklistDone && pr.max === pr.checklistTotal && Math.abs(pr.fillShare - pr.checklistDone / pr.checklistTotal) < 0.02 && pr.named,
-      pr || 'no progress bar found',
-    )
 
-    // Integration progress card: header and summary row layout.
-    const pc = await ev(`const c=T.q('.progress-card'); if(!c) return null; const b=e=>e.getBoundingClientRect(); const ic=b(c.querySelector('.section-card__icon')), h=b(c.querySelector('h2')), pct=b(c.querySelector('.progress__percent')), txt=b(c.querySelector('.progress__text')), bar=b(c.querySelector('.progress__track')); return {headingRightOfIcon:h.left>=ic.right, sameRow:Math.abs((ic.top+ic.height/2)-(h.top+h.height/2))<ic.height/2, percentAboveBar:pct.bottom<=bar.top+1, pxFromBarRightEdge:Math.round(bar.right-pct.right), pxBetweenTextAndPercent:Math.round(pct.left-txt.right), textAboveBar:txt.bottom<=bar.top+1}`)
-    expect('dashboard', 'Integration progress: the icon and heading sit side by side on one row', !!pc && pc.headingRightOfIcon && pc.sameRow, pc || 'no progress card')
-    expect(
-      'dashboard',
-      'Integration progress: the percentage is at the far right, directly above the bar, clear of the completion text',
-      !!pc && pc.percentAboveBar && pc.textAboveBar && Math.abs(pc.pxFromBarRightEdge) <= 2 && pc.pxBetweenTextAndPercent >= 24,
-      pc || 'no progress card',
-    )
+    // The Dashboard when its summary cannot be loaded (simulated in the test browser).
+    await send('Fetch.enable', { patterns: [{ urlPattern: `${API}/api/dashboard*` }] })
+    outageMode = 'refused'
+    simulatingOutage = true
+    try {
+      await goto('/')
+      const de = await ev(`return {alert:T.q('.error-message')?.getAttribute('role')||null,title:T.q('.error-message__title')?.textContent||null,values:T.qa('.stat-card__value').map(e=>e.textContent).join(''),hints:T.qa('.stat-card__hint').map(e=>e.textContent).join('|')}`)
+      expect('dashboard', 'when the summary cannot be loaded, an alert says so and the cards show dashes, not invented numbers', de.alert === 'alert' && de.title === 'Could not load the library summary' && de.values === '————' && de.hints === 'Not available|Not available|Not available|Not available', de)
+    } finally {
+      outageMode = null
+      simulatingOutage = false
+      await send('Fetch.disable').catch(() => {})
+    }
+    await ev(`T.btn('Try again').click(); await T.tick(600)`)
+    expect('dashboard', '"Try again" loads the summary once the backend answers', (await ev(`return T.qa('.stat-card__value').map(e=>e.textContent).join('|')`)) === wantValues)
+    await vp(1440, 900)
+    await goto('/')
+    await shot('dashboard-real-1440')
 
     // A 1920x1080 monitor leaves a maximized browser about 940px of height.
     await vp(1920, 940)
     await goto('/')
     const fit = await ev(`const cards=[...T.qa('.stat-card'),...T.qa('.dashboard__grid > *')]; const bottom=Math.max(...cards.map(e=>e.getBoundingClientRect().bottom)); const top=Math.min(...cards.map(e=>e.getBoundingClientRect().top)); return {cards:cards.length,lowestCardBottom:Math.round(bottom),highestCardTop:Math.round(top),screenHeight:window.innerHeight,pageHeight:document.documentElement.scrollHeight,scrollY:window.scrollY}`)
-    expect('dashboard', '1920x940: all eight cards are fully visible without scrolling', fit.cards === 8 && fit.highestCardTop >= 0 && fit.lowestCardBottom <= fit.screenHeight && fit.pageHeight <= fit.screenHeight, fit)
+    expect('dashboard', '1920x940: all seven cards are fully visible without scrolling', fit.cards === 7 && fit.highestCardTop >= 0 && fit.lowestCardBottom <= fit.screenHeight && fit.pageHeight <= fit.screenHeight, fit)
     await shot('dashboard-1920x940')
 
     await vp(1920, 1080)
@@ -317,264 +515,968 @@ try {
     await vp(1440, 900)
   })
 
-  // ------------------------------------------------------------ BOOKS
-  const search = async (q) => {
-    await ev(`T.set(T.q('.search__input'),${JSON.stringify(q)}); await T.tick()`)
-    return ev(`return {rows:T.rows(),cards:T.qa('.member-card').length,empty:T.empty(),foot:T.foot(),msg:T.q('.empty-state__message')?.textContent||null}`)
-  }
-  // The checks below do not name particular records. They read whatever
-  // records the page shows, work out what a search or a form should give for
-  // those records, and compare that with what the page does. They therefore
-  // keep working when the sample data is replaced by real data.
-  const lower = (s) => String(s ?? '').toLowerCase()
-  const countMatches = (records, q, fields) => {
-    const t = q.trim().toLowerCase()
-    return records.filter((r) => fields.some((f) => lower(r[f]).includes(t))).length
-  }
+  // ------------------------------------------------------------ LISTS (stage 2: real data)
+  // The expected answer for every list check comes from asking the backend
+  // the same question the page asks. Nothing here names a particular record.
   const words = (s) => String(s ?? '').split(/\s+/).filter(Boolean)
+  const longestWord = (s) => words(s).filter((w) => /^[A-Za-z]+$/.test(w)).sort((a, b) => b.length - a.length)[0] || words(s)[0] || ''
   const NO_MATCH = 'zzqxj'
-  // Filled in by the Books and Members sections, used by the Loans section.
-  let availableBooks = null
-  let activeMembers = null
+  const fmt = (n) => new Intl.NumberFormat('en-US').format(n)
+  const apiGet = async (path) => (await fetch(API + path)).json()
+  const qs = (o) => '?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null)).toString()
+  // Waits for a typed search (sent 300 ms after typing stops) or a new page to arrive.
+  const settle = async () => {
+    await sleep(450)
+    for (let i = 0; i < 60; i++) {
+      if (await ev(`return !T.q('.list-region.is-refreshing') && !T.q('main .loading')`)) break
+      await sleep(100)
+    }
+    await sleep(100)
+  }
+  const search = async (q) => {
+    await ev(`T.set(T.q('.search__input'),${JSON.stringify(q)})`)
+    await settle()
+    return ev(`return {rows:T.rows(),cards:T.qa('.member-card').length,empty:T.empty(),foot:T.foot(),msg:T.q('.empty-state__message')?.textContent||null,page:T.q('.pagination__status')?.textContent||null}`)
+  }
+  const yearText = (y) => (y === null || y === undefined ? 'Unknown' : y < 0 ? `${-y} BCE` : String(y))
+  // Requests to one backend path can be held (to see the loading state) or
+  // refused (to see the error state), inside the test browser only.
+  // opts.method limits it to one method (for example POST); opts.response is
+  // the answer for mode 'respond'. Held requests that would change data are
+  // failed, never let through.
+  const withIntercept = async (pathPattern, mode, fn, opts = {}) => {
+    await send('Fetch.enable', { patterns: [{ urlPattern: `${API}${pathPattern}` }] })
+    outageMode = mode
+    outageMethod = opts.method || null
+    outageResponse = opts.response || null
+    simulatingOutage = true
+    try {
+      await fn()
+    } finally {
+      const writing = outageMethod && outageMethod !== 'GET'
+      outageMode = null
+      outageResponse = null
+      releaseHeld(Boolean(writing))
+      outageMethod = null
+      await send('Fetch.disable').catch(() => {})
+      // The browser logs a failed request a moment after it fails.
+      await sleep(400)
+      simulatingOutage = false
+    }
+  }
 
+  // ------------------------------------------------------------ BOOKS
   await section('books', async () => {
+    const B = 'books'
+    await vp(1440, 900)
     await goto('/books')
-    const books = await ev(`return T.qa('.data-table tbody tr').map(tr=>({title:tr.querySelector('.cell-primary__title').textContent,author:tr.querySelector('.cell-primary__sub').textContent,isbn:tr.children[1].textContent.trim(),year:tr.children[2].textContent.trim(),availability:tr.children[3].textContent.trim()}))`)
-    const total = books.length
-    availableBooks = books.filter((b) => !/all on loan/i.test(b.availability)).length
-    const b0 = await ev(`return {rows:T.rows(),foot:T.foot(),banner:!!T.q('.notice--gold')}`)
-    expect('books', 'catalog shows its records, the count under the table agrees, and the sample-data notice is shown', total > 0 && b0.rows === total && (b0.foot || '').includes(`${total} of ${total}`) && b0.banner, b0)
-    const F = ['title', 'author', 'isbn']
-    const first = books[0]
-    const second = books[Math.min(1, total - 1)]
-    const third = books[Math.min(2, total - 1)]
-    const longestWord = (s) => words(s).sort((a, b) => b.length - a.length)[0] || ''
+    const first = await apiGet('/api/books' + qs({ page: 1, page_size: 25 }))
+    const p1 = await ev(`return {rows:T.rows(),titles:T.qa('.cell-primary__title').map(e=>e.textContent),foot:T.foot(),page:T.q('.pagination__status')?.textContent||null,banner:!!T.q('.notice--gold'),toggle:!!T.q('.segmented')}`)
+    expect(B, 'the catalog shows the first page of real books from the backend, in the backend\'s order', p1.rows === first.items.length && p1.titles.join('|') === first.items.map((b) => b.title).join('|'), { rows: p1.rows, firstOnPage: p1.titles[0], firstFromBackend: first.items[0]?.title })
+    expect(B, `only one page is held in the browser: ${first.items.length} rows, not all ${fmt(first.total)} books`, p1.rows === 25 && first.total > 1000, { rows: p1.rows, backendTotal: first.total })
+    expect(B, 'the count under the table gives the range and the backend\'s total, and the page number', p1.foot === `Showing 1–${first.items.length} of ${fmt(first.total)} books` && p1.page === `Page 1 of ${fmt(first.total_pages)}`, p1)
+    expect(B, 'no sample data is left: no sample-data notice and no preview switch', !p1.banner && !p1.toggle, p1)
+    const cells = await ev(`return T.qa('.data-table tbody tr').map(tr=>({authors:tr.querySelector('.cell-primary__sub').textContent,isbn:tr.children[1].textContent.trim(),year:tr.children[2].textContent.trim(),copies:tr.children[3].textContent.trim()}))`)
+    const want = first.items.map((b) => ({ authors: b.authors, isbn: b.isbn_13 ?? b.isbn_10 ?? '—', year: yearText(b.publication_year), copies: b.available_copies > 0 ? `${b.available_copies} of ${b.total_copies} available` : 'All on loan' }))
+    const mismatch = cells.findIndex((c, i) => JSON.stringify(c) !== JSON.stringify(want[i]))
+    expect(B, 'every row shows the backend\'s authors, ISBN (ISBN-13, else ISBN-10, else a dash), year, and copies', cells.length === want.length && mismatch === -1, mismatch === -1 ? `${cells.length} rows compared` : { row: mismatch, page: cells[mismatch], backend: want[mismatch] })
+
+    // Imported books are read-only (George's decision, December 6).
+    const ro = await ev(`return {editButtons:T.qa('.data-table tbody button').filter(b=>/^Edit/.test(b.getAttribute('aria-label')||'')).length,deleteButtons:T.qa('.data-table tbody button').filter(b=>/^Delete/.test(b.getAttribute('aria-label')||'')).length,readOnly:T.qa('.data-table .read-only-label').length,note:T.q('#books-read-only-note')?.textContent||'',noteVisible:!!T.q('#books-read-only-note')?.offsetParent}`)
+    const importedOnPage = first.items.filter((b) => b.source === 'csv').length
+    expect(B, 'imported books show "Read-only" instead of Edit and Delete, and a visible sentence explains why', ro.readOnly === importedOnPage && ro.editButtons === first.items.length - importedOnPage && /read-only/i.test(ro.note) && ro.noteVisible, { ...ro, importedOnPage })
+
+    // Paging
+    await ev(`T.q('.pagination__next').click()`)
+    await settle()
+    const second = await apiGet('/api/books' + qs({ page: 2, page_size: 25 }))
+    const p2 = await ev(`return {titles:T.qa('.cell-primary__title').map(e=>e.textContent),foot:T.foot(),page:T.q('.pagination__status')?.textContent,prevDisabled:T.q('.pagination__prev').disabled}`)
+    expect(B, 'Next shows the second page, exactly as the backend returns it', p2.titles.join('|') === second.items.map((b) => b.title).join('|') && p2.foot === `Showing 26–50 of ${fmt(first.total)} books` && p2.page === `Page 2 of ${fmt(first.total_pages)}` && !p2.prevDisabled, { foot: p2.foot, page: p2.page, firstOnPage: p2.titles[0], firstFromBackend: second.items[0]?.title })
+    await ev(`T.q('.pagination__prev').focus(); T.q('.pagination__prev').click()`)
+    await settle()
+    const back = await ev(`return {first:T.q('.cell-primary__title')?.textContent,page:T.q('.pagination__status')?.textContent,prevDisabled:T.q('.pagination__prev').disabled,focus:document.activeElement?.className||''}`)
+    expect(B, 'Previous returns to page 1, where Previous is switched off and keyboard focus moves to Next', back.first === first.items[0].title && back.page.startsWith('Page 1 of') && back.prevDisabled && /pagination__next/.test(back.focus), back)
+    await shot('books-page1-real-1440')
+
+    // Searches answered by the backend, compared with the backend's own answer.
+    const pick = first.items.find((b) => b.isbn_13 && Number.isInteger(b.publication_year) && b.publication_year > 0 && /[A-Za-z]{4,}/.test(b.title)) || first.items[0]
+    const surname = words(pick.authors.split(',')[0]).pop()
+    const titleWord = longestWord(pick.title)
     const bookSearches = [
-      [words(first.author).pop().toLowerCase(), "an author's surname"],
-      [longestWord(second.title).toUpperCase(), 'a title word typed in capitals'],
-      [third.isbn, 'a full ISBN'],
-      [first.isbn.slice(0, 8), 'the first eight characters of an ISBN'],
-      [`  ${words(first.author)[0].toLowerCase()}  `, 'a first name with extra spaces around it'],
+      [surname.toLowerCase(), "an author's surname"],
+      [titleWord.toUpperCase(), 'a title word typed in capitals'],
+      [`${pick.isbn_13.slice(0, 3)}-${pick.isbn_13.slice(3)}`, 'an ISBN typed with a hyphen (finding B5)'],
+      [String(pick.publication_year), 'a publication year (finding B5)'],
+      [`${surname} ${titleWord}`.toLowerCase(), 'words from two fields, author and title (finding B5)'],
+      [`  ${surname}  `, 'a name with extra spaces around it'],
     ]
     for (const [q, why] of bookSearches) {
-      const want = countMatches(books, q, F)
+      const api = await apiGet('/api/books' + qs({ q: q.trim(), page: 1, page_size: 25 }))
       const r = await search(q)
-      expect('books', `search by ${why} finds every matching record and no others`, want > 0 && r.rows === want, { query: q, expected: want, found: r.rows, foot: r.foot })
+      expect(B, `search by ${why} shows what the backend finds`, api.total > 0 && r.rows === api.items.length && (r.foot || '').endsWith(`of ${fmt(api.total)} ${api.total === 1 ? 'book' : 'books'}`), { query: q, backendTotal: api.total, rows: r.rows, foot: r.foot })
     }
+
+    // A new search starts again at page 1.
+    await search('')
+    await ev(`T.q('.pagination__next').click()`)
+    await settle()
+    await ev(`T.q('.pagination__next').click()`)
+    await settle()
+    const onPage3 = await ev(`return T.q('.pagination__status')?.textContent`)
+    const r3 = await search('the')
+    expect(B, 'a new search starts again at page 1', onPage3.startsWith('Page 3 of') && (r3.page === null || r3.page.startsWith('Page 1 of')), { before: onPage3, after: r3.page })
+
+    // Years before year 1 and unknown years (finding B4).
+    const earliest = await apiGet('/api/books' + qs({ sort: 'publication_year', order: 'asc', page_size: 1 }))
+    const e0 = earliest.items[0]
+    if (e0 && e0.publication_year < 0) {
+      await search(e0.title)
+      const shown = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(e0.title)}); return tr?tr.children[2].textContent.trim():null`)
+      expect(B, `a year before year 1 is shown as BCE (finding B4): "${e0.title}"`, shown === yearText(e0.publication_year), { backend: e0.publication_year, shown })
+      await shot('books-bce-year-1440')
+    } else {
+      rec(B, 'a year before year 1 is shown as BCE (finding B4)', 'ERROR', 'the backend has no book with a negative year to check with')
+    }
+    const lastAsc = await apiGet('/api/books' + qs({ sort: 'publication_year', order: 'asc', page_size: 1, page: earliest.total }))
+    const u0 = lastAsc.items[0]
+    if (u0 && u0.publication_year === null) {
+      await search(u0.title)
+      const shown = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(u0.title)}); return tr?tr.children[2].textContent.trim():null`)
+      expect(B, 'an unknown year is shown as "Unknown" (finding B4)', shown === 'Unknown', { title: u0.title, shown })
+    } else {
+      rec(B, 'an unknown year is shown as "Unknown" (finding B4)', 'ERROR', 'the backend has no book with an unknown year to check with')
+    }
+
     const z = await search(NO_MATCH)
-    expect('books', 'search with no match shows a clear message', countMatches(books, NO_MATCH, F) === 0 && z.rows === 0 && z.empty === 'No matching books' && z.msg.includes(NO_MATCH), z)
-    // How search should behave is decided with the backend (it may search on the server).
-    const hyphenated = `${first.isbn.slice(0, 3)}-${first.isbn.slice(3)}`
-    note('books', 'search for an ISBN typed with a hyphen: rows found', { query: hyphenated, rows: (await search(hyphenated)).rows }, 'backend')
-    const plainYear = (books.find((b) => /^\d+$/.test(b.year)) || {}).year
-    note('books', 'search for a publication year: rows found', plainYear ? { query: plainYear, rows: (await search(plainYear)).rows } : 'no record with a plain year in the current data', 'backend')
-    const twoFields = `${first.author} ${words(first.title)[0]}`.toLowerCase()
-    note('books', 'search with words from two fields (author and title): rows found', { query: twoFields, rows: (await search(twoFields)).rows }, 'backend')
+    expect(B, 'a search with no match shows a clear message and no paging', z.rows === 0 && z.empty === 'No matching books' && (z.msg || '').includes(NO_MATCH) && z.page === null, z)
     const cleared = await search('')
-    expect('books', 'clearing search restores all rows', cleared.rows === total)
+    expect(B, 'clearing the search shows the whole catalog again', cleared.rows === 25 && (cleared.foot || '').endsWith(`of ${fmt(first.total)} books`), cleared)
 
-    await ev(`T.btn('Empty state').click(); await T.tick()`)
-    const e = await ev(`return {empty:T.empty(),rows:T.rows(),banner:!!T.q('.notice--gold'),pressed:T.btn('Empty state').getAttribute('aria-pressed'),searchDisabled:T.q('.search__input').disabled}`)
-    expect('books', 'Empty state toggle shows "No books to show"', e.empty === 'No books to show' && e.rows === 0 && !e.banner && e.pressed === 'true', e)
-    await shot('books-empty-1440')
-    await ev(`T.set(T.q('.search__input'),${JSON.stringify(longestWord(second.title))}); await T.tick()`)
-    const emptyMsg = await ev(`return T.empty()`)
-    expect('books', 'empty state with a typed search still says "No books to show"', emptyMsg === 'No books to show', emptyMsg)
-    await ev(`T.set(T.q('.search__input'),''); T.btn('Sample data').click(); await T.tick()`)
+    // Loading and error states, simulated inside the test browser.
+    await withIntercept('/api/books*', 'hold', async () => {
+      await send('Page.navigate', { url: BASE + '/books' })
+      let seen = null
+      for (let i = 0; i < 40 && !seen; i++) {
+        await sleep(100)
+        try {
+          seen = await ev(`const l=T.q('main .loading'); return l?{role:l.getAttribute('role'),text:l.textContent.trim()}:null`)
+        } catch {
+          /* navigating */
+        }
+      }
+      expect(B, 'while the catalog is on its way, a loading message is shown and announced', !!seen && seen.role === 'status' && seen.text === 'Loading books…', seen)
+      await shot('books-loading-1440')
+    })
+    await settle()
+    await withIntercept('/api/books*', 'refused', async () => {
+      await goto('/books')
+      const err = await ev(`const e=T.q('.error-message'); return e?{role:e.getAttribute('role'),title:e.querySelector('.error-message__title')?.textContent,text:e.querySelector('.error-message__text')?.textContent,retry:!!T.btn('Try again'),rows:T.rows()}:null`)
+      expect(B, 'when the catalog cannot be loaded, an alert says so and offers "Try again"', !!err && err.role === 'alert' && err.title === 'Could not load the catalog' && /cannot reach/i.test(err.text) && err.retry && err.rows === 0, err)
+      await shot('books-error-1440')
+    })
+    await ev(`T.btn('Try again').click()`)
+    await settle()
+    expect(B, '"Try again" loads the catalog once the backend answers', (await ev(`return T.rows()`)) === 25)
 
+    // The Add book form: real field names, ready to save. Every request that
+    // would change data is answered inside the test browser.
+    const beforeB = await apiGet('/api/dashboard')
     await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
-    const a = await ev(`return {...T.panel(),focus:T.ae()}`)
-    expect('books', 'Add book opens an empty form', a.title === 'Add a book' && a.values.every((v) => v === ''), a)
-    expect('books', 'Add book submit is disabled with an explanation', a.submitDisabled === true && a.notice, a.submit)
-    expect('books', 'opening the form moves keyboard focus into it', await ev(`return T.q('.form-panel').contains(document.activeElement)`), a.focus)
+    const a = await ev(`return {...T.panel(),names:T.qa('.form-panel input').map(i=>i.name),labels:T.qa('.form-panel .field__label').map(l=>l.textContent),focus:T.ae()}`)
+    expect(B, 'Add book opens an empty form with the backend\'s fields: Title, Authors, ISBN, Publication year', a.title === 'Add a book' && a.values.every((v) => v === '') && a.labels.join() === 'Title,Authors,ISBN,Publication year', a)
+    expect(B, 'Add book is ready to save: submit switched on, no "not available yet" notice', a.submitDisabled === false && !a.notice, a.submit)
+    expect(B, 'opening the form moves keyboard focus into it', await ev(`return T.q('.form-panel').contains(document.activeElement)`), a.focus)
     await ev(`const i=T.q('#book-title'); i.focus(); T.set(i,'Test Title'); await T.tick()`)
-    expect('books', 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
+    expect(B, 'form fields accept typing', (await ev(`return T.q('#book-title').value`)) === 'Test Title')
     await key('Enter', 13, '\r')
-    const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows()}`)
-    expect('books', 'pressing Enter in the form saves nothing and stays put', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === total, afterEnter)
-    await key('Escape', 27)
-    const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
-    expect('books', 'Escape closes the form', afterEsc.open === false)
-    expect('books', 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
-    // Re-open if Escape closed it, so Cancel can be tested the same way as before.
-    if (!afterEsc.open) await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    await sleep(200)
+    const afterEnter = await ev(`return {path:location.pathname,panel:!!T.q('.form-panel'),rows:T.rows(),errors:T.qa('.form-panel .field__error').map(e=>e.id+': '+e.textContent),focus:document.activeElement?.id}`)
+    expect(B, 'pressing Enter with Authors missing sends nothing: Authors is named and focused, the form stays open', afterEnter.path === '/books' && afterEnter.panel && afterEnter.rows === 25 && afterEnter.errors.join('|') === 'book-authors-error: Enter at least one author.' && afterEnter.focus === 'book-authors', afterEnter)
+    await ev(`T.set(T.q('#book-authors'),'Sim Author'); T.set(T.q('#book-publication_year'),'19x9'); await T.tick(); T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const yr = await ev(`return {error:document.getElementById('book-publication_year-error')?.textContent||null,focus:document.activeElement?.id}`)
+    expect(B, 'a year that is not a whole number is named beside the field before anything is sent', yr.error === 'Enter a whole number, such as 1999, or -500 for 500 BCE.' && yr.focus === 'book-publication_year', yr)
+    await ev(`T.set(T.q('#book-publication_year'),'1999'); T.set(T.q('#book-isbn'),'978-0-00-000000-2'); await T.tick()`)
+    for (const [why, mode, response, check] of [
+      ['an ISBN already in use (409 isbn_taken) is shown beside the ISBN field, which receives focus', 'respond', { status: 409, body: { error: { code: 'isbn_taken', message: 'Simulated: another book already has this ISBN.', details: [] } } }, (r) => r.isbnError === 'Simulated: another book already has this ISBN.' && r.focus === 'book-isbn'],
+      ['a validation message (422) is shown beside the field it names', 'respond', { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'publication_year', message: 'Simulated: year 0 does not exist.' }] } } }, (r) => r.yearError === 'Simulated: year 0 does not exist.'],
+      ['a save that never reaches the server shows an alert and keeps everything typed', 'refused', null, (r) => /cannot reach/i.test(r.formError || '') && r.values.join('|') === 'Test Title|Sim Author|978-0-00-000000-2|1999'],
+    ]) {
+      await withIntercept('/api/books*', mode, async () => {
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(500)
+        const r = await ev(`return {isbnError:document.getElementById('book-isbn-error')?.textContent||null,yearError:document.getElementById('book-publication_year-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null,focus:document.activeElement?.id,open:!!T.q('.form-panel'),values:['title','authors','isbn','publication_year'].map(f=>document.getElementById('book-'+f).value)}`)
+        expect(B, `adding a book: ${why}; the form stays open`, r.open && check(r), r)
+      }, { method: 'POST', response })
+    }
+    await withIntercept('/api/books*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,fieldsDisabled:T.qa('.form-panel input').every(i=>i.disabled)}`)
+      expect(B, 'while a book is being saved the button says "Saving…", cannot be pressed twice, and the fields are locked', busy.text === 'Saving…' && busy.disabled && busy.fieldsDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(300)
     await ev(`T.btn('Cancel').click(); await T.tick()`)
     const closed = await ev(`return {panel:!!T.q('.form-panel'),focus:T.ae()}`)
-    expect('books', 'Cancel closes the form', closed.panel === false)
-    expect('books', 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
-
-    // Edit a row from the middle of the list, and compare the form with what that row shows.
-    const k = Math.min(3, total - 1)
-    await ev(`T.qa('.data-table tbody tr')[${k}].querySelector('button').click(); await T.tick()`)
-    const ed = await ev(`return T.panel()`)
-    const row = books[k]
-    // The year is compared only when the table shows it as a plain number (see finding B4).
-    const yearOk = !/^\d+$/.test(row.year) || ed.values[3] === row.year
-    expect('books', 'Edit pre-fills the form with that row', ed.title === 'Edit book' && ed.values[0] === row.title && ed.values[1] === row.author && ed.values[2] === row.isbn && yearOk, { form: ed.values, row })
-    // A year the table does not show as a plain number (for example a year before year 1).
-    const odd = books.findIndex((b) => !/^\d+$/.test(b.year))
-    if (odd >= 0) {
-      await ev(`T.qa('.data-table tbody tr')[${odd}].querySelector('button').click(); await T.tick()`)
-      note('books', 'a year the table does not show as a plain number: table vs edit form', { form: (await ev(`return T.panel().values[3]`)), table: books[odd].year }, 'backend')
-    } else {
-      note('books', 'a year the table does not show as a plain number: table vs edit form', 'no such record in the current data', 'backend')
-    }
+    expect(B, 'Cancel closes the form', closed.panel === false)
+    expect(B, 'closing with Cancel returns focus to the button that opened the form', /Add book/.test(closed.focus), closed.focus)
+    await ev(`T.btn('Add book').focus(); T.btn('Add book').click(); await T.tick()`)
+    await key('Escape', 27)
+    const afterEsc = await ev(`return {open:!!T.q('.form-panel'),focus:T.ae()}`)
+    expect(B, 'Escape closes the form', afterEsc.open === false)
+    expect(B, 'closing with Escape returns focus to the button that opened the form', /Add book/.test(afterEsc.focus), afterEsc.focus)
+    await ev(`T.btn('Add book').click(); await T.tick()`)
     await ev(`T.q('.icon-btn[aria-label="Close form"]').click(); await T.tick()`)
-    expect('books', 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
+    expect(B, 'X button closes the form', (await ev(`return !!T.q('.form-panel')`)) === false)
+    const afterB = await apiGet('/api/dashboard')
+    expect(B, 'none of the simulated saves reached the backend: its book count is unchanged', afterB.books.titles === beforeB.books.titles, { before: beforeB.books, after: afterB.books })
 
-    const del = await ev(`const b=T.qa('.data-table tbody tr')[0].querySelectorAll('button')[1]; b.click(); await T.tick(); return {rows:T.rows(),aria:b.getAttribute('aria-disabled'),title:b.title,text:b.textContent.trim(),native:b.disabled}`)
-    expect('books', 'Delete is disabled and does nothing', del.rows === total && del.aria === 'true' && del.title.length > 0, del)
-
-    // Is the form visible when Edit is clicked far down the page?
-    for (const [w, h] of [[1280, 700], [1440, 800], [1920, 800]]) {
-      await vp(w, h)
-      await goto('/books')
-      await ev(`window.scrollTo(0,99999); await T.tick(); const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click(); await T.tick(250)`)
-      const v = await ev(`const p=T.panel(); const t=T.q('.table-wrap'); return {scrollY:Math.round(window.scrollY),panelTopInView:p.topInView,panelAnyInView:p.inView,sideBySide:T.q('.form-panel').getBoundingClientRect().left>t.getBoundingClientRect().right-5,tableHScroll:t.scrollWidth>t.clientWidth,pageOverflow:T.overflow()}`)
-      rec('books', `Edit clicked on last row while scrolled down @${w}x${h}: form visible?`, v.panelAnyInView ? 'PASS' : 'FAIL', v)
-      if (w === 1280) await shot('books-edit-lastrow-1280')
-      if (w === 1920) await shot('books-panel-1920')
-    }
-    // Same question on the other pages and on a phone: is the form's top
-    // visible, and clear of the sticky top bar?
+    // Is a form visible when it is opened while the page is scrolled down?
     for (const [w, h, path, how, label] of [
-      [1280, 700, '/books', `const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click()`, 'Books: Edit last row'],
+      [1280, 700, '/books', `T.btn('Add book').click()`, 'Books: Add book'],
+      [1920, 800, '/books', `T.btn('Add book').click()`, 'Books: Add book'],
       [1280, 700, '/members', `const c=T.qa('.member-card'); c[c.length-1].querySelector('.member-card__actions button').click()`, 'Members: Edit last card'],
       [1280, 700, '/loans', `T.btn('New checkout').click()`, 'Loans: New checkout'],
-      [375, 667, '/books', `const rows=T.qa('.data-table tbody tr'); rows[rows.length-1].querySelector('button').click()`, 'Books: Edit last row'],
+      [375, 667, '/books', `T.btn('Add book').click()`, 'Books: Add book'],
       [375, 667, '/members', `const c=T.qa('.member-card'); c[c.length-1].querySelector('.member-card__actions button').click()`, 'Members: Edit last card'],
     ]) {
       await vp(w, h)
       await goto(path)
       await ev(`window.scrollTo(0,99999); await T.tick(); ${how}; await T.tick(250)`)
       const v = await ev(`const p=T.q('.form-panel').getBoundingClientRect(); const bar=T.q('.topbar').getBoundingClientRect().bottom; return {panelTop:Math.round(p.top),topbarBottom:Math.round(bar),viewport:window.innerHeight,focusInPanel:T.q('.form-panel').contains(document.activeElement),pageOverflow:T.overflow()}`)
-      expect('books', `${label} while scrolled down @${w}x${h}: form top is visible below the top bar and focused`, v.panelTop >= v.topbarBottom && v.panelTop < v.viewport - 100 && v.focusInPanel && v.pageOverflow <= 0, v)
-      if (w === 375 && path === '/books') await shot('books-edit-lastrow-375')
+      expect(B, `${label} while scrolled down @${w}x${h}: form top is visible below the top bar and focused`, v.panelTop >= v.topbarBottom && v.panelTop < v.viewport - 100 && v.focusInPanel && v.pageOverflow <= 0, v)
+      if (w === 1920) await shot('books-panel-1920')
+      if (w === 375 && path === '/books') await shot('books-form-375')
     }
     await vp(1440, 900)
   })
 
   // ------------------------------------------------------------ MEMBERS
   await section('members', async () => {
+    const M = 'members'
+    await vp(1440, 900)
     await goto('/members')
-    const members = await ev(`return T.qa('.member-card').map(c=>({name:c.querySelector('.member-card__name').textContent,email:c.querySelector('.member-card__email').textContent,status:(c.querySelector('.badge')?.textContent||'').trim()}))`)
-    const total = members.length
-    activeMembers = members.filter((m) => /^active$/i.test(m.status)).length
-    expect('members', 'directory shows its member cards with the sample-data notice', total > 0 && (await ev(`return !!T.q('.notice--gold')`)), `${total} cards`)
-    const MF = ['name', 'email']
-    const m1 = members[Math.min(1, total - 1)]
-    const mLate = members[Math.max(0, total - 2)]
-    const mLast = members[total - 1]
+    const api = await apiGet('/api/members' + qs({ page: 1, page_size: 24 }))
+    const cards = await ev(`return T.qa('.member-card').map(c=>({name:c.querySelector('.member-card__name').textContent,email:c.querySelector('.member-card__email').textContent,status:(c.querySelector('.badge')?.textContent||'').trim(),loans:[...c.querySelectorAll('.member-card__meta div')].find(d=>d.querySelector('dt').textContent==='Active loans')?.querySelector('dd').textContent.trim()}))`)
+    const total = cards.length
+    const wantCards = api.items.map((m) => ({ name: m.full_name, email: m.email, status: m.status === 'active' ? 'Active' : m.status === 'suspended' ? 'Suspended' : m.status, loans: `${m.active_loans}${m.overdue_loans > 0 ? ` (${m.overdue_loans} overdue)` : ''}` }))
+    expect(M, 'the directory shows the backend\'s members, in the backend\'s order, with name, email, status, and loans', total > 0 && JSON.stringify(cards) === JSON.stringify(wantCards), total ? { cards: total, firstCard: cards[0], firstFromBackend: wantCards[0] } : 'no cards')
+    const m0 = await ev(`return {foot:T.foot(),banner:!!T.q('.notice--gold'),toggle:!!T.q('.segmented'),inactive:/\\bInactive\\b/.test(document.querySelector('main').innerText)}`)
+    expect(M, 'the count under the cards gives the backend\'s total, and no sample data is left', m0.foot === `Showing 1–${api.items.length} of ${fmt(api.total)} members` && !m0.banner && !m0.toggle, m0)
+    expect(M, 'member status uses the backend\'s words: "Suspended", never "Inactive"', !m0.inactive && cards.every((c) => ['Active', 'Suspended'].includes(c.status)), cards.map((c) => c.status).join(', '))
+
+    const pickM = api.items[Math.min(1, api.items.length - 1)]
+    const lateM = api.items[Math.max(0, api.items.length - 2)]
     const memberSearches = [
-      [words(m1.name)[0].toLowerCase(), 'a first name'],
-      [words(mLate.name).pop().toUpperCase(), 'a surname typed in capitals'],
-      [members[0].email.split('@')[1], 'an email domain'],
-      [mLast.email.split('@')[0] + '@', 'the first part of an email address'],
+      [pickM.first_name.toLowerCase(), 'a first name'],
+      [lateM.last_name.toUpperCase(), 'a surname typed in capitals'],
+      [api.items[0].email.split('@')[1], 'an email domain'],
+      [api.items[api.items.length - 1].email.split('@')[0] + '@', 'the first part of an email address'],
     ]
     for (const [q, why] of memberSearches) {
-      const want = countMatches(members, q, MF)
+      const want = await apiGet('/api/members' + qs({ q, page: 1, page_size: 24 }))
       const r = await search(q)
-      expect('members', `search by ${why} finds every matching member and no others`, want > 0 && r.cards === want, { query: q, expected: want, found: r.cards, foot: r.foot })
+      expect(M, `search by ${why} shows what the backend finds`, want.total > 0 && r.cards === want.items.length, { query: q, backendTotal: want.total, cards: r.cards })
     }
     const z = await search(NO_MATCH)
-    expect('members', 'search with no match shows a clear message', countMatches(members, NO_MATCH, MF) === 0 && z.cards === 0 && z.empty === 'No matching members', z)
+    expect(M, 'a search with no match shows a clear message', z.cards === 0 && z.empty === 'No matching members', z)
     await search('')
-    await ev(`T.btn('Empty state').click(); await T.tick()`)
-    expect('members', 'Empty state toggle shows "No members to show"', (await ev(`return T.empty()`)) === 'No members to show')
-    await ev(`T.btn('Sample data').click(); await T.tick()`)
 
-    await ev(`T.btn('Add member').click(); await T.tick()`)
-    const a = await ev(`return T.panel()`)
-    expect('members', 'Add member opens an empty, disabled form', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled && a.notice, a)
+    // Stage 3B, without changing data: every request that would change a
+    // member is answered inside the test browser, and the backend's counts
+    // are compared before and after.
+    const beforeM = await apiGet('/api/dashboard')
+    const memberFields = () => `['first_name','last_name','email','phone'].map(f=>document.getElementById('member-'+f)?.value)`
+    await ev(`T.btn('Add member').focus(); T.btn('Add member').click(); await T.tick()`)
+    const a = await ev(`return {...T.panel(),labels:T.qa('.form-panel .field__label').map(l=>l.textContent)}`)
+    expect(M, 'Add member opens an empty form with first name, last name, email, and phone, ready to save', a.title === 'Add a member' && a.values.every((v) => v === '') && a.submitDisabled === false && !a.notice && a.labels.join() === 'First name,Last name,Email,Phone', a)
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const req = await ev(`return {errors:T.qa('.form-panel .field__error').map(e=>e.id+': '+e.textContent),focus:document.activeElement?.id,invalid:T.qa('.form-panel [aria-invalid=true]').map(i=>i.name)}`)
+    expect(M, 'saving an empty form names each required field beside it, marks it invalid, and focuses the first; nothing is sent', req.errors.join('|') === 'member-first_name-error: Enter a first name.|member-last_name-error: Enter a last name.|member-email-error: Enter an email address.' && req.focus === 'member-first_name' && req.invalid.join() === 'first_name,last_name,email', req)
+    await ev(`T.set(T.q('#member-first_name'),'Sim'); T.set(T.q('#member-last_name'),'Ulated'); T.set(T.q('#member-email'),'sim.ulated@example.edu'); await T.tick()`)
+    for (const [why, mode, response, check] of [
+      ['an email already in use (409 email_taken) is shown beside the email field', 'respond', { status: 409, body: { error: { code: 'email_taken', message: 'Simulated: another member already uses this email.', details: [] } } }, (r) => r.emailError === 'Simulated: another member already uses this email.' && r.focus === 'member-email'],
+      ['a validation message (422) is shown beside the field it names', 'respond', { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'last_name', message: 'Simulated: too long.' }] } } }, (r) => r.lastError === 'Simulated: too long.'],
+      ['a save that never reaches the server shows an alert and keeps everything typed', 'refused', null, (r) => /cannot reach/i.test(r.formError || '') && r.values.join('|') === 'Sim|Ulated|sim.ulated@example.edu|'],
+    ]) {
+      await withIntercept('/api/members*', mode, async () => {
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(500)
+        const r = await ev(`return {emailError:document.getElementById('member-email-error')?.textContent||null,lastError:document.getElementById('member-last_name-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null,focus:document.activeElement?.id,open:!!T.q('.form-panel'),values:${memberFields()}}`)
+        expect(M, `adding a member: ${why}; the form stays open`, r.open && check(r), r)
+      }, { method: 'POST', response })
+    }
+    await withIntercept('/api/members*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,fieldsDisabled:T.qa('.form-panel input').every(i=>i.disabled)}`)
+      expect(M, 'while a member is being saved the button says "Saving…", cannot be pressed twice, and the fields are locked', busy.text === 'Saving…' && busy.disabled && busy.fieldsDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(300)
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
+
     await ev(`T.qa('.member-card')[${Math.min(1, total - 1)}].querySelector('.member-card__actions button').click(); await T.tick()`)
     const ed = await ev(`return T.panel()`)
-    expect('members', 'Edit pre-fills name and email', ed.title === 'Edit member' && ed.values[0] === m1.name && ed.values[1] === m1.email, { form: ed.values, card: m1 })
+    expect(M, 'Edit pre-fills the form with that member\'s values from the backend', ed.title === 'Edit member' && JSON.stringify(ed.values) === JSON.stringify([pickM.first_name, pickM.last_name, pickM.email, pickM.phone ?? '']), { form: ed.values, backend: [pickM.first_name, pickM.last_name, pickM.email, pickM.phone] })
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const same = await ev(`return {formError:T.q('.form-panel .form-error')?.textContent||null,open:!!T.q('.form-panel')}`)
+    expect(M, 'saving an edit with nothing changed says so and sends nothing', same.open && same.formError === 'Nothing has changed.', same)
     await ev(`T.btn('Cancel').click(); await T.tick()`)
-    const rm = await ev(`const b=T.qa('.member-card')[0].querySelectorAll('.member-card__actions button')[1]; b.click(); await T.tick(); return {cards:T.qa('.member-card').length,aria:b.getAttribute('aria-disabled')}`)
-    expect('members', 'Remove is disabled and does nothing', rm.cards === total && rm.aria === 'true', rm)
+
+    // Suspend: asks first. Cancel sends nothing.
+    const activeCard = api.items.findIndex((m) => m.status === 'active')
+    await ev(`T.qa('.member-card')[${activeCard}].querySelector('[aria-label^="Suspend: "]').click(); await T.tick(200)`)
+    const sus = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),focus:document.activeElement?.textContent.trim()}`)
+    expect(M, 'Suspend asks first, names the member, and says what suspension means; focus starts on Cancel', sus.open && sus.title === `Suspend ${api.items[activeCard].full_name}?` && /cannot be able|not be able to borrow/.test(sus.message) && sus.buttons.join() === 'Cancel,Suspend' && sus.focus === 'Cancel', sus)
+    await withIntercept('/api/members/*', 'refused', async () => {
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      await sleep(500)
+      const r = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,error:d.querySelector('.confirm-dialog__error')?.textContent||null}`)
+      expect(M, 'if the suspension never reaches the server, the confirmation stays open and says so', r.open && /cannot reach/i.test(r.error || ''), r)
+    }, { method: 'PATCH' })
+    await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+
+    // Remove: the backend is asked whether the member can be deleted (a read).
+    const withHistory = api.items.findIndex((m) => m.active_loans > 0)
+    if (withHistory >= 0) {
+      await ev(`T.qa('.member-card')[${withHistory}].querySelector('[aria-label^="Remove: "]').click()`)
+      await sleep(500)
+      const h = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const m = api.items[withHistory]
+      expect(M, `removing a member who has borrowed books (${m.full_name}) is not offered: the reason is given, with "Suspend instead"`, h.open && h.title === `${m.full_name} cannot be removed` && /borrowed books before/.test(h.message) && h.buttons.join() === (m.status === 'active' ? 'Cancel,Suspend instead' : 'Close'), h)
+      await shot('members-remove-history-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+    } else {
+      rec(M, 'removing a member who has borrowed books is not offered', 'ERROR', 'no member with loans in the current data')
+    }
+    const afterM = await apiGet('/api/dashboard')
+    expect(M, 'none of these checks changed the backend: its member and loan counts are unchanged', JSON.stringify(afterM.members) === JSON.stringify(beforeM.members) && JSON.stringify(afterM.loans) === JSON.stringify(beforeM.loans), { before: beforeM.members, after: afterM.members })
 
     // Real mouse hover on the email
     const box = await ev(`const r=T.q('.member-card__email-wrap').getBoundingClientRect(); return {x:r.left+20,y:r.top+r.height/2}`)
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y })
     await sleep(350)
     const tip = await ev(`const t=T.q('.member-card__email-tip'); const cs=getComputedStyle(t); const r=t.getBoundingClientRect(); return {visibility:cs.visibility,opacity:cs.opacity,text:t.textContent,insideViewport:r.right<=window.innerWidth&&r.left>=0}`)
-    expect('members', 'email tooltip appears on real mouse hover', tip.visibility === 'visible' && tip.text === members[0].email, tip)
+    expect(M, 'email tooltip appears on real mouse hover', tip.visibility === 'visible' && tip.text === cards[0].email, tip)
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 })
+    await shot('members-real-1440')
     for (const w of [1440, 1280, 1024, 375]) {
       await vp(w, 900)
       await sleep(200)
-      note('members', `emails cut off with "..." at ${w}px`, `${await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`)} of ${total}`, 'device')
+      note(M, `emails cut off with "..." at ${w}px`, `${await ev(`return T.qa('.member-card__email').filter(e=>e.scrollWidth>e.clientWidth).length`)} of ${total}`, 'device')
     }
+    // Nothing inside a card may stick out of it (found December 6, stage 4:
+    // three actions did not fit a 260px card).
+    const spill = []
+    for (const w of [1920, 1440, 1280, 1024, 375, 320]) {
+      await vp(w, 900)
+      await sleep(200)
+      const out = await ev(`return T.qa('.member-card').flatMap(c=>{const r=c.getBoundingClientRect(); return [...c.querySelectorAll('button,.badge,.member-card__name')].filter(e=>{const b=e.getBoundingClientRect(); return b.left<r.left-0.5||b.right>r.right+0.5}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,24))})`)
+      if (out.length) spill.push(`${w}px: ${out.join('; ')}`)
+    }
+    expect(M, 'at every width from 320 to 1920 pixels, every button, badge, and name stays inside its member card', spill.length === 0, spill.join(' | ') || 'none outside')
     await vp(1440, 900)
-    note('members', 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`), 'human')
+    note(M, 'keyboard Tab stops on the page (links, buttons, inputs, emails)', await ev(`return {total:T.qa('a[href],button,input,select,[tabindex="0"]').length,emailStops:T.qa('.member-card__email-wrap[tabindex="0"]').length,emailRole:T.q('.member-card__email-wrap').getAttribute('role')}`), 'human')
   })
 
   // ------------------------------------------------------------ LOANS
   await section('loans', async () => {
+    const L = 'loans'
+    await vp(1440, 900)
     await goto('/loans')
+    const TABS = ['all', 'active', 'overdue', 'returned']
+    const LABELS = { on_loan: 'On loan', due_soon: 'Due soon', overdue: 'Overdue', returned: 'Returned' }
+    const ALLOWED = { all: Object.values(LABELS), active: ['On loan', 'Due soon', 'Overdue'], overdue: ['Overdue'], returned: ['Returned'] }
     const tabs = async () => ev(`return T.qa('.tabs__tab').map(t=>({label:t.childNodes[0].textContent.trim(),count:+t.querySelector('.tabs__count').textContent,pressed:t.getAttribute('aria-pressed')}))`)
-    const readLoans = `T.qa('.data-table tbody tr').map(tr=>({book:tr.querySelector('.cell-primary__title').textContent,member:tr.querySelector('.cell-primary__sub').textContent,due:tr.children[2].textContent.trim(),status:tr.children[4].textContent.trim()}))`
-    const loans = await ev(`return ${readLoans}`)
-    const total = loans.length
-    const LF = ['book', 'member']
+    const readRows = `T.qa('.data-table tbody tr').map(tr=>({book:tr.querySelector('.cell-primary__title').textContent,member:tr.querySelector('.cell-primary__sub').textContent,due:tr.children[2].textContent.trim(),status:tr.children[4].textContent.trim()}))`
+    const all = await apiGet('/api/loans' + qs({ status: 'all', page: 1, page_size: 25 }))
     const t0 = await tabs()
-    // Tab order is part of the interface, not the data: All, Checked out, Overdue, Returned.
-    expect('loans', 'the four filter tabs each show a count, and none is larger than the All count', t0.length === 4 && t0.map((t) => t.label).join() === 'All,Checked out,Overdue,Returned' && t0.every((t) => Number.isInteger(t.count) && t.count >= 0 && t.count <= t0[0].count), t0)
-    expect('loans', 'the table shows one row for every loan counted on the All tab', total > 0 && total === t0[0].count, { rows: total, allTab: t0[0].count })
-    for (const [i, label] of [[1, 'Checked out'], [2, 'Overdue'], [3, 'Returned'], [0, 'All']]) {
-      await ev(`T.qa('.tabs__tab')[${i}].click(); await T.tick()`)
-      const r = await ev(`return {rows:T.rows(),pressed:T.qa('.tabs__tab').map(t=>t.getAttribute('aria-pressed')).join(),statuses:[...new Set(T.qa('.data-table tbody tr td:nth-child(5)').map(td=>td.textContent))].join('/')}`)
-      expect('loans', `filter ${label} shows as many rows as the count on its tab`, r.rows === t0[i].count && r.pressed.split(',')[i] === 'true', { ...r, tabCount: t0[i].count })
+    expect(L, 'the four tabs are All, Checked out, Overdue, Returned, and their counts are the backend\'s counts', t0.map((t) => t.label).join() === 'All,Checked out,Overdue,Returned' && t0.map((t) => t.count).join() === TABS.map((k) => all.counts[k]).join(), { shown: t0.map((t) => t.count).join(), backend: TABS.map((k) => all.counts[k]).join() })
+    const rows0 = await ev(`return ${readRows}`)
+    const wantRows = all.items.map((l) => ({ book: l.book.title, member: l.member.full_name, status: LABELS[l.status] }))
+    expect(L, 'the table shows the backend\'s loans, in the backend\'s order, with book, member, and status', rows0.length > 0 && JSON.stringify(rows0.map(({ book, member, status }) => ({ book, member, status }))) === JSON.stringify(wantRows), { rows: rows0.length, first: rows0[0], firstFromBackend: wantRows[0] })
+    const od = await ev(`return T.qa('.data-table tbody tr').filter(tr=>tr.querySelector('.text-danger')).map(tr=>tr.children[2].textContent.trim())`)
+    const wantOd = all.items.filter((l) => l.status === 'overdue')
+    expect(L, 'every overdue loan has its due date highlighted, with the backend\'s count of days overdue', od.length === wantOd.length && wantOd.every((l, i) => od[i] && od[i].includes(`${l.days_overdue} ${l.days_overdue === 1 ? 'day' : 'days'} overdue`)), { highlighted: od, backend: wantOd.map((l) => l.days_overdue) })
+    await shot('loans-real-1440')
+
+    for (const [i, key] of TABS.entries()) {
+      await ev(`T.qa('.tabs__tab')[${i}].click()`)
+      await settle()
+      const want = await apiGet('/api/loans' + qs({ status: key, page: 1, page_size: 25 }))
+      const r = await ev(`return {rows:T.rows(),pressed:T.qa('.tabs__tab').map(t=>t.getAttribute('aria-pressed')).join(),statuses:[...new Set(T.qa('.data-table tbody tr td:nth-child(5)').map(td=>td.textContent))]}`)
+      expect(L, `tab ${t0[i].label} shows the backend's loans for status "${key}", and only matching statuses`, r.rows === want.items.length && r.pressed.split(',')[i] === 'true' && r.statuses.every((s) => ALLOWED[key].includes(s)), { ...r, backendRows: want.items.length })
     }
-    const l1 = loans[Math.min(1, total - 1)]
+
+    // The searches below are compared with the backend's answer for all statuses.
+    await ev(`T.qa('.tabs__tab')[0].click()`)
+    await settle()
+    const firstLoan = all.items[0]
     const loanSearches = [
-      [loans[0].book.toLowerCase(), 'a book title'],
-      [words(loans[0].member)[0].toLowerCase(), "a member's first name"],
-      [words(l1.member)[0].toUpperCase(), 'a first name typed in capitals'],
+      [firstLoan.book.title.toLowerCase(), 'a book title'],
+      [firstLoan.member.full_name.split(' ')[0].toLowerCase(), "a member's first name"],
+      [all.items[Math.min(1, all.items.length - 1)].member.full_name.split(' ')[0].toUpperCase(), 'a first name typed in capitals'],
     ]
     for (const [q, why] of loanSearches) {
-      const want = countMatches(loans, q, LF)
+      const want = await apiGet('/api/loans' + qs({ status: 'all', q, page: 1, page_size: 25 }))
       const r = await search(q)
-      expect('loans', `search by ${why} finds every matching loan and no others`, want > 0 && r.rows === want, { query: q, expected: want, found: r.rows, foot: r.foot })
+      const counts = await ev(`return T.qa('.tabs__count').map(c=>+c.textContent).join()`)
+      expect(L, `search by ${why} shows what the backend finds`, want.total > 0 && r.rows === want.items.length, { query: q, backendTotal: want.total, rows: r.rows })
+      expect(L, `the tab counts follow the search for ${why} (finding B6)`, counts === TABS.map((k) => want.counts[k]).join(), { query: q, shown: counts, backend: TABS.map((k) => want.counts[k]).join() })
     }
-    // A search and a filter that have no loan in common. Look for a member
-    // who has loans, but none under one of the tabs.
+    // A search and a tab that have no loan in common.
     await search('')
     let pick = null
-    for (const i of [2, 3, 1]) {
-      await ev(`T.qa('.tabs__tab')[${i}].click(); await T.tick()`)
-      const inTab = await ev(`return ${readLoans}`)
-      const candidate = loans.map((l) => words(l.member)[0].toLowerCase()).find((q) => countMatches(inTab, q, LF) === 0)
-      if (candidate) { pick = { tab: i, query: candidate }; break }
+    for (const l of all.items) {
+      const q = l.member.full_name.split(' ')[0].toLowerCase()
+      const c = (await apiGet('/api/loans' + qs({ q, page_size: 1 }))).counts
+      const emptyTab = [3, 2, 1].find((i) => c[TABS[i]] === 0)
+      if (c.all > 0 && emptyTab !== undefined) { pick = { q, tab: emptyTab }; break }
     }
-    if (!pick) pick = { tab: 2, query: NO_MATCH }
-    await search(pick.query)
-    await ev(`T.qa('.tabs__tab')[${pick.tab}].click(); await T.tick()`)
-    const combo = await ev(`return {rows:T.rows(),empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join()}`)
-    expect('loans', 'search + filter with no match shows a clear message', combo.rows === 0 && combo.empty === 'No matching loans', { ...combo, ...pick, tabLabel: t0[pick.tab].label })
-    note('loans', 'tab counts while a search is typed', { query: pick.query, loansMatchingTheSearch: countMatches(loans, pick.query, LF), countsShown: combo.counts }, 'backend')
-    await ev(`T.qa('.tabs__tab')[0].click(); await T.tick()`)
-    note('loans', 'search for a due date as the table displays it: rows found', { query: loans[0].due, rows: (await search(loans[0].due)).rows }, 'backend')
+    if (pick) {
+      await search(pick.q)
+      await ev(`T.qa('.tabs__tab')[${pick.tab}].click()`)
+      await settle()
+      const combo = await ev(`return {rows:T.rows(),empty:T.empty()}`)
+      expect(L, 'a search and a tab with no loan in common show a clear message', combo.rows === 0 && combo.empty === 'No matching loans', { ...combo, ...pick })
+      await ev(`T.qa('.tabs__tab')[0].click()`)
+      await settle()
+    } else {
+      rec(L, 'a search and a tab with no loan in common show a clear message', 'ERROR', 'no search in the current data leaves a tab empty')
+    }
+    // Dates are not searchable, by the backend's design (finding B5). The page must give the backend's answer.
+    const dateText = rows0[0].due.replace(/,\s*\d+ days? overdue$/, '')
+    const dateApi = await apiGet('/api/loans' + qs({ status: 'all', q: dateText, page_size: 25 }))
+    const dr = await search(dateText)
+    expect(L, 'searching for a due date as the table shows it gives the backend\'s answer (dates are not searchable, by design; finding B5)', dr.rows === dateApi.items.length, { query: dateText, backendTotal: dateApi.total, rows: dr.rows })
     await search('')
 
-    const act = await ev(`const bs=T.qa('.data-table tbody .btn[aria-disabled=true]'); if(bs[0]) bs[0].click(); await T.tick(); return {disabledActions:bs.length,rows:T.rows(),returnedDashes:T.qa('.data-table tbody td.cell-actions .text-muted').length,overdueRed:T.qa('.data-table .text-danger').length}`)
-    expect('loans', 'every loan has either a switched-off Mark returned action or a dash, and clicking the action does nothing', act.disabledActions > 0 && act.disabledActions + act.returnedDashes === total && act.rows === total && act.returnedDashes === t0[3].count, { ...act, returnedTab: t0[3].count })
-    expect('loans', 'every overdue loan has its due date highlighted', act.overdueRed === t0[2].count, { highlighted: act.overdueRed, overdueTab: t0[2].count })
+    // Mark returned: a real button now, behind a confirmation. Cancel changes nothing.
+    const act = await ev(`return {buttons:T.qa('.data-table tbody button').filter(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).map(b=>b.getAttribute('aria-label')),switchedOff:T.qa('.data-table tbody [aria-disabled=true]').length,dashes:T.qa('.data-table tbody td.cell-actions .text-muted').length}`)
+    const unreturned = all.items.filter((l) => l.status !== 'returned')
+    expect(L, 'every unreturned loan has a working "Mark returned" button named for its book and member; every returned loan a dash', act.buttons.length === unreturned.length && act.switchedOff === 0 && act.dashes === all.items.length - unreturned.length && unreturned.every((l, i) => act.buttons[i] === `Mark returned: ${l.book.title}, ${l.member.full_name}`), act)
+    const before = await apiGet('/api/dashboard')
+    await ev(`T.qa('.data-table tbody button').find(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).click(); await T.tick(200)`)
+    const dlg = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,message:d.querySelector('.confirm-dialog__message')?.textContent||'',focus:document.activeElement?.textContent.trim(),confirm:d.querySelectorAll('button')[1].textContent.trim()}`)
+    const u0 = unreturned[0]
+    expect(L, 'Mark returned asks for confirmation first, naming the book and member; focus starts on Cancel', dlg.open && dlg.title === 'Mark this loan returned?' && dlg.message.includes(u0.book.title) && dlg.message.includes(u0.member.full_name) && dlg.focus === 'Cancel' && dlg.confirm === 'Mark returned', dlg)
+    await shot('loans-return-confirm-1440')
+    await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+    const afterCancel = await apiGet('/api/dashboard')
+    const stillOpen = await ev(`return T.q('dialog.confirm-dialog').open`)
+    expect(L, 'Cancel closes the confirmation and nothing is sent: the backend\'s loan counts are unchanged', !stillOpen && JSON.stringify(afterCancel.loans) === JSON.stringify(before.loans), { open: stillOpen, before: before.loans, after: afterCancel.loans })
 
+    // Return refused or unreachable (answered inside the test browser; nothing reaches the backend).
+    for (const [mode, response, why, wantText] of [
+      ['respond', { status: 409, body: { error: { code: 'loan_already_returned', message: 'Simulated: this loan was already returned.', details: [] } } }, 'the backend refuses (already returned)', 'Simulated: this loan was already returned.'],
+      ['refused', null, 'the backend cannot be reached', 'Cannot reach the library server'],
+    ]) {
+      await withIntercept('/api/loans/*', mode, async () => {
+        await ev(`T.qa('.data-table tbody button').find(b=>/^Mark returned: /.test(b.getAttribute('aria-label')||'')).click(); await T.tick(150); T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+        let r = null
+        for (let i = 0; i < 30; i++) {
+          await sleep(100)
+          r = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,error:d.querySelector('.confirm-dialog__error')?.textContent||null,role:d.querySelector('.confirm-dialog__error')?.getAttribute('role')||null}`)
+          if (r.error) break
+        }
+        expect(L, `returning when ${why}: the confirmation stays open and shows the message as an alert`, r.open && r.role === 'alert' && (r.error || '').includes(wantText), r)
+        if (mode === 'respond') await shot('loans-return-refused-simulated-1440')
+      }, { method: 'POST', response })
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+      await settle()
+    }
+
+    // New checkout: book and member are chosen by searching the backend.
     await ev(`T.btn('New checkout').click(); await T.tick()`)
-    const c = await ev(`return {...T.panel(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1,dateType:T.q('#loan-due').type,dateMin:T.q('#loan-due').min}`)
-    expect('loans', 'New checkout opens a disabled form', c.title === 'New checkout' && c.submitDisabled && c.notice, c)
-    // Compared with what the Books and Members pages showed earlier in this run.
-    expect('loans', 'checkout lists only the books shown as available and the members shown as active', availableBooks !== null && activeMembers !== null && c.bookOptions === availableBooks && c.memberOptions === activeMembers, { bookOptions: c.bookOptions, availableOnBooksPage: availableBooks, memberOptions: c.memberOptions, activeOnMembersPage: activeMembers })
-    note('loans', 'due date field: earliest allowed date set?', c.dateMin || '(none; past dates can be picked)', 'backend')
-    const firstOption = await ev(`const s=T.q('#loan-book'); const v=s.options[1]?.value; if(v!==undefined) T.set(s,v); await T.tick(); return {wanted:v,value:s.value}`)
-    expect('loans', 'checkout dropdown accepts a selection', firstOption.wanted !== undefined && firstOption.value === firstOption.wanted, firstOption)
-    await ev(`T.btn('Empty state').click(); await T.tick()`)
-    const em = await ev(`return {empty:T.empty(),counts:T.qa('.tabs__count').map(c=>c.textContent).join(),bookOptions:T.q('#loan-book').options.length-1,memberOptions:T.q('#loan-member').options.length-1}`)
-    expect('loans', 'Empty state shows "No loans to show" and zero counts', em.empty === 'No loans to show' && em.counts === '0,0,0,0', em)
-    note('loans', 'checkout form in empty state: options in book / member dropdowns', `${em.bookOptions} / ${em.memberOptions}`, 'backend')
-    await shot('loans-empty-panel-1440')
+    const c = await ev(`return {...T.panel(),dateInputs:T.qa('.form-panel input[type=date]').length,dueRule:T.q('#loan-due-rule')?.textContent||null,names:T.qa('.form-panel [name]').map(i=>i.name)}`)
+    const asOf = all.as_of
+    const dueDate = new Date(Date.UTC(+asOf.slice(0, 4), +asOf.slice(5, 7) - 1, +asOf.slice(8, 10) + 14))
+    const dueText = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(dueDate)
+    expect(L, 'New checkout opens a working form: submit switched on, no "not available yet" notice', c.title === 'New checkout' && c.submitDisabled === false && !c.notice, c)
+    expect(L, `the checkout form has no due-date field; it shows the date the server will set, ${dueText} (finding B8)`, c.dateInputs === 0 && (c.dueRule || '').startsWith(`${dueText}: 14 days after checkout`), { dateInputs: c.dateInputs, dueRule: c.dueRule })
+
+    await ev(`T.q('.form-panel button[type=submit]').click(); await T.tick(250)`)
+    const empty = await ev(`return {errors:T.qa('.form-panel .field__error').map(e=>e.textContent),focus:document.activeElement?.id||'',open:!!T.q('.form-panel')}`)
+    const afterEmpty = await apiGet('/api/dashboard')
+    expect(L, 'submitting with nothing chosen says what is missing beside each field, focuses the first, and sends nothing', empty.open && empty.errors.join('|') === 'Choose a book.|Choose a member.' && empty.focus === 'loan-book' && afterEmpty.loans.all === before.loans.all, empty)
+
+    const pickerOptions = (id) => `[...document.getElementById('${id}').closest('.picker').querySelectorAll('.picker__option')].map(o=>o.querySelector('.picker__title').textContent)`
+    const memberApi = await apiGet('/api/members' + qs({ status: 'active', page_size: 10 }))
+    await sleep(500)
+    const members0 = await ev(`return ${pickerOptions('loan-member')}`)
+    const suspended = (await apiGet('/api/members' + qs({ status: 'suspended', page_size: 100 }))).items.map((m) => m.full_name)
+    expect(L, 'the member choice lists the backend\'s active members, and no suspended member', members0.join('|') === memberApi.items.map((m) => m.full_name).join('|') && !members0.some((n) => suspended.includes(n)), { listed: members0, suspended })
+
+    const bookQ = longestWord((await apiGet('/api/books' + qs({ available: true, page_size: 1 }))).items[0].title)
+    await ev(`T.set(T.q('#loan-book'),${JSON.stringify(bookQ)})`)
+    await sleep(700)
+    const bookApi = await apiGet('/api/books' + qs({ q: bookQ, available: true, page_size: 10 }))
+    const books0 = await ev(`return {titles:${pickerOptions('loan-book')},status:document.getElementById('loan-book').closest('.picker').querySelector('.picker__status').textContent}`)
+    expect(L, 'the book choice searches the backend\'s available books: at most ten matches and a count', books0.titles.join('|') === bookApi.items.map((b) => b.title).join('|') && books0.titles.length <= 10 && books0.status.startsWith(fmt(bookApi.total)), { query: bookQ, ...books0, backendTotal: bookApi.total })
+    await ev(`document.getElementById('loan-book').closest('.picker').querySelector('.picker__option').click(); await T.tick(150)`)
+    await ev(`document.getElementById('loan-member').closest('.picker').querySelector('.picker__option').click(); await T.tick(150)`)
+    const chosen = await ev(`return {book:T.q('input[name=book_id]').value,member:T.q('input[name=member_id]').value,changes:T.qa('.form-panel .picker__selected button').map(b=>b.textContent.trim()),errors:T.qa('.form-panel .field__error').length}`)
+    expect(L, 'choosing a book and a member shows each choice with a "Change" button and clears the messages', chosen.book === String(bookApi.items[0].book_id) && chosen.member === String(memberApi.items[0].member_id) && chosen.changes.join() === 'Change,Change' && chosen.errors === 0, chosen)
+    await shot('loans-checkout-chosen-1440')
+
+    // Submitting, answered inside the test browser so that nothing is saved.
+    await withIntercept('/api/loans*', 'hold', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(300)
+      const busy = await ev(`const b=T.q('.form-panel button[type=submit]'); return {text:b.textContent.trim(),disabled:b.disabled,cancelDisabled:T.btn('Cancel').disabled}`)
+      expect(L, 'while the checkout is on its way the button says "Checking out…" and cannot be pressed twice', busy.text === 'Checking out…' && busy.disabled && busy.cancelDisabled, busy)
+    }, { method: 'POST' })
+    await sleep(400)
+    const net = await ev(`return {error:T.q('.form-panel .form-error')?.textContent||null,role:T.q('.form-panel .form-error')?.getAttribute('role')||null,open:!!T.q('.form-panel'),book:T.q('input[name=book_id]')?.value,member:T.q('input[name=member_id]')?.value,submit:T.q('.form-panel button[type=submit]').textContent.trim()}`)
+    expect(L, 'if the checkout never reaches the server: an alert says so, the form stays open, and both choices are kept', net.open && net.role === 'alert' && /cannot reach/i.test(net.error || '') && net.book === chosen.book && net.member === chosen.member && net.submit === 'Check out book', net)
+    await withIntercept('/api/loans*', 'respond', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(500)
+      const r = await ev(`return {error:T.q('.form-panel .form-error')?.textContent||null,open:!!T.q('.form-panel')}`)
+      expect(L, 'a refusal from the backend is shown in the backend\'s own words, with the form still open', r.open && r.error === 'Simulated: no copy of this book is available right now.', r)
+    }, { method: 'POST', response: { status: 409, body: { error: { code: 'no_copy_available', message: 'Simulated: no copy of this book is available right now.', details: [] } } } })
+    await withIntercept('/api/loans*', 'respond', async () => {
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await sleep(500)
+      const r = await ev(`return {bookError:document.getElementById('loan-book-error')?.textContent||null,formError:T.q('.form-panel .form-error')?.textContent||null}`)
+      expect(L, 'a validation message from the backend (422) is placed beside the field it names', r.bookError === 'Simulated: this book cannot be lent.' && !r.formError, r)
+    }, { method: 'POST', response: { status: 422, body: { error: { code: 'validation_error', message: 'The request has 1 invalid field.', details: [{ location: 'body', field: 'book_id', message: 'Simulated: this book cannot be lent.' }] } } } })
+    const afterSim = await apiGet('/api/dashboard')
+    expect(L, 'none of the simulated checkouts reached the backend: its loan counts are unchanged', JSON.stringify(afterSim.loans) === JSON.stringify(before.loans) && afterSim.books.available_copies === before.books.available_copies, { before: before.loans, after: afterSim.loans })
+    await ev(`T.btn('Cancel').click(); await T.tick()`)
+    await shot('loans-checkout-1440')
   })
+
+  // ------------------------------------------------------------ WRITES (only with --write)
+  // Real checkouts and returns against the local development database.
+  // Every write goes to the backend on this computer (checked before the run
+  // starts). The loans are made for one clearly named test member, created
+  // once and reused. A loan can never be deleted, so each run leaves exactly
+  // one returned loan behind; the run prints and saves its id.
+  if (WRITE) {
+    await section('writes', async () => {
+      const W = 'writes'
+      const post = async (path, body) => {
+        const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const dash = () => apiGet('/api/dashboard')
+
+      // The test member: found by its email, or created once.
+      let tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      if (!tester) {
+        const created = await post('/api/members', TEST_MEMBER)
+        writeLog.push({ what: 'member created (test fixture)', status: created.status, member_id: created.body?.member_id, email: TEST_MEMBER.email })
+        tester = created.body
+      }
+      // A run that stopped half way can leave the test member with a loan
+      // still out. It is returned first (through the backend), and logged.
+      if (tester) {
+        const leftover = (await apiGet('/api/loans' + qs({ member_id: tester.member_id, status: 'active', page_size: 25 }))).items
+        for (const l of leftover) {
+          const r = await post(`/api/loans/${l.loan_id}/return`)
+          writeLog.push({ what: 'loan left out by an interrupted earlier run, returned before starting', loan_id: l.loan_id, status: r.status, returned_on: r.body?.returned_on })
+        }
+        if (leftover.length) tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      }
+      expect(W, `the test member "${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}" (${TEST_MEMBER.email}) exists, is active, and has no unreturned loans`, !!tester && tester.status === 'active' && tester.active_loans === 0, tester)
+      // The book: the available imported book with the highest id, so the run
+      // does not touch the demonstration loans.
+      const book = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 100 }))).items.find((b) => b.source === 'csv')
+      const before = await dash()
+
+      // 1. A successful checkout through the interface.
+      await vp(1440, 900)
+      await goto('/loans')
+      await ev(`T.btn('New checkout').focus(); T.btn('New checkout').click(); await T.tick()`)
+      await ev(`T.set(T.q('#loan-book'),${JSON.stringify(book.title)})`)
+      await sleep(800)
+      await ev(`const o=[...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__title').textContent===${JSON.stringify(book.title)}); o.click(); await T.tick(150)`)
+      await ev(`T.set(T.q('#loan-member'),${JSON.stringify(TEST_MEMBER.email)})`)
+      await sleep(800)
+      await ev(`const o=[...document.getElementById('loan-member').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__detail').textContent.startsWith(${JSON.stringify(TEST_MEMBER.email)})); o.click(); await T.tick(150)`)
+      await shot('write-checkout-filled-1440')
+      const t0 = Date.now()
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      let ok = null
+      for (let i = 0; i < 50 && !ok; i++) {
+        await sleep(100)
+        ok = await ev(`const n=T.q('.notice--success'); return !T.q('.form-panel') && n ? {text:n.textContent.trim(),role:n.getAttribute('role'),focus:document.activeElement?.textContent.trim()} : null`)
+      }
+      const ms = Date.now() - t0
+      const mine = (await apiGet('/api/loans' + qs({ member_id: tester.member_id, status: 'active', page_size: 25 }))).items.find((l) => l.book.book_id === book.book_id)
+      if (mine) writeLog.push({ what: 'loan created by checkout (permanent record)', loan_id: mine.loan_id, book_id: book.book_id, book: book.title, member_id: tester.member_id, checked_out_on: mine.checked_out_on, due_on: mine.due_on })
+      const after1 = await dash()
+      const due = new Date(Date.UTC(+before.as_of.slice(0, 4), +before.as_of.slice(5, 7) - 1, +before.as_of.slice(8, 10) + 14)).toISOString().slice(0, 10)
+      expect(W, 'checkout through the interface: the form closes, a confirmation names the book, the member, and the due date, and focus returns to "New checkout"', !!ok && ok.role === 'status' && ok.text.includes(book.title) && ok.text.includes(`${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}`) && /Due /.test(ok.text) && ok.focus === 'New checkout', { ...ok, ms })
+      expect(W, 'the backend recorded the loan: checked out today, due in 14 days (the server\'s dates, finding B8)', !!mine && mine.checked_out_on === before.as_of && mine.due_on === due && mine.status === 'on_loan', mine)
+      expect(W, 'the backend\'s counts moved by exactly one loan and one copy', after1.loans.all === before.loans.all + 1 && after1.loans.active === before.loans.active + 1 && after1.books.available_copies === before.books.available_copies - 1, { before: { loans: before.loans, copies: before.books.available_copies }, after: { loans: after1.loans, copies: after1.books.available_copies } })
+      await shot('write-checkout-success-1440')
+      const row = await search(TEST_MEMBER.first_name)
+      // Earlier runs may have lent the same book to the same member; the new loan is the one still out.
+      const rowInfo = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}&&tr.querySelector('button')); return tr?{status:tr.children[4].textContent.trim(),action:tr.querySelector('button')?.getAttribute('aria-label')||null}:null`)
+      expect(W, 'the new loan appears in the list as "On loan", with a "Mark returned" button', !!rowInfo && rowInfo.status === 'On loan' && /^Mark returned: /.test(rowInfo.action || ''), { ...rowInfo, rows: row.rows })
+      await goto('/books')
+      await search(book.title)
+      const shelf = await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}); return tr?tr.children[3].textContent.trim():null`)
+      expect(W, 'the Books page shows the copy as lent', shelf === (book.total_copies - 1 > 0 ? `${book.available_copies - 1} of ${book.total_copies} available` : 'All on loan'), shelf)
+
+      // 2. A refusal through the interface: a member already at the limit.
+      const atLimit = (await apiGet('/api/members' + qs({ status: 'active', page_size: 100 }))).items.find((m) => m.active_loans >= 5 && m.member_id !== tester.member_id)
+      const other = (await apiGet('/api/books' + qs({ available: true, sort: 'book_id', order: 'desc', page_size: 100 }))).items.find((b) => b.book_id !== book.book_id && b.source === 'csv')
+      if (atLimit && other) {
+        await goto('/loans')
+        await ev(`T.btn('New checkout').click(); await T.tick()`)
+        await ev(`T.set(T.q('#loan-book'),${JSON.stringify(other.title)})`)
+        await sleep(800)
+        await ev(`[...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__title').textContent===${JSON.stringify(other.title)}).click(); await T.tick(150)`)
+        await ev(`T.set(T.q('#loan-member'),${JSON.stringify(atLimit.email)})`)
+        await sleep(800)
+        await ev(`[...document.getElementById('loan-member').closest('.picker').querySelectorAll('.picker__option')].find(o=>o.querySelector('.picker__detail').textContent.startsWith(${JSON.stringify(atLimit.email)})).click(); await T.tick(150)`)
+        // The browser logs a 409 answer as a failed resource; this one is expected.
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(800)
+        simulatingOutage = false
+        const refused = await ev(`return {open:!!T.q('.form-panel'),error:T.q('.form-panel .form-error')?.textContent||null,book:T.q('input[name=book_id]')?.value,member:T.q('input[name=member_id]')?.value}`)
+        const direct = await post('/api/loans', { book_id: other.book_id, member_id: atLimit.member_id })
+        expect(W, `a member who already has 5 loans (${atLimit.full_name}) is refused in the backend's own words, and the form keeps both choices`, refused.open && refused.error === direct.body?.error?.message && direct.status === 409 && direct.body.error.code === 'loan_limit_reached' && refused.book === String(other.book_id) && refused.member === String(atLimit.member_id), { refused, backend: direct.body?.error })
+        await shot('write-checkout-refused-limit-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      } else {
+        rec(W, 'a member at the 5-loan limit is refused in the backend\'s own words', 'ERROR', 'no active member has 5 loans in the current data')
+      }
+      const after2 = await dash()
+      expect(W, 'the refusal saved nothing: the backend\'s loan counts did not move', JSON.stringify(after2.loans) === JSON.stringify(after1.loans), { before: after1.loans, after: after2.loans })
+
+      // 3. The rules the interface prevents, confirmed at the backend (each request is refused; nothing is saved).
+      const unavailable = (await apiGet('/api/books' + qs({ available: false, page_size: 5 }))).items[0]
+      const suspendedM = (await apiGet('/api/members' + qs({ status: 'suspended', page_size: 1 }))).items[0]
+      const rules = [
+        ['the same member borrowing the same book twice', { book_id: book.book_id, member_id: tester.member_id }, 409, 'already_borrowing_book'],
+        ['a book with no copy on the shelf', unavailable && { book_id: unavailable.book_id, member_id: tester.member_id }, 409, 'no_copy_available'],
+        ['a suspended member', suspendedM && other && { book_id: other.book_id, member_id: suspendedM.member_id }, 409, 'member_not_active'],
+        ['a book that does not exist', { book_id: 2147483647, member_id: tester.member_id }, 404, 'not_found'],
+        ['a checkout that sends its own due date', { book_id: other?.book_id, member_id: tester.member_id, due_on: '2026-01-01' }, 422, 'validation_error'],
+      ]
+      for (const [why, body, status, code] of rules) {
+        if (!body || body.book_id === undefined) { rec(W, `the backend refuses ${why}`, 'ERROR', 'no suitable record in the current data'); continue }
+        const r = await post('/api/loans', body)
+        expect(W, `the backend refuses ${why} (${status} ${code}), and the interface does not offer it`, r.status === status && r.body?.error?.code === code, { status: r.status, error: r.body?.error })
+      }
+      await goto('/loans')
+      await ev(`T.btn('New checkout').click(); await T.tick()`)
+      await ev(`T.set(T.q('#loan-book'),${JSON.stringify(book.title)})`)
+      await sleep(800)
+      const lentListed = await ev(`return [...document.getElementById('loan-book').closest('.picker').querySelectorAll('.picker__option .picker__title')].some(t=>t.textContent===${JSON.stringify(book.title)})`)
+      expect(W, 'a book whose only copy is lent is no longer offered in the checkout form', lentListed === false || book.total_copies > 1, { offered: lentListed })
+      await ev(`T.btn('Cancel').click(); await T.tick()`)
+      const after3 = await dash()
+      expect(W, 'none of the refused requests saved anything', JSON.stringify(after3.loans) === JSON.stringify(after1.loans) && after3.books.available_copies === after1.books.available_copies, { before: after1.loans, after: after3.loans })
+
+      // 4. The return, through the interface.
+      await goto('/loans')
+      await search(TEST_MEMBER.first_name)
+      await ev(`const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}&&tr.querySelector('button')); tr.querySelector('button').click(); await T.tick(200)`)
+      await shot('write-return-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      let back = null
+      for (let i = 0; i < 50 && !back; i++) {
+        await sleep(100)
+        back = await ev(`const n=T.q('.notice--success'); return !T.q('dialog.confirm-dialog').open && n && /^Returned/.test(n.textContent.trim()) ? {text:n.textContent.trim(),focusOnNotice:document.activeElement===n} : null`)
+      }
+      await settle()
+      const rowAfter = await ev(`const trs=T.qa('.data-table tbody tr').filter(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(book.title)}); return {rows:trs.length,allReturned:trs.every(tr=>tr.children[4].textContent.trim()==='Returned'&&tr.children[5].textContent.trim()==='—'),status:trs.length?'Returned':null}`)
+      const returned = mine ? await apiGet(`/api/loans/${mine.loan_id}`) : null
+      if (returned) writeLog.push({ what: 'loan returned', loan_id: returned.loan_id, returned_on: returned.returned_on })
+      expect(W, 'return through the interface: the confirmation closes, a message says what was returned, and focus moves to it', !!back && back.text.includes(book.title) && back.focusOnNotice, back)
+      expect(W, 'the backend recorded the return today, and the row now says "Returned" with no action', !!returned && returned.returned_on === before.as_of && returned.status === 'returned' && rowAfter?.rows > 0 && rowAfter.allReturned, { backend: returned && { status: returned.status, returned_on: returned.returned_on }, row: rowAfter })
+      await shot('write-return-success-1440')
+      const after4 = await dash()
+      expect(W, 'after the return the shelf and the active loans are back where they started; the run leaves one returned loan in the history', after4.loans.active === before.loans.active && after4.books.available_copies === before.books.available_copies && after4.loans.all === before.loans.all + 1 && after4.loans.returned === before.loans.returned + 1, { before: { loans: before.loans, copies: before.books.available_copies }, after: { loans: after4.loans, copies: after4.books.available_copies } })
+      if (mine) {
+        const again = await post(`/api/loans/${mine.loan_id}/return`)
+        expect(W, 'the backend refuses to return the same loan twice (409 loan_already_returned)', again.status === 409 && again.body?.error?.code === 'loan_already_returned', { status: again.status, error: again.body?.error })
+      }
+      const notFound = await post('/api/loans/2147483647/return')
+      expect(W, 'the backend answers 404 for a loan that does not exist', notFound.status === 404 && notFound.body?.error?.code === 'not_found', { status: notFound.status, error: notFound.body?.error })
+    })
+  }
+
+  // ------------------------------------------------------------ MEMBER WRITES (only with --write, isolated database)
+  if (WRITE) {
+    await section('member-writes', async () => {
+      const W = 'member-writes'
+      const send2 = async (method, path, body) => {
+        const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const findByEmail = async (email) => (await apiGet('/api/members' + qs({ q: email, page_size: 5 }))).items.find((m) => m.email === email.toLowerCase())
+      const cardButton = (label) => `T.qa('.member-card button').find(b=>(b.getAttribute('aria-label')||'')===${JSON.stringify(label)})`
+      const waitNotice = async (re) => {
+        for (let i = 0; i < 50; i++) {
+          await sleep(100)
+          const n = await ev(`const n=T.q('.notice--success'); return n?{text:n.textContent.trim(),focus:document.activeElement===n}:null`)
+          if (n && re.test(n.text)) return n
+        }
+        return null
+      }
+      const stamp = new Date().toISOString().replace(/\D/g, '').slice(4, 14)
+      const NEW = { first_name: 'UI Check', last_name: `Member ${stamp}`, email: `ui-check.member-${stamp}@example.edu`, phone: '615-555-0100' }
+      const fullName = `${NEW.first_name} ${NEW.last_name}`
+      const before = await apiGet('/api/dashboard')
+
+      // 1. Add, through the interface.
+      await vp(1440, 900)
+      await goto('/members')
+      await ev(`T.btn('Add member').focus(); T.btn('Add member').click(); await T.tick()`)
+      await ev(`T.set(T.q('#member-first_name'),${JSON.stringify(NEW.first_name)}); T.set(T.q('#member-last_name'),${JSON.stringify(NEW.last_name)}); T.set(T.q('#member-email'),${JSON.stringify(NEW.email.toUpperCase())}); T.set(T.q('#member-phone'),${JSON.stringify(NEW.phone)}); await T.tick()`)
+      await shot('write-member-add-filled-1440')
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const added = await waitNotice(/^Added /)
+      const created = await findByEmail(NEW.email)
+      if (created) writeLog.push({ what: 'member created through the interface', member_id: created.member_id, email: created.email })
+      expect(W, 'adding a member through the interface: the form closes and a message names the new member', !!added && added.text === `Added ${fullName} to the directory.` && !(await ev(`return !!T.q('.form-panel')`)), added)
+      expect(W, 'the backend stored the member: active, joined today, email in lower case, phone kept', !!created && created.status === 'active' && created.member_since === before.as_of && created.email === NEW.email && created.phone === NEW.phone && created.first_name === NEW.first_name, created)
+      await shot('write-member-added-1440')
+
+      // 2. Refusals through the interface: an email already in use, and an address that is not one.
+      const totalBefore = (await apiGet('/api/dashboard')).members.total
+      for (const [why, email, wantCode] of [
+        ['an email already in use, typed in capitals', NEW.email.toUpperCase(), 'email_taken'],
+        ['an address that is not an email address', 'not-an-email', 'validation_error'],
+      ]) {
+        await ev(`T.btn('Add member').click(); await T.tick()`)
+        await ev(`T.set(T.q('#member-first_name'),'UI Check'); T.set(T.q('#member-last_name'),'Refused'); T.set(T.q('#member-email'),${JSON.stringify(email)}); await T.tick()`)
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(700)
+        simulatingOutage = false
+        const r = await ev(`return {open:!!T.q('.form-panel'),emailError:document.getElementById('member-email-error')?.textContent||null,focus:document.activeElement?.id}`)
+        const direct = await send2('POST', '/api/members', { first_name: 'UI Check', last_name: 'Refused', email })
+        const wantMsg = direct.body?.error?.code === 'validation_error' ? direct.body.error.details.find((d) => d.field === 'email')?.message : direct.body?.error?.message
+        expect(W, `adding a member with ${why} is refused (${wantCode}); the backend's message is shown beside the email field`, r.open && direct.body?.error?.code === wantCode && r.emailError === wantMsg && r.focus === 'member-email', { page: r, backend: direct.body?.error })
+        if (wantCode === 'email_taken') await shot('write-member-email-taken-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      }
+      expect(W, 'the refused members were not saved', (await apiGet('/api/dashboard')).members.total === totalBefore)
+
+      // 3. Edit, through the interface: a new surname, the phone removed.
+      await search(NEW.email)
+      await ev(`${cardButton(`Edit: ${fullName}`)}.click(); await T.tick()`)
+      const newLast = `${NEW.last_name} Edited`
+      await ev(`T.set(T.q('#member-last_name'),${JSON.stringify(newLast)}); T.set(T.q('#member-phone'),''); await T.tick()`)
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const saved = await waitNotice(/^Saved the changes/)
+      const edited = await findByEmail(NEW.email)
+      expect(W, 'editing through the interface: the backend has the new surname and no phone, and a message says the changes were saved', !!saved && edited?.last_name === newLast && edited?.phone === null && edited?.first_name === NEW.first_name, { message: saved?.text, backend: edited && { last_name: edited.last_name, phone: edited.phone } })
+      const editedName = `${NEW.first_name} ${newLast}`
+
+      // 4. Suspend and reactivate, through the interface.
+      await settle()
+      await ev(`${cardButton(`Suspend: ${editedName}`)}.click(); await T.tick(200)`)
+      await shot('write-member-suspend-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const suspendedMsg = await waitNotice(/^Suspended /)
+      await settle()
+      const afterSuspend = await findByEmail(NEW.email)
+      const badge = await ev(`const c=T.qa('.member-card').find(c=>c.querySelector('.member-card__name').textContent===${JSON.stringify(editedName)}); return c?{badge:c.querySelector('.badge').textContent,button:c.querySelectorAll('.member-card__actions button')[1].textContent.trim()}:null`)
+      expect(W, 'suspending through the interface: the backend says suspended, the card says "Suspended", and its button now offers "Reactivate"', !!suspendedMsg && afterSuspend?.status === 'suspended' && badge?.badge === 'Suspended' && badge?.button === 'Reactivate', { message: suspendedMsg?.text, backend: afterSuspend?.status, card: badge })
+      await shot('write-member-suspended-1440')
+      const refusedLoan = await send2('POST', '/api/loans', { book_id: (await apiGet('/api/books' + qs({ available: true, page_size: 1 }))).items[0].book_id, member_id: created.member_id })
+      expect(W, 'a suspended member cannot borrow: the backend refuses the checkout (409 member_not_active)', refusedLoan.status === 409 && refusedLoan.body?.error?.code === 'member_not_active', refusedLoan.body?.error)
+      await ev(`${cardButton(`Reactivate: ${editedName}`)}.click()`)
+      const reactivated = await waitNotice(/^Reactivated /)
+      expect(W, 'reactivating through the interface: the backend says active again', !!reactivated && (await findByEmail(NEW.email))?.status === 'active', reactivated?.text)
+
+      // 5. Remove a member who never borrowed, through the interface.
+      await settle()
+      await ev(`${cardButton(`Remove: ${editedName}`)}.click()`)
+      await sleep(600)
+      const rmDlg = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),danger:!!d.querySelector('.btn--danger')}`)
+      expect(W, 'removing a member who never borrowed asks first, in red, and says it cannot be undone', rmDlg.title === `Remove ${editedName}?` && rmDlg.buttons.join() === 'Cancel,Remove' && rmDlg.danger, rmDlg)
+      await shot('write-member-remove-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const removed = await waitNotice(/^Removed /)
+      const gone = await send2('GET', `/api/members/${created.member_id}`)
+      if (gone.status === 404) writeLog.push({ what: 'member removed through the interface', member_id: created.member_id })
+      expect(W, 'removing through the interface: the backend no longer has the member, and focus moves to the message', !!removed && removed.focus && gone.status === 404 && (await apiGet('/api/dashboard')).members.total === before.members.total, { message: removed?.text, focus: removed?.focus, backendStatus: gone.status })
+
+      // 6. A member with a loan history cannot be removed: suspend instead, then reactivate.
+      const tester = await findByEmail(TEST_MEMBER.email)
+      const testerName = `${TEST_MEMBER.first_name} ${TEST_MEMBER.last_name}`
+      await search(TEST_MEMBER.email)
+      await ev(`${cardButton(`Remove: ${testerName}`)}.click()`)
+      await sleep(600)
+      const hist = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const direct = await send2('DELETE', `/api/members/${tester.member_id}`)
+      expect(W, 'a member with a loan history is not offered for removal; the backend refuses it too (409 member_has_loan_history)', hist.title === `${testerName} cannot be removed` && hist.buttons.join() === 'Cancel,Suspend instead' && direct.status === 409 && direct.body?.error?.code === 'member_has_loan_history', { dialog: hist, backend: direct.body?.error })
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const instead = await waitNotice(/^Suspended /)
+      expect(W, '"Suspend instead" suspends the member', !!instead && (await findByEmail(TEST_MEMBER.email))?.status === 'suspended', instead?.text)
+      await settle()
+      await ev(`${cardButton(`Reactivate: ${testerName}`)}.click()`)
+      await waitNotice(/^Reactivated /)
+      expect(W, 'the test member is reactivated for later runs', (await findByEmail(TEST_MEMBER.email))?.status === 'active')
+      const after = await apiGet('/api/dashboard')
+      expect(W, 'at the end, the member counts are back where this part started', JSON.stringify(after.members) === JSON.stringify(before.members), { before: before.members, after: after.members })
+    })
+  }
+
+  // ------------------------------------------------------------ BOOK WRITES (only with --write, isolated database)
+  if (WRITE) {
+    await section('book-writes', async () => {
+      const W = 'book-writes'
+      const send2 = async (method, path, body) => {
+        const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+        const text = await r.text()
+        return { status: r.status, body: text ? JSON.parse(text) : null }
+      }
+      const waitNotice = async (re) => {
+        for (let i = 0; i < 50; i++) {
+          await sleep(100)
+          const n = await ev(`const n=T.q('.notice--success'); return n?{text:n.textContent.trim(),focus:document.activeElement===n}:null`)
+          if (n && re.test(n.text)) return n
+        }
+        return null
+      }
+      const rowButtons = (title) => `(()=>{const tr=T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(title)}); return tr?{actions:tr.children[4].textContent.trim(),year:tr.children[2].textContent.trim(),isbn:tr.children[1].textContent.trim(),buttons:[...tr.querySelectorAll('button')].map(b=>b.getAttribute('aria-label'))}:null})()`
+      const clickRow = (title, label) => `T.qa('.data-table tbody tr').find(tr=>tr.querySelector('.cell-primary__title').textContent===${JSON.stringify(title)}).querySelector('[aria-label=${JSON.stringify(label + ': ' + title).replace(/"/g, '\\"')}]').click()`
+      const fill = (v) => `T.set(T.q('#book-title'),${JSON.stringify(v.title)}); T.set(T.q('#book-authors'),${JSON.stringify(v.authors)}); T.set(T.q('#book-isbn'),${JSON.stringify(v.isbn ?? '')}); T.set(T.q('#book-publication_year'),${JSON.stringify(v.year ?? '')}); await T.tick()`
+      const byTitle = async (title) => (await apiGet('/api/books' + qs({ q: title, page_size: 10 }))).items.find((b) => b.title === title)
+      // A valid ISBN-13 (979-8 prefix) that no book has yet.
+      const makeIsbn = async () => {
+        for (let n = 0; n < 20; n++) {
+          const body = '9798' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0')
+          const sum = [...body].reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0)
+          const isbn = body + ((10 - (sum % 10)) % 10)
+          if ((await apiGet('/api/books' + qs({ q: isbn, page_size: 1 }))).total === 0) return isbn
+        }
+        throw new Error('could not find an unused ISBN')
+      }
+      const stamp = new Date().toISOString().replace(/\D/g, '').slice(4, 14)
+      const isbn = await makeIsbn()
+      const BOOK = { title: `UI Check Book ${stamp}`, authors: 'UI Check Author', isbn: `${isbn.slice(0, 3)}-${isbn.slice(3, 4)}-${isbn.slice(4, 9)}-${isbn.slice(9, 12)}-${isbn.slice(12)}`, year: '1999' }
+      const before = await apiGet('/api/dashboard')
+
+      // 1. Add, through the interface.
+      await vp(1440, 900)
+      await goto('/books')
+      await ev(`T.btn('Add book').click(); await T.tick()`)
+      await ev(fill(BOOK))
+      await shot('write-book-add-filled-1440')
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      const added = await waitNotice(/^Added /)
+      const created = await byTitle(BOOK.title)
+      const detail = created ? await apiGet(`/api/books/${created.book_id}`) : null
+      if (created) writeLog.push({ what: 'book created through the interface', book_id: created.book_id, title: created.title })
+      expect(W, 'adding a book through the interface: the form closes and a message gives the new book\'s number', !!added && !!created && added.text.startsWith(`Added “${BOOK.title}” to the catalog as book ${created.book_id.toLocaleString('en-US')}`), added)
+      expect(W, 'the backend stored it as a library book (number from 1,000,000) with one copy, the ISBN cleaned of hyphens, and the year', !!detail && detail.source === 'manual' && detail.book_id >= 1000000 && detail.total_copies === 1 && detail.isbn_13 === isbn && detail.publication_year === 1999 && detail.deletable === true && detail.editable_fields.join() === 'title,authors,isbn,publication_year', detail && { source: detail.source, book_id: detail.book_id, isbn_13: detail.isbn_13, year: detail.publication_year, deletable: detail.deletable, editable_fields: detail.editable_fields })
+      await ev(`T.qa('.notice--success .link-button')[0]?.click()`)
+      await settle()
+      const row = await ev(`return ${rowButtons(BOOK.title)}`)
+      const indicator = await ev(`return T.q('.backend-status__detail')?.textContent.trim()||null`)
+      const titlesNow = (await apiGet('/api/dashboard')).books.titles
+      expect(W, 'the book count in the connection indicator is updated at once after the book is added', indicator === `· ${titlesNow.toLocaleString('en-US')} books`, { indicator, backend: titlesNow })
+      expect(W, '"Show this book" finds it, and its row offers Edit and Delete instead of "Read-only"', !!row && row.buttons.join() === `Edit: ${BOOK.title},Delete: ${BOOK.title}` && row.actions !== 'Read-only', row)
+      await shot('write-book-added-1440')
+
+      // 2. Refusals through the interface (nothing is saved).
+      const imported = (await apiGet('/api/books' + qs({ sort: 'book_id', order: 'asc', page_size: 1 }))).items[0]
+      for (const [why, v, field, wantCode] of [
+        ['an ISBN another book already has (typed with hyphens)', { title: 'UI Check Refused', authors: 'UI Check Author', isbn: `${imported.isbn_13.slice(0, 3)}-${imported.isbn_13.slice(3)}` }, 'isbn', 'isbn_taken'],
+        ['an ISBN that is not valid', { title: 'UI Check Refused', authors: 'UI Check Author', isbn: '12345' }, 'isbn', 'validation_error'],
+        ['the year 0, which does not exist', { title: 'UI Check Refused', authors: 'UI Check Author', year: '0' }, 'publication_year', 'validation_error'],
+      ]) {
+        await ev(`T.btn('Add book').click(); await T.tick()`)
+        await ev(fill(v))
+        simulatingOutage = true
+        await ev(`T.q('.form-panel button[type=submit]').click()`)
+        await sleep(700)
+        simulatingOutage = false
+        const r = await ev(`return {open:!!T.q('.form-panel'),error:document.getElementById('book-${field}-error')?.textContent||null,focus:document.activeElement?.id}`)
+        const payload = { title: v.title, authors: v.authors, ...(v.isbn ? { isbn: v.isbn } : {}), ...(v.year ? { publication_year: Number(v.year) } : {}) }
+        const direct = await send2('POST', '/api/books', payload)
+        const wantMsg = direct.body?.error?.code === 'validation_error' ? direct.body.error.details.find((d) => d.field === field)?.message : direct.body?.error?.message
+        expect(W, `adding a book with ${why} is refused (${wantCode}); the backend's message is shown beside the field`, r.open && direct.body?.error?.code === wantCode && r.error === wantMsg && r.focus === `book-${field}`, { page: r, backend: direct.body?.error })
+        if (wantCode === 'isbn_taken') await shot('write-book-isbn-taken-1440')
+        await ev(`T.btn('Cancel').click(); await T.tick()`)
+      }
+      expect(W, 'the refused books were not saved', (await apiGet('/api/dashboard')).books.titles === before.books.titles + 1)
+
+      // 3. Edit, through the interface, while it has never been lent: everything can change.
+      const newTitle = `${BOOK.title} Edited`
+      await search(BOOK.title)
+      await ev(`${clickRow(BOOK.title, 'Edit')}`)
+      await sleep(600)
+      const form1 = await ev(`return {title:T.q('.form-panel .panel__title')?.textContent,readonly:T.qa('.form-panel input[readonly]').map(i=>i.name),values:['title','authors','isbn','publication_year'].map(f=>document.getElementById('book-'+f).value)}`)
+      expect(W, 'Edit asks the backend what may change: for a book never lent, every field is open, pre-filled with the backend\'s values', form1.title === 'Edit book' && form1.readonly.length === 0 && form1.values.join('|') === `${BOOK.title}|${BOOK.authors}|${isbn}|1999`, form1)
+      await ev(`T.set(T.q('#book-title'),${JSON.stringify(newTitle)}); T.set(T.q('#book-publication_year'),'-450'); await T.tick(); T.q('.form-panel button[type=submit]').click()`)
+      const saved = await waitNotice(/^Saved the changes/)
+      const edited = await apiGet(`/api/books/${created.book_id}`)
+      await search(newTitle)
+      const row2 = await ev(`return ${rowButtons(newTitle)}`)
+      expect(W, 'editing through the interface: the backend has the new title and year, and the row shows "450 BCE"', !!saved && edited.title === newTitle && edited.publication_year === -450 && row2?.year === '450 BCE', { message: saved?.text, backend: { title: edited.title, year: edited.publication_year }, row: row2 })
+
+      // 4. Once lent, only the year can change, and the book cannot be deleted.
+      const tester = (await apiGet('/api/members' + qs({ q: TEST_MEMBER.email, page_size: 5 }))).items.find((m) => m.email === TEST_MEMBER.email)
+      const loan = await send2('POST', '/api/loans', { book_id: created.book_id, member_id: tester.member_id })
+      if (loan.status === 201) writeLog.push({ what: 'loan created to give the test book a loan history (permanent record)', loan_id: loan.body.loan_id, book_id: created.book_id, member_id: tester.member_id })
+      const returned = loan.status === 201 ? await send2('POST', `/api/loans/${loan.body.loan_id}/return`) : null
+      if (returned?.status === 200) writeLog.push({ what: 'loan returned', loan_id: loan.body.loan_id })
+      expect(W, 'the test book was lent once and returned (through the backend), so it now has a loan history', loan.status === 201 && returned?.status === 200, { checkout: loan.status, return: returned?.status })
+      await search(newTitle)
+      await ev(`${clickRow(newTitle, 'Edit')}`)
+      await sleep(600)
+      const form2 = await ev(`return {readonly:T.qa('.form-panel input[readonly]').map(i=>i.name),note:T.q('#book-locked-note')?.textContent.trim()||null}`)
+      expect(W, 'for a lent book the form locks title, authors, and ISBN, leaves the year open, and says why', form2.readonly.join() === 'title,authors,isbn' && /has been lent/.test(form2.note || ''), form2)
+      await shot('write-book-edit-locked-1440')
+      await ev(`T.set(T.q('#book-publication_year'),'-451'); await T.tick(); T.q('.form-panel button[type=submit]').click()`)
+      const saved2 = await waitNotice(/^Saved the changes/)
+      const identity = await send2('PATCH', `/api/books/${created.book_id}`, { title: 'UI Check Not Allowed' })
+      expect(W, 'the year of a lent book can still be corrected; the backend refuses a new title (409 book_identity_locked)', !!saved2 && (await apiGet(`/api/books/${created.book_id}`)).publication_year === -451 && identity.status === 409 && identity.body?.error?.code === 'book_identity_locked', { year: (await apiGet(`/api/books/${created.book_id}`)).publication_year, backend: identity.body?.error })
+      await settle()
+      await ev(`${clickRow(newTitle, 'Delete')}`)
+      await sleep(600)
+      const kept = await ev(`const d=T.q('dialog.confirm-dialog'); return {open:d.open,title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
+      const keptDirect = await send2('DELETE', `/api/books/${created.book_id}`)
+      expect(W, 'a lent book is not offered for deletion: the reason is given; the backend refuses it too (409 book_has_loan_history)', kept.open && kept.title === `“${newTitle}” cannot be deleted` && kept.buttons.join() === 'Close' && keptDirect.status === 409 && keptDirect.body?.error?.code === 'book_has_loan_history', { dialog: kept, backend: keptDirect.body?.error })
+      await shot('write-book-cannot-delete-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelector('button').click(); await T.tick(200)`)
+
+      // 5. A book never lent can be deleted, through the interface.
+      const BOOK2 = { title: `UI Check Book ${stamp} To Delete`, authors: 'UI Check Author' }
+      await ev(`T.btn('Add book').click(); await T.tick()`)
+      await ev(fill(BOOK2))
+      await ev(`T.q('.form-panel button[type=submit]').click()`)
+      await waitNotice(/^Added /)
+      const created2 = await byTitle(BOOK2.title)
+      if (created2) writeLog.push({ what: 'book created through the interface (to delete)', book_id: created2.book_id, title: created2.title })
+      await search(BOOK2.title)
+      const row3 = await ev(`return ${rowButtons(BOOK2.title)}`)
+      expect(W, 'a book added without ISBN or year shows a dash and "Unknown"', row3?.isbn === '—' && row3?.year === 'Unknown', row3)
+      await ev(`${clickRow(BOOK2.title, 'Delete')}`)
+      await sleep(600)
+      const del = await ev(`const d=T.q('dialog.confirm-dialog'); return {title:d.querySelector('.confirm-dialog__title').textContent,buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),danger:!!d.querySelector('.btn--danger'),focus:document.activeElement?.textContent.trim()}`)
+      expect(W, 'deleting a book never lent asks first, in red, with focus on Cancel', del.title === `Delete “${BOOK2.title}”?` && del.buttons.join() === 'Cancel,Delete' && del.danger && del.focus === 'Cancel', del)
+      await shot('write-book-delete-confirm-1440')
+      await ev(`T.q('dialog.confirm-dialog').querySelectorAll('button')[1].click()`)
+      const deleted = await waitNotice(/^Deleted /)
+      const gone = created2 ? await send2('GET', `/api/books/${created2.book_id}`) : null
+      if (gone?.status === 404) writeLog.push({ what: 'book deleted through the interface', book_id: created2.book_id })
+      expect(W, 'deleting through the interface: the backend no longer has the book, and focus moves to the message', !!deleted && deleted.focus && gone?.status === 404, { message: deleted?.text, focus: deleted?.focus, backendStatus: gone?.status })
+
+      // 6. The 10,000 imported books stay read-only, in the interface and at the backend.
+      const lockedEdit = await send2('PATCH', `/api/books/${imported.book_id}`, { publication_year: 2000 })
+      const lockedDelete = await send2('DELETE', `/api/books/${imported.book_id}`)
+      await search(imported.title)
+      const importedRow = await ev(`return ${rowButtons(imported.title)}`)
+      expect(W, 'an imported book shows "Read-only" with no buttons, and the backend refuses to edit or delete it (409 imported_book_locked)', importedRow?.actions === 'Read-only' && importedRow?.buttons.length === 0 && lockedEdit.body?.error?.code === 'imported_book_locked' && lockedDelete.body?.error?.code === 'imported_book_locked', { row: importedRow, edit: lockedEdit.body?.error?.code, delete: lockedDelete.body?.error?.code })
+      const after = await apiGet('/api/dashboard')
+      expect(W, 'at the end: one more title (the lent test book, which the library must keep), the shelf otherwise unchanged, no loan out', after.books.titles === before.books.titles + 1 && after.books.available_copies === before.books.available_copies + 1 && after.loans.active === before.loans.active, { before: before.books, after: after.books, loansOut: after.loans.active })
+    })
+  }
 
   // ------------------------------------------------------------ RESPONSIVE
   await section('responsive', async () => {
@@ -584,8 +1486,8 @@ try {
       for (const p of pages) {
         await vp(w, h)
         await goto(p)
-        const o = await ev(`return {ov:T.overflow(),status:T.inView(T.q('.backend-status'))&&T.q('.backend-status').getBoundingClientRect().right<=window.innerWidth,statusText:T.q('.backend-status').textContent.trim()}`)
-        if (o.ov > 0 || !o.status || o.statusText !== 'Backend not connected') bad.push(`${p}:${JSON.stringify(o)}`)
+        const o = await ev(`return {ov:T.overflow(),status:T.inView(T.q('.backend-status'))&&T.q('.backend-status').getBoundingClientRect().right<=window.innerWidth,statusText:T.status()}`)
+        if (o.ov > 0 || !o.status || o.statusText !== EXPECTED_STATUS) bad.push(`${p}:${JSON.stringify(o)}`)
       }
       expect('responsive', `${w}px: no sideways scrolling on any page; status label fully visible`, bad.length === 0, bad.join(' | '))
     }
@@ -651,8 +1553,31 @@ try {
     const cards = await ev(`const td=T.qa('.data-table tbody tr')[0].children[1]; const tabs=T.q('.tabs'); return {tdDisplay:getComputedStyle(td).display,label:getComputedStyle(td,'::before').content,tabsHiddenPx:tabs.scrollWidth-tabs.clientWidth,tabsVScroll:tabs.scrollHeight>tabs.clientHeight,lastTabVisible:T.qa('.tabs__tab')[3].getBoundingClientRect().right<=window.innerWidth}`)
     expect('responsive', '375px: table rows become labelled cards', cards.tdDisplay === 'flex' && cards.label.includes('Checked out'), cards)
     expect('responsive', '375px: Loans tabs have no vertical scroll', !cards.tabsVScroll)
-    note('responsive', '375px: is the "Returned" tab visible without swiping?', { visible: cards.lastTabVisible, hiddenPx: cards.tabsHiddenPx }, 'device')
     await shot('loans-375')
+    // Finding B7 (confirmed on an iPhone 17 Pro, December 6): every tab must
+    // be visible without swiping, and nothing may scroll sideways.
+    const tabFit = []
+    for (const [w, h] of [[320, 568], [375, 667], [402, 874], [440, 956], [560, 900]]) {
+      await vp(w, h)
+      await goto('/loans')
+      const t = await ev(`const tabs=T.q('.tabs'); const r=tabs.getBoundingClientRect(); const out=T.qa('.tabs__tab').filter(b=>{const x=b.getBoundingClientRect(); return x.left<r.left-0.5||x.right>r.right+0.5||x.right>window.innerWidth}).map(b=>b.textContent.trim()); return {hiddenPx:tabs.scrollWidth-tabs.clientWidth,out,page:T.overflow()}`)
+      if (t.hiddenPx > 0 || t.out.length || t.page > 0) tabFit.push(`${w}px: ${JSON.stringify(t)}`)
+      if (w === 402) await shot('loans-tabs-402')
+    }
+    expect('responsive', 'phones from 320 to 560px wide: all four Loans tabs are fully visible without swiping, and nothing scrolls sideways (B7)', tabFit.length === 0, tabFit.join(' | ') || 'all four visible at 320, 375, 402, 440, 560')
+    // Finding B12 (seen on an iPhone 17 Pro held sideways, December 6): in
+    // landscape the Loans table must fit its frame with room to spare, so
+    // that Safari's narrower view and wider text cannot cut off a column.
+    const landFit = []
+    for (const [w, h] of [[874, 402], [844, 390], [932, 430], [812, 375]]) {
+      await vp(w, h)
+      await goto('/loans')
+      const m = await ev(`const wrap=T.q('.table-wrap'); const table=wrap.querySelector('table'); const asTable=getComputedStyle(table.querySelector('thead')).display!=='none'&&getComputedStyle(T.q('.data-table tbody td')).display!=='flex'; const keep=table.style.width; table.style.width='min-content'; await T.tick(60); const min=table.getBoundingClientRect().width; table.style.width=keep; return {asTable,frame:wrap.clientWidth,min:Math.round(min),overflow:wrap.scrollWidth-wrap.clientWidth}`)
+      const spare = m.asTable ? (m.frame - m.min) / m.frame : 1
+      if (m.overflow > 0 || spare < 0.1) landFit.push(`${w}x${h}: ${JSON.stringify({ ...m, spare: +spare.toFixed(3) })}`)
+      if (w === 874) await shot('loans-landscape-874')
+    }
+    expect('responsive', 'phones held sideways (812 to 932px): the Loans table fits with at least 10% room to spare, so no column is cut off (B12)', landFit.length === 0, landFit.join(' | ') || 'room to spare at 874, 844, 932, 812')
     await vp(320, 568)
     await goto('/books')
     await shot('books-320')
@@ -694,7 +1619,7 @@ try {
       if (w === 1024) await shot('books-cards-1024')
     }
     await vp(375, 667)
-    for (const p of ['/books', '/members', '/loans']) {
+    for (const p of ['/books']) {
       await goto(p)
       const n = await ev(`const e=T.q('.disabled-note'); if(!e) return null; const r=e.getBoundingClientRect(); return {text:e.textContent,fitsWidth:r.right<=window.innerWidth&&r.left>=0}`)
       expect('tablewidth', `${p} at 375px: the "turned off" explanation is shown and fits the screen`, !!n && n.fitsWidth, n)
@@ -705,7 +1630,12 @@ try {
   // ------------------------------------------------------------ ACCESSIBILITY
   await section('a11y', async () => {
     await vp(1440, 900)
-    const fieldsNoName = {}
+    // The backend's request schemas, read from the saved specification, give
+    // the field names each form must use (so validation messages can be
+    // placed beside the right field).
+    const SPEC = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'openapi-473c12f.json'), 'utf8'))
+    const FORM_SCHEMA = { '/books': 'BookCreate', '/members': 'MemberCreate', '/loans': 'LoanCreate' }
+    const FORM_FIELDS = Object.fromEntries(Object.entries(FORM_SCHEMA).map(([p, n]) => [p, Object.keys(SPEC.components.schemas[n].properties)]))
     for (const p of ['/', '/books', '/members', '/loans', '/does-not-exist']) {
       await goto(p)
       if (p !== '/' && p !== '/does-not-exist') await ev(`T.qa('.page-header__actions button')[0].click(); await T.tick()`)
@@ -713,14 +1643,15 @@ try {
         const name=e=>(e.getAttribute('aria-label')||e.textContent||'').trim();
         const ctrls=T.qa('button,a[href]');
         const names=ctrls.map(name); const dup={}; names.forEach(n=>dup[n]=(dup[n]||0)+1);
-        const fields=T.qa('input,select,textarea');
+        const fields=T.qa('input:not([type=hidden]),select,textarea');
         return {
           headings:T.qa('h1,h2,h3,h4').map(h=>h.tagName+':'+h.textContent.trim().slice(0,24)),
           unnamedControls:ctrls.filter(c=>!name(c)).length,
           repeatedNames:Object.entries(dup).filter(([n,c])=>c>2).map(([n,c])=>n+' x'+c),
           unlabeledFields:fields.filter(f=>!(f.labels&&f.labels.length)&&!f.getAttribute('aria-label')).map(f=>f.id||f.type),
           fieldsWithoutName:fields.filter(f=>!f.name).length+'/'+fields.length,
-          landmarks:{main:T.qa('main').length,nav:T.qa('nav').length,header:T.qa('header').length,aside:T.qa('aside').length},
+          landmarks:{main:T.qa('main').length,nav:T.qa('nav:not(.pagination)').length,pagingUnnamed:T.qa('nav.pagination:not([aria-label])').length,header:T.qa('header').length,aside:T.qa('aside').length},
+          formFieldNames:T.qa('.form-panel [name]').map(f=>f.name),
           lang:document.documentElement.lang,
           skipLink:!!T.qa('a[href^="#"]').length,
           svgsNotHidden:T.qa('svg:not([aria-hidden=true])').length,
@@ -737,16 +1668,16 @@ try {
         r.unnamedControls === 0 && r.unlabeledFields.length === 0 && r.thScope === 0 && r.svgsNotHidden === 0,
         { unnamedControls: r.unnamedControls, unlabeledFields: r.unlabeledFields, tableHeadersWithoutScope: r.thScope, iconsNotHidden: r.svgsNotHidden },
       )
-      expect('a11y', `${p}: one main region, one navigation region, and the page language is set`, r.landmarks.main === 1 && r.landmarks.nav === 1 && r.lang === 'en', { ...r.landmarks, lang: r.lang })
-      if (r.fieldsWithoutName !== '0/0') fieldsNoName[p] = r.fieldsWithoutName
+      expect('a11y', `${p}: one main region, one site navigation region, every page-number navigation is named, and the page language is set`, r.landmarks.main === 1 && r.landmarks.nav === 1 && r.landmarks.pagingUnnamed === 0 && r.lang === 'en', { ...r.landmarks, lang: r.lang })
+      if (FORM_FIELDS[p]) {
+        expect('a11y', `${p}: the form's field names are the backend's request field names (${FORM_SCHEMA[p]})`, JSON.stringify(r.formFieldNames) === JSON.stringify(FORM_FIELDS[p]), { form: r.formFieldNames, backend: FORM_FIELDS[p] })
+      }
       if (['/books', '/members', '/loans'].includes(p)) {
         expect('a11y', `${p}: no button or link name is repeated more than twice`, r.repeatedNames.length === 0, r.repeatedNames.join(', '))
         const d = await ev(`const bs=T.qa('[aria-disabled=true]'); const ok=bs.filter(b=>{const n=document.getElementById(b.getAttribute('aria-describedby'));return n&&n.offsetParent!==null&&/backend/i.test(n.textContent)}); return {disabled:bs.length,explained:ok.length,example:bs[0]?.getAttribute('aria-label'),note:T.q('.disabled-note')?.textContent||null}`)
-        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled > 0 && d.disabled === d.explained, d)
+        expect('a11y', `${p}: every switched-off action points to a visible explanation`, d.disabled === d.explained, d)
       }
     }
-    // Field names must match the backend's specification, so they are added at integration.
-    note('a11y', 'form fields with no name attribute yet (without a name / total)', fieldsNoName, 'backend')
 
     // Skip link: first Tab stop, visible when focused, and it moves focus to the main content.
     await goto('/books')
@@ -758,9 +1689,9 @@ try {
     expect('a11y', 'the first Tab stop is a visible "skip to main content" link that moves focus to the main content', sk.isSkip && sk.visible && skAfter.focusInMain && skAfter.path === '/books', { firstTabStop: sk, afterEnter: skAfter })
     // Colour contrast
     const pairs = {
-      '/': ['.stat-card__hint', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.checklist li:not(.is-done)', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
-      '/books': ['.data-table th', '.cell-primary__sub', '.table-footnote', '.badge--success', '.badge--neutral', '.btn--ghost:not([aria-disabled])', '.btn[aria-disabled=true]', '.btn--primary', '.segmented__option[aria-pressed=false]', '.notice--gold p', '.data-table td.mono'],
-      '/members': ['.member-card__email', '.member-card__meta dt'],
+      '/': ['.stat-card__detail', '.stat-card__label', '.stat-card__value', '.page-header__description', '.brand__sub', '.nav__link:not(.active)', '.nav__link.active', '.backend-status', '.section-card__text', '.section-card__link', '.sidebar__footer-muted'],
+      '/books': ['.data-table th', '.cell-primary__sub', '.table-footnote', '.badge--success', '.read-only-label', '.disabled-note', '.pagination__status', '.pagination .btn--secondary:not(:disabled)', '.btn--primary', '.data-table td.mono'],
+      '/members': ['.member-card__email', '.member-card__meta dt', '.btn--ghost:not([aria-disabled])', '.badge--warning', '.text-danger'],
       '/loans': ['.badge--danger', '.badge--warning', '.badge--brand', '.text-danger', '.tabs__tab[aria-pressed=false]', '.tabs__tab[aria-pressed=true]', '.tabs__count'],
     }
     const contrast = []
@@ -775,11 +1706,12 @@ try {
     }
     await goto('/books')
     await ev(`T.btn('Add book').click(); await T.tick()`)
-    for (const s of ['.field__label', '.field__hint', '.notice--muted p', '.btn--primary:disabled', '.panel__subtitle', '.btn--secondary']) {
+    for (const s of ['.field__label', '.field__hint', '.form-panel .btn--primary', '.panel__subtitle', '.form-panel .btn--secondary']) {
       const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
       if (c) contrast.push({ p: '/books form', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
     }
-    await ev(`T.btn('Empty state').click(); await T.tick()`)
+    await ev(`T.btn('Cancel').click(); T.set(T.q('.search__input'),'zzqxj')`)
+    for (let i = 0; i < 30 && !(await ev(`return !!T.q('.empty-state__title')`)); i++) await sleep(100)
     for (const s of ['.empty-state__message', '.empty-state__title']) {
       const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
       if (c) contrast.push({ p: '/books empty', s, ratio: c.ratio, px: c.px, need: 4.5, ok: c.ratio >= 4.5 })
@@ -813,80 +1745,44 @@ try {
     expect('a11y', 'high-contrast mode (emulated): the selected Loans tab is underlined in a different color from the other tabs', hc.emulated && !!hc.selected && hc.others.length > 0 && !hc.others.includes(hc.selected), hc)
   })
 
-  // ------------------------------------------------------------ REUSABLE PIECES
-  // Loading indicator, error message, and delete confirmation, shown on a
-  // development-only preview page. That page is left out of the production
-  // build on purpose, so these checks are skipped there.
-  await section('components', async () => {
+  // ------------------------------------------------------------ CLEAN-UP (stage 4)
+  await section('cleanup', async () => {
     await vp(1440, 900)
     await goto('/preview/components')
-    let h1 = null
-    for (let i = 0; i < 30; i++) {
-      h1 = await ev(`return T.h1()`)
-      if (h1 === 'Component preview') break
-      await sleep(100)
+    const pv = await ev(`return {h1:T.h1(),empty:T.empty()}`)
+    expect('cleanup', 'the development-only preview page no longer exists: its address shows "Page not found"', pv.empty === 'Page not found', pv)
+    const words = []
+    for (const p of ['/', '/books', '/members', '/loans']) {
+      await goto(p)
+      const t = await ev(`return document.body.innerText`)
+      for (const w of ['Sample data', 'sample data', 'Frontend preview', 'not available yet', 'Awaiting backend', 'Backend not connected', 'Not loaded yet']) if (t.includes(w)) words.push(`${p}: "${w}"`)
     }
-    if (h1 !== 'Component preview') {
-      skipped.push('The component preview page is not in this build (expected for a production build), so its checks were not run.')
-      return
-    }
-    const C = 'components'
-    const page = await ev(`return {notice:T.q('.notice--gold')?.textContent||'',inNav:T.qa('.nav__link').some(a=>/preview/i.test(a.getAttribute('href')||'')),title:document.title,levels:T.qa('h1,h2,h3,h4').map(h=>+h.tagName[1])}`)
-    expect(C, 'the preview page says it is for development review only and is not linked from the menu', /development review only/i.test(page.notice) && /not part of the application/i.test(page.notice) && !page.inNav, page)
-    expect(C, 'the preview page has one main heading and no skipped heading levels', page.levels.filter((l) => l === 1).length === 1 && !page.levels.some((l, i) => i > 0 && l > page.levels[i - 1] + 1), page.levels.join(','))
+    expect('cleanup', 'no page shows any wording from before the integration (sample data, preview, "not available yet", "not connected")', words.length === 0, words.join(', ') || 'none found')
+  })
 
-    const loading = await ev(`const e=T.q('.loading'); return e?{role:e.getAttribute('role'),text:e.textContent.trim(),spinnerHidden:e.querySelector('.loading__spinner')?.getAttribute('aria-hidden'),spinning:getComputedStyle(e.querySelector('.loading__spinner')).animationName}:null`)
-    expect(C, 'loading indicator: announced as a status, with words as well as a spinner', !!loading && loading.role === 'status' && loading.text.length > 0 && loading.spinnerHidden === 'true' && loading.spinning !== 'none', loading)
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
-    const still = await ev(`return {animation:getComputedStyle(T.q('.loading__spinner')).animationName,text:T.q('.loading').textContent.trim()}`)
-    await send('Emulation.setEmulatedMedia', { features: [] })
-    expect(C, 'loading indicator: with reduced motion (emulated) the spinner stops and the words remain', still.animation === 'none' && still.text.length > 0, still)
-
-    const err0 = await ev(`const e=T.q('.error-message'); return e?{role:e.getAttribute('role'),title:e.querySelector('.error-message__title')?.textContent||'',retry:e.querySelector('button')?.textContent.trim()||null,count:T.q('#retry-count').textContent}:null`)
-    await ev(`T.q('.error-message button').click(); await T.tick()`)
-    const err1 = await ev(`return T.q('#retry-count').textContent`)
-    expect(C, 'error message: announced as an alert, with a title and a working "Try again" button', !!err0 && err0.role === 'alert' && err0.title.length > 0 && err0.retry === 'Try again' && /0 times/.test(err0.count) && /1 time\b/.test(err1), { ...err0, afterOneClick: err1 })
-
-    const dlg = `T.q('dialog.confirm-dialog')`
-    const closedAtStart = await ev(`return ${dlg}.open`)
-    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150)`)
-    const open = await ev(`const d=${dlg}; const t=document.getElementById(d.getAttribute('aria-labelledby')); return {open:d.open,modal:d.matches(':modal'),named:(t?.textContent||'').length>0,described:!!document.getElementById(d.getAttribute('aria-describedby')),focus:(document.activeElement.textContent||'').trim(),focusInside:d.contains(document.activeElement),buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim())}`)
-    expect(C, 'delete confirmation: closed until asked for, then opens as a named modal dialog', closedAtStart === false && open.open && open.modal && open.named && open.described, { closedAtStart, ...open })
-    expect(C, 'delete confirmation: keyboard focus starts on Cancel, not on Delete', open.focusInside && open.focus === 'Cancel' && open.buttons.join() === 'Cancel,Delete', open)
-    // After the last button, a browser's own modal dialog lets Tab move on to
-    // the browser's toolbar and then back into the dialog. What must never
-    // happen is focus landing on the page behind the dialog.
-    const stops = []
-    for (let i = 0; i < 6; i++) {
-      await key('Tab', 9)
-      stops.push(await ev(`const a=document.activeElement; const d=${dlg}; return d.contains(a)?'dialog: '+(a.textContent||'').trim():(a===document.body||a===document.documentElement?'browser (outside the page)':'PAGE BEHIND: '+T.ae())`))
-    }
-    expect(C, 'delete confirmation: while it is open, the Tab key never reaches the page behind it', stops.every((s) => !s.startsWith('PAGE BEHIND')) && stops.some((s) => s === 'dialog: Cancel') && stops.some((s) => s === 'dialog: Delete'), stops.join(' -> '))
-    const colors = []
-    for (const s of ['.confirm-dialog .btn--danger', '.confirm-dialog .btn--secondary', '.confirm-dialog__title', '.confirm-dialog__message', '.error-message__title', '.error-message__text', '.loading__label', '.preview-result']) {
-      const c = await ev(`return T.contrast(T.q(${JSON.stringify(s)}))`)
-      colors.push({ s, ratio: c ? c.ratio : null, ok: !!c && c.ratio >= 4.5 })
-    }
-    expect(C, 'loading, error, and confirmation text all meet the 4.5:1 contrast guideline', colors.every((c) => c.ok), colors.map((c) => `${c.s} ${c.ratio}:1`).join(' | '))
-    await key('Escape', 27)
-    const esc = await ev(`await T.tick(150); return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
-    expect(C, 'delete confirmation: Escape cancels, closes the dialog, and returns focus to the button that opened it', esc.open === false && /cancelled/i.test(esc.outcome) && esc.focus === 'Show delete confirmation', esc)
-    await ev(`const b=T.btn('Show delete confirmation'); b.focus(); b.click(); await T.tick(150); [...${dlg}.querySelectorAll('button')].find(b=>b.textContent.trim()==='Delete').click(); await T.tick(150)`)
-    const yes = await ev(`return {open:${dlg}.open,outcome:T.q('#confirm-outcome').textContent,focus:(document.activeElement.textContent||'').trim()}`)
-    expect(C, 'delete confirmation: Delete reports the choice, closes the dialog, and returns focus', yes.open === false && /confirmed/i.test(yes.outcome) && yes.focus === 'Show delete confirmation', yes)
-
-    await vp(375, 667)
-    await goto('/preview/components')
-    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
-    await ev(`const b=T.btn('Show delete confirmation'); b.scrollIntoView({block:'center'}); b.click(); await T.tick(150)`)
-    const small = await ev(`const r=${dlg}.getBoundingClientRect(); return {overflow:T.overflow(),dialogLeft:Math.round(r.left),dialogRight:Math.round(r.right),dialogTop:Math.round(r.top),dialogBottom:Math.round(r.bottom),screen:[window.innerWidth,window.innerHeight]}`)
-    expect(C, '375px: the preview page does not scroll sideways and the dialog fits on the screen', small.overflow <= 0 && small.dialogLeft >= 0 && small.dialogRight <= small.screen[0] && small.dialogTop >= 0 && small.dialogBottom <= small.screen[1], small)
-    await shot('confirm-dialog-375')
-    await key('Escape', 27)
-    await vp(1440, 900)
-    await goto('/preview/components')
-    for (let i = 0; i < 30 && (await ev(`return T.h1()`)) !== 'Component preview'; i++) await sleep(100)
-    await shot('component-preview-1440')
+  // ------------------------------------------------------------ DATABASE INTEGRITY (reads only)
+  // The backend's own totals must agree with each other, and with its lists.
+  await section('integrity', async () => {
+    const I = 'integrity'
+    const fetchJson = async (path) => (await fetch(API + path)).json()
+    const d = await fetchJson('/api/dashboard')
+    const L = d.loans
+    expect(I, 'loans: all = out + returned, and out = on loan + due soon + overdue', L.all === L.active + L.returned && L.active === L.on_loan + L.due_soon + L.overdue, L)
+    expect(I, 'copies: every copy not on the shelf is out on a loan (copies - available = loans out)', d.books.copies - d.books.available_copies === L.active, { copies: d.books.copies, available: d.books.available_copies, loansOut: L.active })
+    expect(I, 'members: total = active + suspended', d.members.total === d.members.active + d.members.suspended, d.members)
+    const lists = { books: (await fetchJson('/api/books?page_size=1')).total, members: (await fetchJson('/api/members?page_size=1')).total, loans: (await fetchJson('/api/loans?status=all&page_size=1')).total, health: (await fetchJson('/api/health')).books }
+    expect(I, 'the lists and the health check agree with the dashboard totals', lists.books === d.books.titles && lists.health === d.books.titles && lists.members === d.members.total && lists.loans === L.all, { lists, dashboard: { books: d.books.titles, members: d.members.total, loans: L.all } })
+    const counts = (await fetchJson('/api/loans?page_size=1')).counts
+    expect(I, 'the loans list\'s tab counts equal the dashboard\'s loan counts', JSON.stringify(counts) === JSON.stringify(L), { list: counts, dashboard: L })
+    const out = await fetchJson('/api/loans?status=active&page_size=100')
+    const perMember = {}
+    for (const l of out.items) perMember[l.member.member_id] = (perMember[l.member.member_id] || 0) + 1
+    const members = (await fetchJson('/api/members?page_size=100')).items
+    const mismatched = members.filter((m) => (perMember[m.member_id] || 0) !== m.active_loans).map((m) => `${m.full_name}: ${m.active_loans} vs ${perMember[m.member_id] || 0}`)
+    expect(I, 'each member\'s "active loans" equals the loans out in that member\'s name, and none is over the limit of 5', out.total <= 100 && mismatched.length === 0 && members.every((m) => m.active_loans <= 5), mismatched.join(', ') || `${members.length} members checked`)
+    const today = d.as_of
+    const wrongStatus = out.items.filter((l) => (l.due_on < today) !== (l.status === 'overdue'))
+    expect(I, 'every loan out is "overdue" exactly when its due date is before the server\'s date', wrongStatus.length === 0, wrongStatus.map((l) => l.loan_id).join(', ') || `${out.items.length} loans checked`)
   })
 
   ws.close()
@@ -903,14 +1799,20 @@ try {
 }
 
 const resultsFile = join(OUT, 'ui-check-results.json')
-writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, browser: browserVersion, skipped, results, consoleMsgs }, null, 2))
+writeFileSync(resultsFile, JSON.stringify({ ranAt: new Date().toISOString(), base: BASE, api: API, backend: backendHealth, browser: browserVersion, skipped, results, consoleMsgs, expectedNetworkErrors, write: WRITE, writeLog }, null, 2))
 const count = (s) => results.filter((r) => r.status === s).length
 console.log(`BROWSER ${browserVersion}`)
 console.log(`TOTAL ${results.length} | PASS ${count('PASS')} | FAIL ${count('FAIL')} | NOTE ${count('NOTE')} | ERROR ${count('ERROR')}`)
 for (const s of skipped) console.log(`SKIPPED: ${s}`)
 const needsCount = (n) => results.filter((r) => r.status === 'NOTE' && r.needs === n).length
 console.log(`OBSERVATIONS (not judged by this script): ${count('NOTE')} = ${needsCount('backend')} ${NEEDS.backend} + ${needsCount('device')} ${NEEDS.device} + ${needsCount('human')} ${NEEDS.human}`)
-console.log(`CONSOLE errors/warnings: ${consoleMsgs.length}`)
+console.log(`BACKEND ${backendHealth ? `answering at ${API}: ${backendHealth.books} books, server date ${backendHealth.as_of}` : `not answering at ${API}`}`)
+if (WRITE) {
+  console.log(`WRITES made in this run (isolated test database at ${API}):`)
+  for (const w of writeLog) console.log('  ' + JSON.stringify(w))
+  if (!writeLog.length) console.log('  none')
+}
+console.log(`CONSOLE errors/warnings: ${consoleMsgs.length} (plus ${expectedNetworkErrors} expected network errors during the simulated outage)`)
 for (const m of consoleMsgs.slice(0, 15)) console.log('  [' + m.type + '] ' + m.text)
 for (const r of results) if (r.status !== 'PASS') console.log(`${r.status}${r.needs ? ' (' + NEEDS[r.needs] + ')' : ''} | ${r.area} | ${r.name} | ${r.detail}`)
 console.log('--- PASSED ---')

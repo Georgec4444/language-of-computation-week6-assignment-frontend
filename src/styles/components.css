@@ -112,10 +112,20 @@
   background: currentColor;
 }
 
-.backend-status.is-disconnected {
+.backend-status.is-unavailable {
   background: var(--red-50);
   color: var(--red-700);
   border: 1px solid #f6c7c2;
+}
+
+.backend-status.is-checking {
+  background: var(--gray-50);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+.backend-status__detail {
+  font-weight: 500;
 }
 
 .backend-status.is-connected {
@@ -187,6 +197,11 @@
   font-size: var(--text-2xl);
   font-weight: 700;
   line-height: 1.1;
+  color: var(--color-text);
+}
+
+/* The dash shown while a number is loading or unavailable. */
+.stat-card__value.is-placeholder {
   color: var(--gray-400);
 }
 
@@ -248,35 +263,6 @@
   color: var(--color-primary);
 }
 
-.checklist {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.checklist li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-text-muted);
-}
-
-.checklist li .icon {
-  color: var(--gray-300);
-}
-
-.checklist li.is-done {
-  color: var(--gray-900);
-}
-
-.checklist li.is-done .icon {
-  color: var(--green-700);
-}
-
 /* ---------- Toolbar, search, toggles ---------- */
 .toolbar {
   display: flex;
@@ -313,30 +299,6 @@
 
 .search__input:focus {
   border-color: var(--color-primary);
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: var(--radius-md);
-  background: var(--gray-100);
-}
-
-.segmented__option {
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--gray-500);
-  cursor: pointer;
-}
-
-.segmented__option[aria-pressed='true'] {
-  background: var(--white);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
 }
 
 /* The divider is an inset shadow (not a border + negative tab margin) so the
@@ -380,6 +342,26 @@
   border-bottom-color: var(--color-accent);
 }
 
+/* Narrow screens: the four tabs in two rows of two, so every tab and its
+   count is visible without swiping (finding B7, confirmed on an iPhone 17
+   Pro: at 402 points only 6 pixels of "Returned" showed). Nothing scrolls. */
+@media (max-width: 560px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-2);
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .tabs__tab {
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    box-shadow: inset 0 -1px 0 var(--color-border);
+  }
+}
+
 .tabs__count {
   min-width: 20px;
   padding: 0 6px;
@@ -407,16 +389,6 @@
 
 .notice .icon {
   margin-top: 2px;
-}
-
-.notice--gold {
-  background: var(--gold-50);
-  border: 1px solid var(--gold-100);
-  color: var(--gray-700);
-}
-
-.notice--gold .icon {
-  color: var(--gold-600);
 }
 
 .notice--muted {
@@ -537,6 +509,66 @@
 .disabled-note .icon {
   margin-top: 1px;
   color: var(--gray-500);
+}
+
+.list-region > .disabled-note {
+  display: flex;
+  margin-top: var(--space-2);
+}
+
+/* A list whose next page or search result is on its way: the current rows
+   stay in place, dimmed, so the page does not jump. */
+.list-region.is-refreshing .table-container,
+.list-region.is-refreshing .member-grid {
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+
+.toolbar__status {
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+}
+
+.table-footnote__muted {
+  color: var(--gray-700);
+}
+
+.read-only-label {
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+}
+
+/* A short note under a value in a table cell, such as "3 days overdue".
+   On its own line, so it does not widen its column (finding B12). */
+.cell-note {
+  display: block;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.field__static {
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pagination__status {
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-region.is-refreshing .table-container,
+  .list-region.is-refreshing .member-grid {
+    transition: none;
+  }
 }
 
 /* The table measures the space it actually has, not the window. This
@@ -791,7 +823,11 @@
   top: calc(100% + 6px);
   z-index: 5;
   width: max-content;
-  max-width: min(300px, 70vw);
+  /* The tip starts at the email's left edge, about 7rem in from the screen
+     edge on a phone. Even hidden it counts toward the page width, so a long
+     address must wrap instead of pushing the page sideways (found at 320px
+     with the test member's address, December 6). */
+  max-width: min(300px, calc(100vw - 8rem));
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--purple-900);
@@ -875,6 +911,9 @@
 
 .member-card__actions {
   display: flex;
+  /* If the actions ever need more room than the card has, they wrap onto a
+     second line instead of spilling out of the card. */
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-1);
   padding-top: var(--space-3);
@@ -984,29 +1023,161 @@
   color: var(--gray-700);
 }
 
+.confirm-dialog__error {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--red-700);
+  border-radius: var(--radius-sm);
+  background: var(--red-50);
+  color: var(--red-700);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Results of saving ---------- */
+.notice--success {
+  background: var(--green-50);
+  border: 1px solid #bfe3cf;
+  color: var(--green-700);
+}
+
+.notice--error {
+  background: var(--red-50);
+  border: 1px solid #f6c7c2;
+  color: var(--red-700);
+}
+
+.notice--error:focus-visible,
+.notice--success:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid #f6c7c2;
+  border-left: 3px solid var(--red-700);
+  border-radius: var(--radius-md);
+  background: var(--red-50);
+  color: var(--red-700);
+  font-size: var(--text-sm);
+}
+
+.form-error .icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.field__error {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--red-700);
+}
+
+.field.has-error .input {
+  border-color: var(--red-700);
+}
+
+/* A button that reads as a link inside a message. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* A field the backend will not change (for example a lent book's title). */
+.input[readonly] {
+  border-style: dashed;
+  background: var(--gray-50);
+  color: var(--gray-700);
+}
+
+.book-locked-note {
+  margin: 0 0 var(--space-3);
+}
+
+/* ---------- Record picker (search, then choose) ---------- */
+.picker__status {
+  min-height: 1.25em;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+}
+
+.picker__results {
+  display: grid;
+  gap: var(--space-1);
+  max-height: 16rem;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.picker__option {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker__option:hover {
+  border-color: var(--purple-600);
+  background: var(--purple-50);
+}
+
+.picker__selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--green-700);
+  border-radius: var(--radius-md);
+  background: var(--green-50);
+}
+
+.picker__choice {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.picker__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.picker__detail {
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+  overflow-wrap: anywhere;
+}
+
 .confirm-dialog__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-6);
-}
-
-/* ---------- Component preview page (development review only) ---------- */
-.preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: var(--space-5);
-}
-
-.preview-sample {
-  margin-top: var(--space-4);
-}
-
-.preview-result {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--gray-700);
 }
 
 /* ---------- Windows contrast themes (forced colors) ---------- */

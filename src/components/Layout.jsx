@@ -83,9 +83,11 @@ function Layout() {
           </ul>
         </nav>
 
+        {/* Attribution for the book data, as its license (CC BY-SA 4.0) asks.
+            Source: the backend's README, "Data license and attribution". */}
         <div className="sidebar__footer">
-          <p>Frontend preview</p>
-          <p className="sidebar__footer-muted">React + Vite</p>
+          <p>Book data: goodbooks-10k</p>
+          <p className="sidebar__footer-muted">Zygmunt Zając, CC BY-SA 4.0</p>
         </div>
       </aside>
 

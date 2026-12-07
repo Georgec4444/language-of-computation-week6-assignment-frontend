@@ -10,6 +10,9 @@ import { useEffect, useId, useRef } from 'react'
 //
 // Cancel comes first, so it receives focus when the dialog opens. Pressing
 // Enter by habit therefore cancels instead of confirming.
+//
+// Without onConfirm the dialog only informs: it has one button, Cancel
+// (pass cancelLabel="Close").
 function ConfirmDialog({
   open,
   title,
@@ -17,6 +20,9 @@ function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   busy = false,
+  busyLabel = 'Working…',
+  error = null,
+  danger = true,
   onConfirm,
   onCancel,
 }) {
@@ -54,13 +60,20 @@ function ConfirmDialog({
           {message}
         </p>
       )}
+      {error && (
+        <p className="confirm-dialog__error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="confirm-dialog__actions">
         <button type="button" className="btn btn--secondary" onClick={onCancel} disabled={busy}>
           {cancelLabel}
         </button>
-        <button type="button" className="btn btn--danger" onClick={onConfirm} disabled={busy}>
-          {confirmLabel}
-        </button>
+        {onConfirm && (
+          <button type="button" className={`btn ${danger ? 'btn--danger' : 'btn--primary'}`} onClick={onConfirm} disabled={busy} aria-busy={busy}>
+            {busy ? busyLabel : confirmLabel}
+          </button>
+        )}
       </div>
     </dialog>
   )
