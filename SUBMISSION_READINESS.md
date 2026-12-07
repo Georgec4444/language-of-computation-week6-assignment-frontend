@@ -44,8 +44,8 @@
 | Merge the documentation pull request right after the code | George | Yes, for the README |
 | Collaborator invitations (R7) | George, Asha | **Yes** |
 | Submit both links in Canvas (R11) | George, Asha | **Yes** |
-| **iPhone 17 Pro, December 6:** B7 ("Returned" tab) and B12 ("Actions" heading) **fixed** in pull request #18 (`007b9c0`). **Verified on the device at 6:13 PM:** B7 fully, and B12's "Actions" column; the overdue-date layout is still to check on the phone. | George | No |
-| Six open findings: four need a real phone (B7, B10, A10, B11), one a decision (A9), one a real Windows contrast theme (A11, fixed in emulation) | George | No |
+| **iPhone 17 Pro, December 6:** B7 ("Returned" tab) and B12 ("Actions" heading, overdue dates) **fixed** in pull request #18 (`007b9c0`) and **both verified on the device by George.** The other physical tests (forms, checkout, return, keyboard, accessibility) are not yet performed. | George | No |
+| Open findings after the iPhone tests: three need the real phone's interaction tests (B10, A10, B11), one a decision (A9), one a real Windows contrast theme (A11). B7 and B12 are fixed and verified on the device. | George | No |
 | Test records in the presentation database from stage 3A: member 7, loans 11 to 13 (all returned) | George to decide | No; they show in the member list and loan history |
 | Demonstration loans change status with the date (by the backend's design) | Team | No; rehearse on the day |
 | Asha has not yet run the frontend on the Mac | Asha | No |
@@ -92,7 +92,7 @@ In order. Nothing is merged without George's approval.
 
 **4b. Physical iPhone checks (not required; settles four findings)**
 - [x] Tailnet-only link set up, using the isolated test database. *December 6.*
-- [ ] George runs the 20 checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11, and records the results. *Started December 6, 5:47 PM on an iPhone 17 Pro over 5G: connection, all four pages upright, Loans sideways, and the numbers checked; B7 confirmed, B12 found. Still to do: every interaction (checkout, return, forms, validation, keyboard, menu, search and paging) and the accessibility checks.* *6:13 PM: both fixes rechecked on the phone (B7 passed; B12's "Actions" column passed; the overdue-date layout still to check).*
+- [ ] George runs the 20 checks in `INTEGRATION_TESTING_CHECKLIST.md`, section 11, and records the results. *Started December 6, 5:47 PM on an iPhone 17 Pro over 5G: connection, all four pages upright, Loans sideways, and the numbers checked; B7 confirmed, B12 found. Still to do: every interaction (checkout, return, forms, validation, keyboard, menu, search and paging) and the accessibility checks.* *6:13 PM: both fixes rechecked on the phone (B7 passed; B12's "Actions" column passed; the overdue-date layout still to check).* *After 6:13 PM: B12's overdue-date layout passed on the phone too; **B7 and B12 both verified on the device.** Remaining: the interaction and accessibility checks listed in section 11.*
 - [ ] Afterwards: stop the phone server and remove the Tailscale entry (`tailscale serve --https=8445 off`).
 
 **5. Module 8 presentation, Thursday, December 10**

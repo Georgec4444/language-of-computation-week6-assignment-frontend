@@ -232,7 +232,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 
 **Added December 6, 2026.** Found on a real iPhone 17 Pro.
 
-- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.* **Partly verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** the "Actions" column is fully visible sideways. The overdue date's new layout (the note on its own line) is not yet verified on the device.
+- [x] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.* **Partly verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** the "Actions" column is fully visible sideways. The overdue date's new layout (the note on its own line) is not yet verified on the device. **Passed through physical device testing, December 6 (George, iPhone 17 Pro):** the overdue dates and red overdue notes display correctly sideways, and the "Actions" column is fully visible without clipping.
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
@@ -381,11 +381,32 @@ The exact address is George's tailnet name and is kept out of this public reposi
 |---|---|
 | A. Loans upright: all four tabs visible without swiping (B7) | **Passed** |
 | B. Loans sideways: "Actions" fully visible (B12) | **Passed** |
-| B. Loans sideways: an overdue loan's date with "N days overdue" on its own line (B12) | **Not yet checked** |
+| B. Loans sideways: an overdue loan's date with "N days overdue" on its own line (B12) | **Passed** (checked just after 6:13 PM) |
 | Connection over cellular | **Passed** |
 | Numbers: 10,005 books; 21 loans, 8 out, 2 overdue, 13 returned | **Match the test backend** |
 
 *Automated browser checks* (Edge emulation) passed for both fixes at 18:00 to 18:07; they are recorded in `DEVELOPMENT_LOG.md` and are not counted here as device results.
+
+**Both mobile fixes verified on the device:** B7 and B12 pass on the iPhone 17 Pro.
+
+**Remaining physical tests (not yet performed):**
+
+| # | Physical test (not yet performed; not marked as passed) | Finding |
+|---|---|---|
+| 2 | Landscape view of Dashboard, Books, and Members | |
+| 3 | Menu: open, go to a page, reopen and tap outside to close | |
+| 4 | Add book, then tap the Title and Year fields: does Safari zoom in? | B11 |
+| 6 | Tap a shortened email: does it show in full, then hide? | B10 |
+| 7 | Tap the small buttons repeatedly: any missed or wrong taps? | A10 |
+| 8 | Each email is an extra Tab stop: helpful or a nuisance? | A9 (a decision) |
+| 9 | Search and paging on the phone | |
+| 10, 11 | Checkout and return on the phone | |
+| 12 | Members on the phone: validation, add, edit, suspend, reactivate, remove | |
+| 13 | Books on the phone: validation, add, "Show this book", delete | |
+| 14 | Closing forms and dialogs (Cancel, X) | |
+| 15 | Scrolling as Safari's address bar hides and returns | |
+| 16 to 18 | Text size 150 %, Dark Mode, Reduce Motion | |
+| 19 | VoiceOver (optional) | |
 
 **Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped).
 

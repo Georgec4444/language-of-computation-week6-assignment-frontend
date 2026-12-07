@@ -3550,6 +3550,44 @@ George retested the corrected Loans page on the **iPhone 17 Pro** at about **6:1
 
 - Say who verified what, and how. "Checked in an emulator" and "seen on the phone" are different kinds of evidence, and both belong in the record, side by side.
 
+#### Sixteenth part: B12 verified on the iPhone; both mobile fixes confirmed
+
+George completed the landscape check on the **iPhone 17 Pro** (Safari, Tailscale over 5G), soon after 6:13 PM Central. With the phone held sideways, overdue loans show their due date with the red "N days overdue" note on the line below, and the "Actions" column is fully visible, with nothing clipped. George marked **B12 as passed through physical device testing.**
+
+**Both mobile findings from the real phone are now fixed and verified on the device:**
+
+| Finding | Found | Fixed | Automated check (Edge, the phone's size) | Verified on the iPhone 17 Pro, by George |
+|---|---|---|---|---|
+| **B7**, the "Returned" tab hidden upright | Predicted in emulation, December 4; confirmed on the phone, December 6, 5:47 PM | `007b9c0`: four tabs in two rows below 560 pixels | Failed on the old layout, passes on the new | **Passed**, 6:13 PM |
+| **B12**, the "Actions" heading clipped sideways | On the phone only, December 6, 5:47 PM; not reproducible in emulation | `007b9c0`: the overdue note on its own line under the date | Failed on the old layout (9.5% room to spare), passes on the new (14.7%) | **Passed**: "Actions" at 6:13 PM, the overdue dates and red notes just after |
+
+From finding to verified fix took about half an hour on a real phone: found at 5:47, fixed and tested by 6:07, verified on the device by about 6:20. A person found the problem, a check that fails on the old code was written for it, the fix was tested, and the same person confirmed it on the same phone.
+
+**What this does not cover.** These were the Loans page's layout checks. The remaining physical tests have **not been performed** and are not marked as passed:
+
+| # | Physical test (not yet performed; not marked as passed) | Finding |
+|---|---|---|
+| 2 | Landscape view of Dashboard, Books, and Members | |
+| 3 | Menu: open, go to a page, reopen and tap outside to close | |
+| 4 | Add book, then tap the Title and Year fields: does Safari zoom in? | B11 |
+| 6 | Tap a shortened email: does it show in full, then hide? | B10 |
+| 7 | Tap the small buttons repeatedly: any missed or wrong taps? | A10 |
+| 8 | Each email is an extra Tab stop: helpful or a nuisance? | A9 (a decision) |
+| 9 | Search and paging on the phone | |
+| 10, 11 | Checkout and return on the phone | |
+| 12 | Members on the phone: validation, add, edit, suspend, reactivate, remove | |
+| 13 | Books on the phone: validation, add, "Show this book", delete | |
+| 14 | Closing forms and dialogs (Cancel, X) | |
+| 15 | Scrolling as Safari's address bar hides and returns | |
+| 16 to 18 | Text size 150 %, Dark Mode, Reduce Motion | |
+| 19 | VoiceOver (optional) | |
+
+**Nothing else changed:** no code, no database (the presentation database was confirmed unchanged), and no Tailscale service other than the iPhone entry on port 8445, which stays active. Both pull requests stay open for Asha's review.
+
+**Lessons from this part (also added to the running list)**
+
+- A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
@@ -3588,6 +3626,7 @@ George retested the corrected Loans page on the **iPhone 17 Pro** at about **6:1
 - An emulator predicts; a real device decides.
 - When a real device finds a problem, write the check that would have found it, and see it fail on the old code.
 - Say who verified what, and how.
+- A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
 
 ---
 
@@ -3686,6 +3725,7 @@ George retested the corrected Loans page on the **iPhone 17 Pro** at about **6:1
 91. **An emulator predicts; a real device decides.** B7 was predicted in emulation and confirmed on an iPhone 17 Pro; B12 appeared only on the real phone and could not be reproduced in emulation. *(Added December 6.)*
 92. **When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.** Both iPhone findings now have checks that failed on the old layout and pass on the new. *(Added December 6.)*
 93. **Say who verified what, and how.** The B7 fix was checked in emulation and then seen on the iPhone; the B12 overdue-date layout was checked only in emulation so far. The record keeps the two apart. *(Added December 6.)*
+94. **A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.** B12 could not be reproduced in emulation; only the iPhone could confirm the fix. *(Added December 6.)*
 
 ---
 
