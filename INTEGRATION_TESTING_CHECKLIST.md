@@ -246,6 +246,17 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 
 ## 9. Regression: what already works must still work
 
+**Final regression, December 7, from a fresh clone of `main` (`7bdf0d2`), after both merges.** Automated, in Microsoft Edge on Windows 11. These are not physical-device results.
+
+| Run (fresh clone of `main` at `7bdf0d2`, Windows 11, Microsoft Edge 158) | Backend | Results | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| 1. Development server, read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 2. Production build (`npm run preview`), read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 3. With real changes (`--write`) | Test database, port 8001 | 320 | 314 | 0 | 6 | 0 |
+| 4. Development build, read-only | **Demonstration database, port 8002** | 266 | 260 | 0 | 6 | 0 |
+
+No check that passed before fails now. The four pages loaded by address in every run, with "Backend connected". The real outage check and the backend's own tests were not repeated today (5 of 5 and 223 of 223 on December 6). Result files: `presentation-evidence/final-check-2026-12-07/`.
+
 The November 30 interface test is now part of the project. With the app running (`npm run dev`), run it with `npm run test:ui`. The baseline on sample data, after twelve fixes, is **205 results: 189 passed, 0 failed, 16 observations**.
 
 **Reading the result.** A *check* has a right answer the script can judge, so it passes or fails. An *observation* is a measurement the script cannot judge. It is not a skipped test and not a failure. Every observation carries a tag saying what it is waiting for.

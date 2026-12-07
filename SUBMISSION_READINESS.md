@@ -4,6 +4,100 @@
 **Written:** December 4, 2026. **Rewritten the same day** against the official requirements.
 **Due:** Wednesday, December 9, 2026, at 11:59 PM. Presented in Module 8.
 
+## Final submission verification (December 7, 2026, after the merge)
+
+**The integration is in `main`.** George gave the final authorization on December 7. Both pull requests were merged with merge commits, and every branch was kept.
+
+| | Pull request #18 (code) | Pull request #17 (documentation) |
+|---|---|---|
+| Before merging | Approved by Asha on `007b9c0`, which was still its head: no commit after the approval | Asha's six comments all addressed (checked one by one in `3393733`). The repository has no branch protection and no rulesets, so GitHub required no further approval. |
+| Merged | **December 7, 8:20:28 AM Central**, merge commit `ec98048` | **December 7, 8:20:46 AM Central**, merge commit `7bdf0d2` |
+| Branch | Kept (`feature/backend-integration`) | Kept (`docs/integration-stage-4`) |
+
+- **`main` is `7bdf0d2`.** Its parents are `ec98048` and `3393733`.
+- **No pull requests are open.**
+- **The same 19 branch names** as before the merges, compared name by name.
+
+**Tested from a fresh clone of `main`** in a separate folder outside the project:
+- `npm ci`: 28 packages.
+- `npm run lint`: passes.
+- `npm run build`: passes (53 modules).
+- Then the interface check, four times:
+
+| Run (fresh clone of `main` at `7bdf0d2`, Windows 11, Microsoft Edge 158) | Backend | Results | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| 1. Development server, read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 2. Production build (`npm run preview`), read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 3. With real changes (`--write`) | Test database, port 8001 | 320 | 314 | 0 | 6 | 0 |
+| 4. Development build, read-only | **Demonstration database, port 8002** | 266 | 260 | 0 | 6 | 0 |
+
+**All four pages load their own headings in every run, and the indicator says "Backend connected"** on each:
+- Dashboard, Books, Members, and Loans, loaded directly by address;
+- for runs 1, 2 and 4, the indicator shows the backend's own book count (10,000); in run 3, the test database's (10,005 at the start).
+
+The six observations are the same as before: five need a real device and one needs a person's decision.
+
+**Databases, checked before and after the runs:**
+- **Presentation (8000):** unchanged, 10,000 books, 7 members, 13 loans.
+- **Demonstration (8002):** unchanged, with the same fingerprint of its loans and members before and after.
+- **Test (8001):** received run 3's records, as designed: now 10,006 books and 23 loans.
+
+**Why the demonstration database shows 10,000 books, not the 10,004 seen on the iPhone.** Checked read-only, by listing each database's highest book numbers:
+- The presentation database and the demonstration database each hold exactly the 10,000 imported Goodbooks-10k books, numbered 1 to 10,000, with no books added in the application.
+- The **10,004 on the iPhone on December 6 came from the test database** (port 8001). At that point it held the 10,000 imported books plus four "UI Check" test books, numbered from 1,000,000, made by the write tests of stages 3C and 4.
+- A fifth was added later on December 6 (10,005), and a sixth by run 3 today (10,006).
+- The demonstration database is a fresh copy, so 10,000 is correct.
+
+**Not repeated today, and not counted as passed today:**
+- the real outage and recovery check (5 of 5 on December 6);
+- the backend's own tests (223 of 223 on December 6, Windows and Mac);
+- a fresh-clone run on a Mac;
+- the physical iPhone interaction tests (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+
+The result files are in `presentation-evidence/final-check-2026-12-07/`.
+
+### The two links for Canvas (each partner submits both, one per line)
+
+```
+https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend
+https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend
+```
+
+Both answered an anonymous request on December 7 (HTTP 200), and GitHub reports both as public with `main` as the default branch.
+
+### Module 6: final submission checklist (each partner)
+
+- [ ] Open Module 6 in Canvas.
+- [ ] Paste the two links above, **one per line, frontend first**, exactly as written.
+- [ ] Before submitting, open each link in a private browser window. Each should show the repository without signing in, with `main` holding the README.
+- [ ] Submit by **Wednesday, December 9, 11:59 PM**.
+- [ ] Tell the other partner it is done. George and Asha each confirm both submissions are in.
+
+**Checked on December 7, after the final merge:**
+- both repositories are public and answer without signing in;
+- the default branch of each is `main`;
+- each `main` has its README and the finished work;
+- the frontend's `main` passed the fresh-clone verification.
+
+### Final requirement status (December 7)
+
+| # | Requirement | State |
+|---|---|---|
+| R1 | Public frontend repository, exact name | **Met** |
+| R2 | React and Vite | **Met** |
+| R3 | Public backend repository, exact name | **Met** (Asha) |
+| R4 | FastAPI, PostgreSQL in Docker through `docker-compose.yml` | **Met** (Asha); 223 of 223 tests on Windows and Mac |
+| R5 | Backend README for Windows and Mac | **Met** (Asha); George's three Windows additions merged in backend pull request #3 |
+| R6 | Books, members, and loans on the Goodbooks-10k data | **Met on `main`**; verified from a fresh clone |
+| R7 | Collaborator invitations | **Met**, both ways |
+| R8 | Backend in a sister folder | **Met** |
+| R9 | Integration from the actual `openapi.json` | **Met on `main`** |
+| R10 | Feature branches, then merge into `main` | **Met:** pull requests #18 and #17 merged with merge commits; 19 branches kept |
+| R11 | Both links in Canvas, one per line | **Not yet. The one remaining blocker:** George and Asha each submit (checklist below) |
+| R12 | By Wednesday, December 9, 11:59 PM | On schedule |
+
+---
+
 ## Final readiness report (December 6, 2026, after stage 4)
 
 **For George's review before stage 5.** The integration is complete on `feature/backend-integration` (`c319f11`) and tested. It is not yet merged into `main`.
@@ -82,11 +176,11 @@ In order. Nothing is merged without George's approval.
 - [x] Asha's two non-blocking code items, R1 and R2. *George decided on December 7: documented as known, non-blocking findings for future improvement, as **B13** (the iPhone year keypad has no minus key) and **B14** (page controls do not wrap at 320 pixels with macOS fonts). Not fixed in the submission, so pull request #18 stays exactly as Asha approved it.*
 
 **2. Merge (only with George's final approval)**
-- [ ] Merge pull request #18 into `main` with a merge commit (keeping all six stage commits). Keep the branch.
-- [ ] Merge pull request #17 right after. Keep the branch.
-- [ ] Bring the local `main` up to date.
-- [ ] **Test `main` from a fresh clone** in a separate folder: `npm install`, `npm run dev`, with the backend running; then `npm run test:ui`.
-- [ ] Confirm all branches are still on GitHub (19, plus none deleted).
+- [x] Merge pull request #18 into `main` with a merge commit, keeping all seven commits. Keep the branch. *December 7, 8:20 AM, `ec98048`, with George's final authorization.*
+- [x] Merge pull request #17 right after. Keep the branch. *December 7, 8:20 AM, `7bdf0d2`.*
+- [x] Bring the local `main` up to date. *`7bdf0d2`.*
+- [x] **Test `main` from a fresh clone** in a separate folder. *December 7: `npm ci`, lint, build; then four interface runs (presentation, production build, test database with writes, demonstration database), all with 0 failed. See the verification at the top.*
+- [x] Confirm all branches are still on GitHub. *19, the same names as before the merges.*
 
 **3. Access (R7)**
 - [x] George accepts Asha's invitation to the backend repository. *Done December 6: write access verified.*
@@ -94,8 +188,8 @@ In order. Nothing is merged without George's approval.
 - [x] Each repository lists the other partner as a collaborator. *Frontend: `AshaAbdulkadir`, write. Backend: George, write. Both verified December 6.*
 
 **4. Canvas (R11), by Wednesday, December 9, 11:59 PM**
-- [ ] Both links, one per line (draft at the end of this document).
-- [ ] Both open in a private browser window, proving they are public.
+- [ ] Both links, one per line (at the top of this document, and at the end). *Each partner submits.*
+- [x] Both are public. *Checked December 7: anonymous requests answer, and GitHub reports both public. A private-window check by each partner before submitting is still recommended.*
 - [ ] George and Asha each confirm what the other is submitting.
 
 **4b. Physical iPhone checks (not required; settles four findings)**
@@ -118,7 +212,7 @@ The full plan, with its own readiness checklist, is `MODULE8_PRESENTATION_PLAN.m
 - [ ] Record the backup video of the working demonstration from the merged `main`, on the isolated test database (plan, section 6); keep it in two places outside the repository.
 - [ ] Rehearse with Asha on the presenting computer, on the day; start Docker and both halves before the presentation.
 - [ ] Asha's own sections of `MODULE8_PRESENTATION_NOTES.md` (2 and 8).
-- [ ] Each team member uploads the PowerPoint or PDF to Canvas before 5:30 PM.
+- [ ] Each team member uploads the master presentation, `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, or its PDF, to Canvas before 5:30 PM.
 
 ---
 
@@ -236,15 +330,15 @@ None of the following appears in the official instructions. They were chosen by 
 
 ## Draft Canvas submission
 
-Two links, one per line, as the instructions require. The second line cannot be completed until the backend repository exists.
+Two links, one per line, as the instructions require. **Final, December 7.**
 
 ```
 https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend
-https://github.com/<backend owner>/language-of-computation-week6-assignment-backend
+https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend
 ```
 
 Before submitting:
 
-- [ ] Both links open in a private browser window (proves both are public).
-- [ ] `main` in both repositories holds the finished work.
-- [ ] Following both READMEs from a fresh clone produces a working application.
+- [x] Both links are public. *Checked December 7 (anonymous HTTP 200).*
+- [x] `main` in both repositories holds the finished work. *Frontend `7bdf0d2`; backend `f1e48d0`.*
+- [x] Following the README from a fresh clone produces a working application. *Frontend, December 7, on Windows. The backend was cloned fresh and run from its README on December 6.*

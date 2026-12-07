@@ -145,6 +145,8 @@ UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:
 
 The 6 observations are measurements a script cannot judge: five need a real device, one needs a person's decision. They are listed in `INTEGRATION_TESTING_CHECKLIST.md`. (Stage 4, before the two iPhone fixes: 265 / 258 / 0 / 7 and 319 / 312 / 0 / 7.)
 
+**Verified again from a fresh clone of `main` on December 7, after the merge:** the same numbers (266 / 260 / 0 / 6, and 320 / 314 / 0 / 6 with writes), plus 266 / 260 / 0 / 6 against the separate demonstration database. Details in `SUBMISSION_READINESS.md`.
+
 **These results are from Windows and Edge.** Asha ran the suite on a Mac in Chrome (December 6, at `007b9c0`): 257 checks passed read-only and 311 with `--write`. On the Mac, two checks fail at 320 pixels, because the page controls do not wrap with macOS fonts (known finding B14, non-blocking), and one landscape check is under its 10 % margin with nothing cut off.
 
 ## Scripts

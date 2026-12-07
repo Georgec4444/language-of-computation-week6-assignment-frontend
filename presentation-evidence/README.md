@@ -16,7 +16,7 @@ Two partners built one application from two repositories. George built the front
 
 ## 1b. The team deck and where its evidence comes from (December 7)
 
-The deck is `03_Module8_Team_Presentation_Team_Review.pptx`, in George's OneDrive `Documents` folder. It is built from Asha's `02_Module8_Team_Presentation_Asha_Revision.pptx`, which is unchanged and backed up beside it. The deck is not in this repository: it is a team file, and it embeds screenshots that are already here.
+The deck is `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, the team's shared master in George's OneDrive `Documents` folder (built on December 7 as the team-review deck, then renamed by George). It is built from Asha's `02_Module8_Team_Presentation_Asha_Revision.pptx`, which is unchanged and backed up beside it. The deck is not in this repository: it is a team file, and it embeds screenshots that are already here.
 
 | Slide | Evidence in this folder or repository |
 |---|---|
@@ -71,6 +71,8 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 `wider-checks-2026-12-04.json` holds the raw measurements from the December 4 wider checks.
 
 `recovery-check.mjs` and `recovery-check-2026-12-06.json` are the real outage test of December 6 (stage 4) and its results: 5 of 5.
+
+`final-check-2026-12-07/` holds the four result files of the final regression, from a fresh clone of `main` after the merge (December 7): `1-ordinary-dev-presentation.json`, `2-ordinary-prod-presentation.json`, `3-write-test-db.json`, `4-ordinary-demo-db.json`. All four: 0 failed.
 
 `isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it. Since December 7 it also describes the third copy, the **demonstration database** on port 8002.
 
