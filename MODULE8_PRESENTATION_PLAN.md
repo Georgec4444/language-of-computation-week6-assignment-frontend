@@ -2,7 +2,7 @@
 
 **Course:** MSAI-5523, Language of Computation, Lipscomb University
 **Team:** George (frontend) and Asha Abdulkadir (backend)
-**Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
+**Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint (`Module 8 - Library Application - Carlson & Abdulkadir.pptx`) or a PDF of it to Canvas **before 5:30 PM**.
 **Written:** December 6, 2026, evening, after the iPhone fixes were verified and while Asha's review of pull request #18 is awaited.
 
 **How this relates to the other documents**
@@ -16,7 +16,7 @@
   - a backup recording;
   - a readiness checklist;
   - the decisions still waiting for George.
-- George is making the PowerPoint separately (with ChatGPT). This plan does not create or edit the deck.
+- **The master presentation is `Module 8 - Library Application - Carlson & Abdulkadir.pptx`**, the team's shared deck in George's OneDrive. George and Asha edit it in PowerPoint. It is not renamed, overwritten, or copied, and this plan does not edit it.
 
 **Every figure here** comes from the Git history, GitHub, a saved test result, a screenshot in `presentation-evidence/screenshots/`, or a dated entry in `DEVELOPMENT_LOG.md`. Anything not yet done is marked **not yet**, and no physical test that has not been performed is counted as passed.
 
@@ -29,7 +29,7 @@
 **Files, in George's OneDrive `Documents` folder:**
 - **`02_Module8_Team_Presentation_Asha_Revision.pptx`:** Asha's original, never opened for writing. Unchanged: same checksum before and after.
 - **`02_Module8_Team_Presentation_Asha_Revision_BACKUP_2026-12-07.pptx`:** a byte-for-byte backup copy.
-- **`03_Module8_Team_Presentation_Team_Review.pptx`:** the new team-review deck, 18 slides.
+- **The new team-review deck, 18 slides**, saved first as `03_Module8_Team_Presentation_Team_Review.pptx`. **George renamed it on December 7 to `Module 8 - Library Application - Carlson & Abdulkadir.pptx`: the official, shared master.** Every reference below to "the team-review deck" means that file.
 
 **What changed in the team-review deck:**
 
@@ -344,5 +344,5 @@ Say which one is being shown.
 
 **Submission**
 - [ ] The final deck saved as PowerPoint **and** PDF.
-- [ ] George uploads it to Canvas before 5:30 PM, December 10.
-- [ ] Asha uploads it to Canvas before 5:30 PM, December 10.
+- [ ] George uploads `Module 8 - Library Application - Carlson & Abdulkadir.pptx` (or its PDF) to Canvas before 5:30 PM, December 10.
+- [ ] Asha uploads the same file (or its PDF) to Canvas before 5:30 PM, December 10.

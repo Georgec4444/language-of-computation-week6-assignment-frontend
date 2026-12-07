@@ -16,7 +16,7 @@ Two partners built one application from two repositories. George built the front
 
 ## 1b. The team deck and where its evidence comes from (December 7)
 
-The deck is `03_Module8_Team_Presentation_Team_Review.pptx`, in George's OneDrive `Documents` folder. It is built from Asha's `02_Module8_Team_Presentation_Asha_Revision.pptx`, which is unchanged and backed up beside it. The deck is not in this repository: it is a team file, and it embeds screenshots that are already here.
+The deck is `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, the team's shared master in George's OneDrive `Documents` folder (built on December 7 as the team-review deck, then renamed by George). It is built from Asha's `02_Module8_Team_Presentation_Asha_Revision.pptx`, which is unchanged and backed up beside it. The deck is not in this repository: it is a team file, and it embeds screenshots that are already here.
 
 | Slide | Evidence in this folder or repository |
 |---|---|

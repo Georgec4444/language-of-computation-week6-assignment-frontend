@@ -65,6 +65,20 @@ https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backe
 
 Both answered an anonymous request on December 7 (HTTP 200), and GitHub reports both as public with `main` as the default branch.
 
+### Module 6: final submission checklist (each partner)
+
+- [ ] Open Module 6 in Canvas.
+- [ ] Paste the two links above, **one per line, frontend first**, exactly as written.
+- [ ] Before submitting, open each link in a private browser window. Each should show the repository without signing in, with `main` holding the README.
+- [ ] Submit by **Wednesday, December 9, 11:59 PM**.
+- [ ] Tell the other partner it is done. George and Asha each confirm both submissions are in.
+
+**Checked on December 7, after the final merge:**
+- both repositories are public and answer without signing in;
+- the default branch of each is `main`;
+- each `main` has its README and the finished work;
+- the frontend's `main` passed the fresh-clone verification.
+
 ### Final requirement status (December 7)
 
 | # | Requirement | State |
@@ -79,7 +93,7 @@ Both answered an anonymous request on December 7 (HTTP 200), and GitHub reports 
 | R8 | Backend in a sister folder | **Met** |
 | R9 | Integration from the actual `openapi.json` | **Met on `main`** |
 | R10 | Feature branches, then merge into `main` | **Met:** pull requests #18 and #17 merged with merge commits; 19 branches kept |
-| R11 | Both links in Canvas, one per line | **Not yet. The one remaining blocker:** George and Asha each submit |
+| R11 | Both links in Canvas, one per line | **Not yet. The one remaining blocker:** George and Asha each submit (checklist below) |
 | R12 | By Wednesday, December 9, 11:59 PM | On schedule |
 
 ---
@@ -198,7 +212,7 @@ The full plan, with its own readiness checklist, is `MODULE8_PRESENTATION_PLAN.m
 - [ ] Record the backup video of the working demonstration from the merged `main`, on the isolated test database (plan, section 6); keep it in two places outside the repository.
 - [ ] Rehearse with Asha on the presenting computer, on the day; start Docker and both halves before the presentation.
 - [ ] Asha's own sections of `MODULE8_PRESENTATION_NOTES.md` (2 and 8).
-- [ ] Each team member uploads the PowerPoint or PDF to Canvas before 5:30 PM.
+- [ ] Each team member uploads the master presentation, `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, or its PDF, to Canvas before 5:30 PM.
 
 ---
 

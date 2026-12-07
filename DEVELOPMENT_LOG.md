@@ -3752,7 +3752,7 @@ George asked for the following:
 **The deck** (George's OneDrive `Documents` folder):
 - **Asha's original:** never opened for writing. Its checksum was the same before and after.
 - **The backup:** a byte-for-byte copy, `…_BACKUP_2026-12-07.pptx`.
-- **How the new deck was built:** a copy was edited through PowerPoint itself, by script, and saved as `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides).
+- **How the new deck was built:** a copy was edited through PowerPoint itself, by script, and saved as `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides). *Renamed by George the same morning to `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, the shared master; see the fourth part.*
 - **What changed:** slide by slide in `MODULE8_PRESENTATION_PLAN.md`, section 0.
 - **The new slide 12** shows:
   - B7 and B12, with emulated before-and-after images, labeled as emulated;
@@ -3976,13 +3976,52 @@ https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backe
 
 - A number on a screen means little without the database it came from. Say which one, every time.
 
+#### Fourth part: the official presentation file, and the final documentation merge
+
+**The official presentation file.**
+- George renamed the team-review deck to `Module 8 - Library Application - Carlson & Abdulkadir.pptx`, the team's shared, collaborative master in OneDrive.
+- **George's instruction:** it is not renamed, overwritten, modified, or copied.
+- Every current reference in the documentation now uses this name:
+  - the presentation notes;
+  - the plan, including its upload checklist;
+  - the evidence index;
+  - the readiness report's upload item;
+  - this journal's status.
+- Two places are left as history: the sentence above that tells how the deck was first saved, and the plan's record of Asha's original files.
+
+**A copy made before the instruction.**
+- When the old file name disappeared on December 7, the AI saved a copy of the deck as built, `03_Module8_Team_Presentation_Team_Review_AS_BUILT_2026-12-07.pptx`, so that the 18-slide version could not be lost.
+- That was before George said not to create copies.
+- The copy is not the master, and nothing refers to it. **Whether to delete it is George's decision;** it has not been deleted.
+
+**Pull request #19** (this record of the merge and the final verification):
+- George authorized merging it once checked: mergeable, and with no unintended changes.
+- Checked before merging: documentation, presentation-notes, and test-result files only, with no application code.
+- Merged with a merge commit, keeping its branch: **20 branches** in all, none deleted, and no history rewritten.
+
+**Ready for Canvas** (checked December 7):
+- **Frontend:** public; `main` holds the merged application and its documentation.
+- **Backend:** public; `main` is `f1e48d0`, with the README for Windows and Mac.
+- Both answer without signing in.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The AI saved an extra copy of the deck** when the original file name disappeared, instead of first asking George what had happened. George had renamed the file and had it open. | Recorded here. No copy is made from now on, and the copy's fate is left to George. |
+
+**Lessons from this part (also added to the running list)**
+
+- When a file disappears, ask what happened before acting to protect it. The person may have just moved it.
+
 **Status at the end of this entry**
 
 - **Pull request #18:** **merged** December 7, 8:20 AM (`ec98048`), with Asha's approval and George's final authorization.
 - **Pull request #17:** **merged** right after (`7bdf0d2`). `main` is `7bdf0d2`; 19 branches kept.
 - **Final verification:** a fresh clone of `main` passes lint, build, and four interface runs with 0 failed.
 - **Module 6 blocker remaining:** only the Canvas submission, by each partner, by December 9, 11:59 PM.
-- **Team deck:** `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides), in George's OneDrive `Documents` folder, for review by George and Asha.
+- **Presentation:** `Module 8 - Library Application - Carlson & Abdulkadir.pptx` (18 slides), the team's shared master in George's OneDrive. George and Asha edit it in PowerPoint.
+- **Pull request #19:** the final documentation record; merged with George's authorization after the final check. 20 branches.
 - **Databases:**
   - presentation, port 8000: unchanged;
   - test, port 8001: unchanged;
@@ -4093,6 +4132,7 @@ https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backe
 96. **Look at the rendered result. A setting that reports success may not change what is shown.** Caption text stayed bold after a script turned bold off; only the rendered slide showed it. *(Added December 7.)*
 97. **Before giving a new item a name, check the name is not already used in the same document.** Asha's R1 and R2 were also two requirement numbers. *(Added December 7.)*
 98. **A number on a screen means little without the database it came from.** The iPhone's 10,004 books were the test database's; the demonstration database's 10,000 are correct. *(Added December 7.)*
+99. **When a file disappears, ask what happened before acting to protect it.** The deck had been renamed by George, not lost. *(Added December 7.)*
 
 ---
 
