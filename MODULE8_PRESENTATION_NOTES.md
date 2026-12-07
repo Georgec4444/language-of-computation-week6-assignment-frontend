@@ -259,6 +259,8 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 6:13 PM** | **The fixes seen on the real iPhone:** all four Loans tabs visible upright; "Actions" visible sideways. The overdue-date layout still to check on the phone. Numbers match the test database (10,005 books, 21 loans). |
 | **Sun, Dec 6, about 6:20 PM** | **B12 verified on the iPhone:** overdue dates and their red notes correct sideways; "Actions" fully visible. **Both mobile fixes are now confirmed on the real device.** |
 | **Sun, Dec 6, evening** | **George emails Asha a project status update.** Asha accepts the frontend invitation (on GitHub at 18:15): both invitations are now accepted. Asha's review of pull request #18 is pending. Presentation plan written. |
+| **Mon, Dec 7, morning** | **Asha's final notes and revised deck received.** The team-review deck is built (18 slides, with the new iPhone slide). The documentation is committed. A separate demonstration database is created on port 8002. |
+| **Mon, Dec 7, 8:20 AM** | **The integration reaches `main`.** Pull request #18, approved by Asha, is merged (`ec98048`), then #17 (`7bdf0d2`). All 19 branches are kept. A fresh clone of `main` passes lint and build, and four interface runs with 0 failed (presentation, production build, test database with writes, demonstration database). |
 | Dec 7 to 9 | **PENDING.** The remaining physical iPhone checks; Asha's review; George's approval; the merge into `main`; both links in Canvas. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
@@ -821,6 +823,6 @@ Arranged by the professor's five requirements. Names in brackets are suggestions
 - [ ] A recording of the working demonstration.
 - [x] iPhone results (`INTEGRATION_TESTING_CHECKLIST.md`, section 11). *December 6: visual checks, B7 and B12 found, fixed, and verified on the device. The interaction and accessibility checks are **not yet performed**.*
 - [x] A demonstration script, speaking split, and backup recording plan: `MODULE8_PRESENTATION_PLAN.md`. *December 6.*
-- [ ] The final numbers: tests, findings fixed and open, pull requests in both repositories.
+- [x] The final numbers (December 7): **frontend** 18 pull requests, all merged, 19 branches; **backend** 3 pull requests, all merged; tests from a fresh clone 266 / 260 / 0 / 6, and 320 / 314 / 0 / 6 with writes; backend 223 / 223. Open findings: B10, B11, A9, A10, A11 (need a device, a person, or a real contrast theme) and B13, B14 (known, non-blocking). *The deck's slides 13 and 14 still say "not yet merged" and "16 merged (2 open)": to update.*
 - [ ] The allowed length of the presentation.
 - [ ] Each team member's upload to Canvas before 5:30 PM on December 10.

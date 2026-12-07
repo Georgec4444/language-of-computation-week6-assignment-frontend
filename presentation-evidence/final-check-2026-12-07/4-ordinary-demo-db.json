@@ -1,0 +1,1622 @@
+{
+  "ranAt": "2026-12-07T14:29:54.616Z",
+  "base": "http://localhost:4173",
+  "api": "http://localhost:8002",
+  "backend": {
+    "status": "ok",
+    "database": "ok",
+    "initialized": true,
+    "books": 10000,
+    "as_of": "2026-12-07"
+  },
+  "browser": "Edg/158.0.4370.61",
+  "skipped": [],
+  "results": [
+    {
+      "area": "nav",
+      "name": "direct load /",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Dashboard\",\"title\":\"Dashboard · Library Application\",\"active\":\"Dashboard\",\"current\":\"Dashboard\",\"status\":\"Backend connected\"}"
+    },
+    {
+      "area": "nav",
+      "name": "direct load /books",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Books\",\"title\":\"Books · Library Application\",\"active\":\"Books\",\"current\":\"Books\",\"status\":\"Backend connected\"}"
+    },
+    {
+      "area": "nav",
+      "name": "direct load /members",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Members\",\"title\":\"Members · Library Application\",\"active\":\"Members\",\"current\":\"Members\",\"status\":\"Backend connected\"}"
+    },
+    {
+      "area": "nav",
+      "name": "direct load /loans",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Loans\",\"title\":\"Loans · Library Application\",\"active\":\"Loans\",\"current\":\"Loans\",\"status\":\"Backend connected\"}"
+    },
+    {
+      "area": "nav",
+      "name": "each page has its own browser tab title that names the page",
+      "status": "PASS",
+      "detail": "{\"/\":\"Dashboard · Library Application\",\"/books\":\"Books · Library Application\",\"/members\":\"Members · Library Application\",\"/loans\":\"Loans · Library Application\"}"
+    },
+    {
+      "area": "nav",
+      "name": "sidebar click -> Books",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Books\",\"path\":\"/books\",\"marker\":true,\"focus\":\"body\",\"scrollY\":0}"
+    },
+    {
+      "area": "nav",
+      "name": "sidebar click -> Members",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Members\",\"path\":\"/members\",\"marker\":true,\"focus\":\"body\",\"scrollY\":0}"
+    },
+    {
+      "area": "nav",
+      "name": "sidebar click -> Loans",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Loans\",\"path\":\"/loans\",\"marker\":true,\"focus\":\"body\",\"scrollY\":0}"
+    },
+    {
+      "area": "nav",
+      "name": "sidebar click -> Dashboard",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Dashboard\",\"path\":\"/\",\"marker\":true,\"focus\":\"body\",\"scrollY\":0}"
+    },
+    {
+      "area": "nav",
+      "name": "browser Back returns to previous page",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "browser Forward works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "dashboard card -> Books",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "dashboard card -> Members",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "dashboard card -> Loans",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "unknown address shows Page not found",
+      "status": "PASS",
+      "detail": "{\"heading\":\"Page not found\",\"active\":0,\"status\":true}"
+    },
+    {
+      "area": "nav",
+      "name": "Back to dashboard link works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "nav",
+      "name": "a newly opened page starts at the top",
+      "status": "PASS",
+      "detail": "scrollY=0"
+    },
+    {
+      "area": "backend",
+      "name": "the indicator reports the backend's real state: \"Backend connected\"",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend connected\",\"detail\":\"· 10,000 books\",\"role\":\"status\",\"title\":\"Connected to the library backend at http://localhost:8002. 10,000 books. Server date 2026-12-07.\",\"cls\":\"backend-status is-connected\"}"
+    },
+    {
+      "area": "backend",
+      "name": "the indicator shows the book count from the health check (10,000 books)",
+      "status": "PASS",
+      "detail": "· 10,000 books"
+    },
+    {
+      "area": "backend",
+      "name": "the indicator is a status region, and its tooltip names the server address and date",
+      "status": "PASS",
+      "detail": "Connected to the library backend at http://localhost:8002. 10,000 books. Server date 2026-12-07."
+    },
+    {
+      "area": "backend",
+      "name": "the app itself asked the backend's health check",
+      "status": "PASS",
+      "detail": "[{\"path\":\"/api/health\",\"status\":0},{\"path\":\"/api/dashboard\",\"status\":0},{\"path\":\"/api/health\",\"status\":200},{\"path\":\"/api/dashboard\",\"status\":200}]"
+    },
+    {
+      "area": "backend",
+      "name": "a request from the app's own address reaches the backend in a real browser (no security block)",
+      "status": "PASS",
+      "detail": "[{\"path\":\"/api/health\",\"status\":0},{\"path\":\"/api/dashboard\",\"status\":0},{\"path\":\"/api/health\",\"status\":200},{\"path\":\"/api/dashboard\",\"status\":200}]"
+    },
+    {
+      "area": "backend",
+      "name": "the page can read the backend's answer (the backend allows this address)",
+      "status": "PASS",
+      "detail": "{\"ok\":true,\"books\":10000}"
+    },
+    {
+      "area": "backend",
+      "name": "backend unreachable: the indicator says \"Backend unavailable\" and explains why in its tooltip",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend unavailable\",\"title\":\"Cannot reach the library server. Check that the backend is running, then try again. (http://localhost:8002)\",\"h1\":\"Books\",\"rows\":0,\"cls\":\"backend-status is-unavailable\",\"nav\":4,\"alert\":\"alert\",\"alertText\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"retry\":true}"
+    },
+    {
+      "area": "backend",
+      "name": "backend unreachable: the page does not go blank; it keeps its heading and menu and says it cannot reach the server, with \"Try again\"",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend unavailable\",\"title\":\"Cannot reach the library server. Check that the backend is running, then try again. (http://localhost:8002)\",\"h1\":\"Books\",\"rows\":0,\"cls\":\"backend-status is-unavailable\",\"nav\":4,\"alert\":\"alert\",\"alertText\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"retry\":true}"
+    },
+    {
+      "area": "backend",
+      "name": "backend answers 503: the indicator shows the backend's own error message",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend unavailable\",\"title\":\"Simulated outage: the database is unavailable. (http://localhost:8002)\"}"
+    },
+    {
+      "area": "backend",
+      "name": "when the backend comes back, the indicator recovers by itself on the next check (\"Backend connected\")",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend connected\"}"
+    },
+    {
+      "area": "backend",
+      "name": "375px: the indicator keeps its full label on screen; the book count moves to the tooltip",
+      "status": "PASS",
+      "detail": "{\"label\":\"Backend connected\",\"detailShown\":false,\"fits\":true}"
+    },
+    {
+      "area": "dashboard",
+      "name": "4 stat cards show the backend's numbers: books, members, active loans, overdue loans",
+      "status": "PASS",
+      "detail": "{\"shown\":\"10,000|6|8|2\",\"backend\":\"10,000|6|8|2\"}"
+    },
+    {
+      "area": "dashboard",
+      "name": "each card adds a detail from the same answer (copies available, active and suspended, due soon, as-of date)",
+      "status": "PASS",
+      "detail": "[\"9,992 of 10,000 copies available\",\"5 active, 1 suspended\",\"2 due soon\",\"As of Dec 7, 2026\"]"
+    },
+    {
+      "area": "dashboard",
+      "name": "3 section cards",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "dashboard",
+      "name": "the temporary integration checklist and progress bar are gone, and so is the \"Frontend preview\" label",
+      "status": "PASS",
+      "detail": "{\"checklist\":0,\"progress\":false,\"preview\":false,\"footer\":\"Book data: goodbooks-10k Zygmunt Zając, CC BY-SA 4.0\"}"
+    },
+    {
+      "area": "dashboard",
+      "name": "the sidebar credits the book data and its license (goodbooks-10k, CC BY-SA 4.0)",
+      "status": "PASS",
+      "detail": "Book data: goodbooks-10k Zygmunt Zając, CC BY-SA 4.0"
+    },
+    {
+      "area": "dashboard",
+      "name": "1440px: the four statistics cards sit in one row",
+      "status": "PASS",
+      "detail": "[{\"l\":280,\"t\":175,\"w\":262,\"h\":242},{\"l\":569,\"t\":175,\"w\":262,\"h\":242},{\"l\":857,\"t\":175,\"w\":262,\"h\":242},{\"l\":1146,\"t\":175,\"w\":262,\"h\":242}]"
+    },
+    {
+      "area": "dashboard",
+      "name": "1440px: the three section cards sit in one row, of equal size",
+      "status": "PASS",
+      "detail": "[{\"l\":280,\"t\":433,\"w\":358,\"h\":233},{\"l\":665,\"t\":433,\"w\":358,\"h\":233},{\"l\":1050,\"t\":433,\"w\":358,\"h\":233}]"
+    },
+    {
+      "area": "dashboard",
+      "name": "when the summary cannot be loaded, an alert says so and the cards show dashes, not invented numbers",
+      "status": "PASS",
+      "detail": "{\"alert\":\"alert\",\"title\":\"Could not load the library summary\",\"values\":\"————\",\"hints\":\"Not available|Not available|Not available|Not available\"}"
+    },
+    {
+      "area": "dashboard",
+      "name": "\"Try again\" loads the summary once the backend answers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "dashboard",
+      "name": "1920x940: all seven cards are fully visible without scrolling",
+      "status": "PASS",
+      "detail": "{\"cards\":7,\"lowestCardBottom\":601,\"highestCardTop\":179,\"screenHeight\":940,\"pageHeight\":940,\"scrollY\":0}"
+    },
+    {
+      "area": "dashboard",
+      "name": "1920px: the dashboard uses the wide screen (more than 1400px across) without scrolling sideways",
+      "status": "PASS",
+      "detail": "{\"dashboardWidth\":1608,\"overflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "the catalog shows the first page of real books from the backend, in the backend's order",
+      "status": "PASS",
+      "detail": "{\"rows\":25,\"firstOnPage\":\"1,000 Places to See Before You Die\",\"firstFromBackend\":\"1,000 Places to See Before You Die\"}"
+    },
+    {
+      "area": "books",
+      "name": "only one page is held in the browser: 25 rows, not all 10,000 books",
+      "status": "PASS",
+      "detail": "{\"rows\":25,\"backendTotal\":10000}"
+    },
+    {
+      "area": "books",
+      "name": "the count under the table gives the range and the backend's total, and the page number",
+      "status": "PASS",
+      "detail": "{\"rows\":25,\"titles\":[\"1,000 Places to See Before You Die\",\"100 Bullets, Vol. 1: First Shot, Last Call\",\"100 Love Sonnets\",\"100 Selected Poems\",\"10% Happier: How I Tamed the Voice in My Head, Reduced Stress Without Losing My Edge, and Found Self-Help That Actually Works\",\"10th Anniversary (Women's Murder Club, #10)\",\"11/22/63\",\"11 Birthdays (Willow Falls, #1)\",\"11th Hour (Women's Murder Club, #11)\",\"12th of Never (Women's Murder Club, #12)\",\"13 Gifts (Willow Falls, #3)\",\"13 Hours: The Inside Account of What Really Happened In Benghazi\",\"13 Little Blue Envelopes (Little Blue Envelope, #1)\",\"14\",\"1421: The Year China Discovered America\",\"1491: New Revelations of the Americas Before Columbus\",\"1493: Uncovering the New World Columbus Created\",\"14th Deadly Sin (Women’s Murder Club, #14)\",\"1/4 جرام\",\"15th Affair (Women's Murder Club #15)\",\"16 Lighthouse Road (Cedar Cove, #1)\",\"1776\",\"1919\",\"1984\",\"1Q84\"],\"foot\":\"Showing 1–25 of 10,000 books\",\"page\":\"Page 1 of 400\",\"banner\":false,\"toggle\":false}"
+    },
+    {
+      "area": "books",
+      "name": "no sample data is left: no sample-data notice and no preview switch",
+      "status": "PASS",
+      "detail": "{\"rows\":25,\"titles\":[\"1,000 Places to See Before You Die\",\"100 Bullets, Vol. 1: First Shot, Last Call\",\"100 Love Sonnets\",\"100 Selected Poems\",\"10% Happier: How I Tamed the Voice in My Head, Reduced Stress Without Losing My Edge, and Found Self-Help That Actually Works\",\"10th Anniversary (Women's Murder Club, #10)\",\"11/22/63\",\"11 Birthdays (Willow Falls, #1)\",\"11th Hour (Women's Murder Club, #11)\",\"12th of Never (Women's Murder Club, #12)\",\"13 Gifts (Willow Falls, #3)\",\"13 Hours: The Inside Account of What Really Happened In Benghazi\",\"13 Little Blue Envelopes (Little Blue Envelope, #1)\",\"14\",\"1421: The Year China Discovered America\",\"1491: New Revelations of the Americas Before Columbus\",\"1493: Uncovering the New World Columbus Created\",\"14th Deadly Sin (Women’s Murder Club, #14)\",\"1/4 جرام\",\"15th Affair (Women's Murder Club #15)\",\"16 Lighthouse Road (Cedar Cove, #1)\",\"1776\",\"1919\",\"1984\",\"1Q84\"],\"foot\":\"Showing 1–25 of 10,000 books\",\"page\":\"Page 1 of 400\",\"banner\":false,\"toggle\":false}"
+    },
+    {
+      "area": "books",
+      "name": "every row shows the backend's authors, ISBN (ISBN-13, else ISBN-10, else a dash), year, and copies",
+      "status": "PASS",
+      "detail": "25 rows compared"
+    },
+    {
+      "area": "books",
+      "name": "imported books show \"Read-only\" instead of Edit and Delete, and a visible sentence explains why",
+      "status": "PASS",
+      "detail": "{\"editButtons\":0,\"deleteButtons\":0,\"readOnly\":25,\"note\":\"Books imported from the Goodbooks-10k catalog are read-only, so they have no Edit or Delete. Books added through the library can be edited.\",\"noteVisible\":true,\"importedOnPage\":25}"
+    },
+    {
+      "area": "books",
+      "name": "Next shows the second page, exactly as the backend returns it",
+      "status": "PASS",
+      "detail": "{\"foot\":\"Showing 26–50 of 10,000 books\",\"page\":\"Page 2 of 400\",\"firstOnPage\":\"1Q84 #1-2 (1Q84, #1-2)\",\"firstFromBackend\":\"1Q84 #1-2 (1Q84, #1-2)\"}"
+    },
+    {
+      "area": "books",
+      "name": "Previous returns to page 1, where Previous is switched off and keyboard focus moves to Next",
+      "status": "PASS",
+      "detail": "{\"first\":\"1,000 Places to See Before You Die\",\"page\":\"Page 1 of 400\",\"prevDisabled\":true,\"focus\":\"btn btn--secondary btn--sm pagination__next\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by an author's surname shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"schultz\",\"backendTotal\":3,\"rows\":3,\"foot\":\"Showing 1–3 of 3 books\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by a title word typed in capitals shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"PLACES\",\"backendTotal\":10,\"rows\":10,\"foot\":\"Showing 1–10 of 10 books\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by an ISBN typed with a hyphen (finding B5) shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"978-0761104841\",\"backendTotal\":1,\"rows\":1,\"foot\":\"Showing 1 of 1 book\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by a publication year (finding B5) shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"2003\",\"backendTotal\":288,\"rows\":25,\"foot\":\"Showing 1–25 of 288 books\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by words from two fields, author and title (finding B5) shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"schultz places\",\"backendTotal\":1,\"rows\":1,\"foot\":\"Showing 1 of 1 book\"}"
+    },
+    {
+      "area": "books",
+      "name": "search by a name with extra spaces around it shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"  Schultz  \",\"backendTotal\":3,\"rows\":3,\"foot\":\"Showing 1–3 of 3 books\"}"
+    },
+    {
+      "area": "books",
+      "name": "a new search starts again at page 1",
+      "status": "PASS",
+      "detail": "{\"before\":\"Page 3 of 400\",\"after\":\"Page 1 of 192\"}"
+    },
+    {
+      "area": "books",
+      "name": "a year before year 1 is shown as BCE (finding B4): \"The Epic of Gilgamesh\"",
+      "status": "PASS",
+      "detail": "{\"backend\":-1750,\"shown\":\"1750 BCE\"}"
+    },
+    {
+      "area": "books",
+      "name": "an unknown year is shown as \"Unknown\" (finding B4)",
+      "status": "PASS",
+      "detail": "{\"title\":\"زغازيغ\",\"shown\":\"Unknown\"}"
+    },
+    {
+      "area": "books",
+      "name": "a search with no match shows a clear message and no paging",
+      "status": "PASS",
+      "detail": "{\"rows\":0,\"cards\":0,\"empty\":\"No matching books\",\"foot\":null,\"msg\":\"Nothing matches “zzqxj”. Try a title, an author, a year, or an ISBN.\",\"page\":null}"
+    },
+    {
+      "area": "books",
+      "name": "clearing the search shows the whole catalog again",
+      "status": "PASS",
+      "detail": "{\"rows\":25,\"cards\":0,\"empty\":null,\"foot\":\"Showing 51–75 of 10,000 books\",\"msg\":null,\"page\":\"Page 3 of 400\"}"
+    },
+    {
+      "area": "books",
+      "name": "while the catalog is on its way, a loading message is shown and announced",
+      "status": "PASS",
+      "detail": "{\"role\":\"status\",\"text\":\"Loading books…\"}"
+    },
+    {
+      "area": "books",
+      "name": "when the catalog cannot be loaded, an alert says so and offers \"Try again\"",
+      "status": "PASS",
+      "detail": "{\"role\":\"alert\",\"title\":\"Could not load the catalog\",\"text\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"retry\":true,\"rows\":0}"
+    },
+    {
+      "area": "books",
+      "name": "\"Try again\" loads the catalog once the backend answers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "books",
+      "name": "Add book opens an empty form with the backend's fields: Title, Authors, ISBN, Publication year",
+      "status": "PASS",
+      "detail": "{\"title\":\"Add a book\",\"sub\":\"Enter the details for a new catalog record. The library gets one copy.\",\"values\":[\"\",\"\",\"\",\"\"],\"submit\":\"Add book\",\"submitDisabled\":false,\"notice\":false,\"topInView\":true,\"inView\":true,\"names\":[\"title\",\"authors\",\"isbn\",\"publication_year\"],\"labels\":[\"Title\",\"Authors\",\"ISBN\",\"Publication year\"],\"focus\":\"aside.panel \\\"Add a bookEnter the de\\\" left=280\"}"
+    },
+    {
+      "area": "books",
+      "name": "Add book is ready to save: submit switched on, no \"not available yet\" notice",
+      "status": "PASS",
+      "detail": "Add book"
+    },
+    {
+      "area": "books",
+      "name": "opening the form moves keyboard focus into it",
+      "status": "PASS",
+      "detail": "aside.panel \"Add a bookEnter the de\" left=280"
+    },
+    {
+      "area": "books",
+      "name": "form fields accept typing",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "books",
+      "name": "pressing Enter with Authors missing sends nothing: Authors is named and focused, the form stays open",
+      "status": "PASS",
+      "detail": "{\"path\":\"/books\",\"panel\":true,\"rows\":25,\"errors\":[\"book-authors-error: Enter at least one author.\"],\"focus\":\"book-authors\"}"
+    },
+    {
+      "area": "books",
+      "name": "a year that is not a whole number is named beside the field before anything is sent",
+      "status": "PASS",
+      "detail": "{\"error\":\"Enter a whole number, such as 1999, or -500 for 500 BCE.\",\"focus\":\"book-publication_year\"}"
+    },
+    {
+      "area": "books",
+      "name": "adding a book: an ISBN already in use (409 isbn_taken) is shown beside the ISBN field, which receives focus; the form stays open",
+      "status": "PASS",
+      "detail": "{\"isbnError\":\"Simulated: another book already has this ISBN.\",\"yearError\":null,\"formError\":null,\"focus\":\"book-isbn\",\"open\":true,\"values\":[\"Test Title\",\"Sim Author\",\"978-0-00-000000-2\",\"1999\"]}"
+    },
+    {
+      "area": "books",
+      "name": "adding a book: a validation message (422) is shown beside the field it names; the form stays open",
+      "status": "PASS",
+      "detail": "{\"isbnError\":null,\"yearError\":\"Simulated: year 0 does not exist.\",\"formError\":null,\"focus\":\"book-publication_year\",\"open\":true,\"values\":[\"Test Title\",\"Sim Author\",\"978-0-00-000000-2\",\"1999\"]}"
+    },
+    {
+      "area": "books",
+      "name": "adding a book: a save that never reaches the server shows an alert and keeps everything typed; the form stays open",
+      "status": "PASS",
+      "detail": "{\"isbnError\":null,\"yearError\":null,\"formError\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"focus\":\"book-publication_year\",\"open\":true,\"values\":[\"Test Title\",\"Sim Author\",\"978-0-00-000000-2\",\"1999\"]}"
+    },
+    {
+      "area": "books",
+      "name": "while a book is being saved the button says \"Saving…\", cannot be pressed twice, and the fields are locked",
+      "status": "PASS",
+      "detail": "{\"text\":\"Saving…\",\"disabled\":true,\"fieldsDisabled\":true}"
+    },
+    {
+      "area": "books",
+      "name": "Cancel closes the form",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "books",
+      "name": "closing with Cancel returns focus to the button that opened the form",
+      "status": "PASS",
+      "detail": "button.btn \"Add book\" left=1287"
+    },
+    {
+      "area": "books",
+      "name": "Escape closes the form",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "books",
+      "name": "closing with Escape returns focus to the button that opened the form",
+      "status": "PASS",
+      "detail": "button.btn \"Add book\" left=1287"
+    },
+    {
+      "area": "books",
+      "name": "X button closes the form",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "books",
+      "name": "none of the simulated saves reached the backend: its book count is unchanged",
+      "status": "PASS",
+      "detail": "{\"before\":{\"titles\":10000,\"copies\":10000,\"available_copies\":9992},\"after\":{\"titles\":10000,\"copies\":10000,\"available_copies\":9992}}"
+    },
+    {
+      "area": "books",
+      "name": "Books: Add book while scrolled down @1280x700: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":80,\"topbarBottom\":64,\"viewport\":700,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "Books: Add book while scrolled down @1920x800: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":88,\"topbarBottom\":64,\"viewport\":800,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "Members: Edit last card while scrolled down @1280x700: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":80,\"topbarBottom\":64,\"viewport\":700,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "Loans: New checkout while scrolled down @1280x700: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":80,\"topbarBottom\":64,\"viewport\":700,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "Books: Add book while scrolled down @375x667: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":80,\"topbarBottom\":64,\"viewport\":667,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "books",
+      "name": "Members: Edit last card while scrolled down @375x667: form top is visible below the top bar and focused",
+      "status": "PASS",
+      "detail": "{\"panelTop\":80,\"topbarBottom\":64,\"viewport\":667,\"focusInPanel\":true,\"pageOverflow\":0}"
+    },
+    {
+      "area": "members",
+      "name": "the directory shows the backend's members, in the backend's order, with name, email, status, and loans",
+      "status": "PASS",
+      "detail": "{\"cards\":6,\"firstCard\":{\"name\":\"Avery Brooks\",\"email\":\"avery.brooks@example.edu\",\"status\":\"Active\",\"loans\":\"5 (1 overdue)\"},\"firstFromBackend\":{\"name\":\"Avery Brooks\",\"email\":\"avery.brooks@example.edu\",\"status\":\"Active\",\"loans\":\"5 (1 overdue)\"}}"
+    },
+    {
+      "area": "members",
+      "name": "the count under the cards gives the backend's total, and no sample data is left",
+      "status": "PASS",
+      "detail": "{\"foot\":\"Showing 1–6 of 6 members\",\"banner\":false,\"toggle\":false,\"inactive\":false}"
+    },
+    {
+      "area": "members",
+      "name": "member status uses the backend's words: \"Suspended\", never \"Inactive\"",
+      "status": "PASS",
+      "detail": "Active, Active, Active, Active, Active, Suspended"
+    },
+    {
+      "area": "members",
+      "name": "search by a first name shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"farah\",\"backendTotal\":1,\"cards\":1}"
+    },
+    {
+      "area": "members",
+      "name": "search by a surname typed in capitals shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"OKORO\",\"backendTotal\":1,\"cards\":1}"
+    },
+    {
+      "area": "members",
+      "name": "search by an email domain shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"example.edu\",\"backendTotal\":6,\"cards\":6}"
+    },
+    {
+      "area": "members",
+      "name": "search by the first part of an email address shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"dana.whitfield@\",\"backendTotal\":1,\"cards\":1}"
+    },
+    {
+      "area": "members",
+      "name": "a search with no match shows a clear message",
+      "status": "PASS",
+      "detail": "{\"rows\":0,\"cards\":0,\"empty\":\"No matching members\",\"foot\":null,\"msg\":\"Nothing matches “zzqxj”. Try a different name or email.\",\"page\":null}"
+    },
+    {
+      "area": "members",
+      "name": "Add member opens an empty form with first name, last name, email, and phone, ready to save",
+      "status": "PASS",
+      "detail": "{\"title\":\"Add a member\",\"sub\":\"Register a new library member.\",\"values\":[\"\",\"\",\"\",\"\"],\"submit\":\"Add member\",\"submitDisabled\":false,\"notice\":false,\"topInView\":true,\"inView\":true,\"labels\":[\"First name\",\"Last name\",\"Email\",\"Phone\"]}"
+    },
+    {
+      "area": "members",
+      "name": "saving an empty form names each required field beside it, marks it invalid, and focuses the first; nothing is sent",
+      "status": "PASS",
+      "detail": "{\"errors\":[\"member-first_name-error: Enter a first name.\",\"member-last_name-error: Enter a last name.\",\"member-email-error: Enter an email address.\"],\"focus\":\"member-first_name\",\"invalid\":[\"first_name\",\"last_name\",\"email\"]}"
+    },
+    {
+      "area": "members",
+      "name": "adding a member: an email already in use (409 email_taken) is shown beside the email field; the form stays open",
+      "status": "PASS",
+      "detail": "{\"emailError\":\"Simulated: another member already uses this email.\",\"lastError\":null,\"formError\":null,\"focus\":\"member-email\",\"open\":true,\"values\":[\"Sim\",\"Ulated\",\"sim.ulated@example.edu\",\"\"]}"
+    },
+    {
+      "area": "members",
+      "name": "adding a member: a validation message (422) is shown beside the field it names; the form stays open",
+      "status": "PASS",
+      "detail": "{\"emailError\":null,\"lastError\":\"Simulated: too long.\",\"formError\":null,\"focus\":\"member-last_name\",\"open\":true,\"values\":[\"Sim\",\"Ulated\",\"sim.ulated@example.edu\",\"\"]}"
+    },
+    {
+      "area": "members",
+      "name": "adding a member: a save that never reaches the server shows an alert and keeps everything typed; the form stays open",
+      "status": "PASS",
+      "detail": "{\"emailError\":null,\"lastError\":null,\"formError\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"focus\":\"member-last_name\",\"open\":true,\"values\":[\"Sim\",\"Ulated\",\"sim.ulated@example.edu\",\"\"]}"
+    },
+    {
+      "area": "members",
+      "name": "while a member is being saved the button says \"Saving…\", cannot be pressed twice, and the fields are locked",
+      "status": "PASS",
+      "detail": "{\"text\":\"Saving…\",\"disabled\":true,\"fieldsDisabled\":true}"
+    },
+    {
+      "area": "members",
+      "name": "Edit pre-fills the form with that member's values from the backend",
+      "status": "PASS",
+      "detail": "{\"form\":[\"Farah\",\"Haddad\",\"farah.haddad@example.edu\",\"\"],\"backend\":[\"Farah\",\"Haddad\",\"farah.haddad@example.edu\",null]}"
+    },
+    {
+      "area": "members",
+      "name": "saving an edit with nothing changed says so and sends nothing",
+      "status": "PASS",
+      "detail": "{\"formError\":\"Nothing has changed.\",\"open\":true}"
+    },
+    {
+      "area": "members",
+      "name": "Suspend asks first, names the member, and says what suspension means; focus starts on Cancel",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"title\":\"Suspend Avery Brooks?\",\"message\":\"Avery will not be able to borrow books until reactivated. Books already on loan can still be returned.\",\"buttons\":[\"Cancel\",\"Suspend\"],\"focus\":\"Cancel\"}"
+    },
+    {
+      "area": "members",
+      "name": "if the suspension never reaches the server, the confirmation stays open and says so",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"error\":\"Cannot reach the library server. Check that the backend is running, then try again.\"}"
+    },
+    {
+      "area": "members",
+      "name": "removing a member who has borrowed books (Avery Brooks) is not offered: the reason is given, with \"Suspend instead\"",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"title\":\"Avery Brooks cannot be removed\",\"message\":\"Avery has borrowed books before, so the library keeps the record and its loan history. You can suspend the member instead: suspended members cannot borrow, and can still return books.\",\"buttons\":[\"Cancel\",\"Suspend instead\"]}"
+    },
+    {
+      "area": "members",
+      "name": "none of these checks changed the backend: its member and loan counts are unchanged",
+      "status": "PASS",
+      "detail": "{\"before\":{\"total\":6,\"active\":5,\"suspended\":1},\"after\":{\"total\":6,\"active\":5,\"suspended\":1}}"
+    },
+    {
+      "area": "members",
+      "name": "email tooltip appears on real mouse hover",
+      "status": "PASS",
+      "detail": "{\"visibility\":\"visible\",\"opacity\":\"1\",\"text\":\"avery.brooks@example.edu\",\"insideViewport\":true}"
+    },
+    {
+      "area": "members",
+      "name": "emails cut off with \"...\" at 1440px",
+      "status": "NOTE",
+      "detail": "0 of 6",
+      "needs": "device"
+    },
+    {
+      "area": "members",
+      "name": "emails cut off with \"...\" at 1280px",
+      "status": "NOTE",
+      "detail": "0 of 6",
+      "needs": "device"
+    },
+    {
+      "area": "members",
+      "name": "emails cut off with \"...\" at 1024px",
+      "status": "NOTE",
+      "detail": "1 of 6",
+      "needs": "device"
+    },
+    {
+      "area": "members",
+      "name": "emails cut off with \"...\" at 375px",
+      "status": "NOTE",
+      "detail": "3 of 6",
+      "needs": "device"
+    },
+    {
+      "area": "members",
+      "name": "at every width from 320 to 1920 pixels, every button, badge, and name stays inside its member card",
+      "status": "PASS",
+      "detail": "none outside"
+    },
+    {
+      "area": "members",
+      "name": "keyboard Tab stops on the page (links, buttons, inputs, emails)",
+      "status": "NOTE",
+      "detail": "{\"total\":35,\"emailStops\":6,\"emailRole\":null}",
+      "needs": "human"
+    },
+    {
+      "area": "loans",
+      "name": "the four tabs are All, Checked out, Overdue, Returned, and their counts are the backend's counts",
+      "status": "PASS",
+      "detail": "{\"shown\":\"10,8,2,2\",\"backend\":\"10,8,2,2\"}"
+    },
+    {
+      "area": "loans",
+      "name": "the table shows the backend's loans, in the backend's order, with book, member, and status",
+      "status": "PASS",
+      "detail": "{\"rows\":10,\"first\":{\"book\":\"Angels & Demons  (Robert Langdon, #1)\",\"member\":\"Dana Whitfield\",\"due\":\"Nov 11, 2026\",\"status\":\"Returned\"},\"firstFromBackend\":{\"book\":\"Angels & Demons  (Robert Langdon, #1)\",\"member\":\"Dana Whitfield\",\"status\":\"Returned\"}}"
+    },
+    {
+      "area": "loans",
+      "name": "every overdue loan has its due date highlighted, with the backend's count of days overdue",
+      "status": "PASS",
+      "detail": "{\"highlighted\":[\"Nov 27, 2026, 10 days overdue\",\"Dec 6, 2026, 1 day overdue\"],\"backend\":[10,1]}"
+    },
+    {
+      "area": "loans",
+      "name": "tab All shows the backend's loans for status \"all\", and only matching statuses",
+      "status": "PASS",
+      "detail": "{\"rows\":10,\"pressed\":\"true,false,false,false\",\"statuses\":[\"Returned\",\"Overdue\",\"Due soon\",\"On loan\"],\"backendRows\":10}"
+    },
+    {
+      "area": "loans",
+      "name": "tab Checked out shows the backend's loans for status \"active\", and only matching statuses",
+      "status": "PASS",
+      "detail": "{\"rows\":8,\"pressed\":\"false,true,false,false\",\"statuses\":[\"Overdue\",\"Due soon\",\"On loan\"],\"backendRows\":8}"
+    },
+    {
+      "area": "loans",
+      "name": "tab Overdue shows the backend's loans for status \"overdue\", and only matching statuses",
+      "status": "PASS",
+      "detail": "{\"rows\":2,\"pressed\":\"false,false,true,false\",\"statuses\":[\"Overdue\"],\"backendRows\":2}"
+    },
+    {
+      "area": "loans",
+      "name": "tab Returned shows the backend's loans for status \"returned\", and only matching statuses",
+      "status": "PASS",
+      "detail": "{\"rows\":2,\"pressed\":\"false,false,false,true\",\"statuses\":[\"Returned\"],\"backendRows\":2}"
+    },
+    {
+      "area": "loans",
+      "name": "search by a book title shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"angels & demons  (robert langdon, #1)\",\"backendTotal\":1,\"rows\":1}"
+    },
+    {
+      "area": "loans",
+      "name": "the tab counts follow the search for a book title (finding B6)",
+      "status": "PASS",
+      "detail": "{\"query\":\"angels & demons  (robert langdon, #1)\",\"shown\":\"1,0,0,1\",\"backend\":\"1,0,0,1\"}"
+    },
+    {
+      "area": "loans",
+      "name": "search by a member's first name shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"dana\",\"backendTotal\":1,\"rows\":1}"
+    },
+    {
+      "area": "loans",
+      "name": "the tab counts follow the search for a member's first name (finding B6)",
+      "status": "PASS",
+      "detail": "{\"query\":\"dana\",\"shown\":\"1,0,0,1\",\"backend\":\"1,0,0,1\"}"
+    },
+    {
+      "area": "loans",
+      "name": "search by a first name typed in capitals shows what the backend finds",
+      "status": "PASS",
+      "detail": "{\"query\":\"BIANCA\",\"backendTotal\":2,\"rows\":2}"
+    },
+    {
+      "area": "loans",
+      "name": "the tab counts follow the search for a first name typed in capitals (finding B6)",
+      "status": "PASS",
+      "detail": "{\"query\":\"BIANCA\",\"shown\":\"2,1,1,1\",\"backend\":\"2,1,1,1\"}"
+    },
+    {
+      "area": "loans",
+      "name": "a search and a tab with no loan in common show a clear message",
+      "status": "PASS",
+      "detail": "{\"rows\":0,\"empty\":\"No matching loans\",\"q\":\"dana\",\"tab\":2}"
+    },
+    {
+      "area": "loans",
+      "name": "searching for a due date as the table shows it gives the backend's answer (dates are not searchable, by design; finding B5)",
+      "status": "PASS",
+      "detail": "{\"query\":\"Nov 11, 2026\",\"backendTotal\":0,\"rows\":0}"
+    },
+    {
+      "area": "loans",
+      "name": "every unreturned loan has a working \"Mark returned\" button named for its book and member; every returned loan a dash",
+      "status": "PASS",
+      "detail": "{\"buttons\":[\"Mark returned: The Fault in Our Stars, Bianca Okoro\",\"Mark returned: Twilight (Twilight, #1), Avery Brooks\",\"Mark returned: The Hunger Games (The Hunger Games, #1), Avery Brooks\",\"Mark returned: Harry Potter and the Sorcerer's Stone (Harry Potter, #1), Avery Brooks\",\"Mark returned: The Catcher in the Rye, Caleb Nguyen\",\"Mark returned: Pride and Prejudice, Elias Moreno\",\"Mark returned: The Great Gatsby, Avery Brooks\",\"Mark returned: To Kill a Mockingbird, Avery Brooks\"],\"switchedOff\":0,\"dashes\":2}"
+    },
+    {
+      "area": "loans",
+      "name": "Mark returned asks for confirmation first, naming the book and member; focus starts on Cancel",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"title\":\"Mark this loan returned?\",\"message\":\"“The Fault in Our Stars”, borrowed by Bianca Okoro on Nov 13, 2026. It will be recorded as returned today.\",\"focus\":\"Cancel\",\"confirm\":\"Mark returned\"}"
+    },
+    {
+      "area": "loans",
+      "name": "Cancel closes the confirmation and nothing is sent: the backend's loan counts are unchanged",
+      "status": "PASS",
+      "detail": "{\"open\":false,\"before\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2},\"after\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2}}"
+    },
+    {
+      "area": "loans",
+      "name": "returning when the backend refuses (already returned): the confirmation stays open and shows the message as an alert",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"error\":\"Simulated: this loan was already returned.\",\"role\":\"alert\"}"
+    },
+    {
+      "area": "loans",
+      "name": "returning when the backend cannot be reached: the confirmation stays open and shows the message as an alert",
+      "status": "PASS",
+      "detail": "{\"open\":true,\"error\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"role\":\"alert\"}"
+    },
+    {
+      "area": "loans",
+      "name": "New checkout opens a working form: submit switched on, no \"not available yet\" notice",
+      "status": "PASS",
+      "detail": "{\"title\":\"New checkout\",\"sub\":\"Lend a book to a member.\",\"values\":[\"\",\"\",\"\",\"\"],\"submit\":\"Check out book\",\"submitDisabled\":false,\"notice\":false,\"topInView\":true,\"inView\":true,\"dateInputs\":0,\"dueRule\":\"Dec 21, 2026: 14 days after checkout. The library server sets it.\",\"names\":[\"book_id\",\"member_id\"]}"
+    },
+    {
+      "area": "loans",
+      "name": "the checkout form has no due-date field; it shows the date the server will set, Dec 21, 2026 (finding B8)",
+      "status": "PASS",
+      "detail": "{\"dateInputs\":0,\"dueRule\":\"Dec 21, 2026: 14 days after checkout. The library server sets it.\"}"
+    },
+    {
+      "area": "loans",
+      "name": "submitting with nothing chosen says what is missing beside each field, focuses the first, and sends nothing",
+      "status": "PASS",
+      "detail": "{\"errors\":[\"Choose a book.\",\"Choose a member.\"],\"focus\":\"loan-book\",\"open\":true}"
+    },
+    {
+      "area": "loans",
+      "name": "the member choice lists the backend's active members, and no suspended member",
+      "status": "PASS",
+      "detail": "{\"listed\":[\"Avery Brooks\",\"Farah Haddad\",\"Elias Moreno\",\"Caleb Nguyen\",\"Bianca Okoro\"],\"suspended\":[\"Dana Whitfield\"]}"
+    },
+    {
+      "area": "loans",
+      "name": "the book choice searches the backend's available books: at most ten matches and a count",
+      "status": "PASS",
+      "detail": "{\"query\":\"Places\",\"titles\":[\"1,000 Places to See Before You Die\",\"All the Bright Places\",\"Dark Places\",\"Hinds' Feet on High Places\",\"Oh, The Places You'll Go!\",\"The Crossing Places (Ruth Galloway, #1)\",\"The Dark and Hollow Places (The Forest of Hands and Teeth, #3)\",\"The Geography of Bliss: One Grump's Search for the Happiest Places in the World\",\"The Places in Between\",\"The Places That Scare You: A Guide to Fearlessness in Difficult Times\"],\"status\":\"10 matching available books.\",\"backendTotal\":10}"
+    },
+    {
+      "area": "loans",
+      "name": "choosing a book and a member shows each choice with a \"Change\" button and clears the messages",
+      "status": "PASS",
+      "detail": "{\"book\":\"2618\",\"member\":\"1\",\"changes\":[\"Change\",\"Change\"],\"errors\":0}"
+    },
+    {
+      "area": "loans",
+      "name": "while the checkout is on its way the button says \"Checking out…\" and cannot be pressed twice",
+      "status": "PASS",
+      "detail": "{\"text\":\"Checking out…\",\"disabled\":true,\"cancelDisabled\":true}"
+    },
+    {
+      "area": "loans",
+      "name": "if the checkout never reaches the server: an alert says so, the form stays open, and both choices are kept",
+      "status": "PASS",
+      "detail": "{\"error\":\"Cannot reach the library server. Check that the backend is running, then try again.\",\"role\":\"alert\",\"open\":true,\"book\":\"2618\",\"member\":\"1\",\"submit\":\"Check out book\"}"
+    },
+    {
+      "area": "loans",
+      "name": "a refusal from the backend is shown in the backend's own words, with the form still open",
+      "status": "PASS",
+      "detail": "{\"error\":\"Simulated: no copy of this book is available right now.\",\"open\":true}"
+    },
+    {
+      "area": "loans",
+      "name": "a validation message from the backend (422) is placed beside the field it names",
+      "status": "PASS",
+      "detail": "{\"bookError\":\"Simulated: this book cannot be lent.\",\"formError\":null}"
+    },
+    {
+      "area": "loans",
+      "name": "none of the simulated checkouts reached the backend: its loan counts are unchanged",
+      "status": "PASS",
+      "detail": "{\"before\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2},\"after\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2}}"
+    },
+    {
+      "area": "responsive",
+      "name": "1920px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1440px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1280px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1024px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "900px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "768px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "414px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "375px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "320px: no sideways scrolling on any page; status label fully visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1920px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1440px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1024px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "768px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "375px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "320px with form open: nothing scrolls sideways, form visible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "1024px: sidebar visible, no menu button",
+      "status": "PASS",
+      "detail": "{\"sidebarLeft\":0,\"menuShown\":false,\"visibility\":\"visible\"}"
+    },
+    {
+      "area": "responsive",
+      "name": "1024px: desktop sidebar links stay reachable (not hidden)",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "area": "responsive",
+      "name": "375px: sidebar hidden, menu button shown",
+      "status": "PASS",
+      "detail": "{\"hidden\":true,\"menuShown\":true,\"expanded\":\"false\",\"visibility\":\"hidden\",\"inert\":false,\"ariaHidden\":null}"
+    },
+    {
+      "area": "a11y",
+      "name": "375px, menu closed: Tab key lands on hidden off-screen menu links",
+      "status": "PASS",
+      "detail": "{\"hiddenStops\":0,\"firstSix\":[\"a.skip-link \\\"Skip to main content\\\" left=8\",\"button.icon-btn \\\"\\\" left=16\",\"a.section-card \\\"BooksBrowse the catalo\\\" left=16\",\"a.section-card \\\"MembersView the member\\\" left=16\",\"a.section-card \\\"LoansTrack checkouts, \\\" left=16\",\"body\"]}"
+    },
+    {
+      "area": "responsive",
+      "name": "375px: menu button opens the drawer",
+      "status": "PASS",
+      "detail": "{\"left\":0,\"expanded\":\"true\",\"label\":\"Close navigation\",\"scrim\":\"block\",\"focus\":\"a.nav__link \\\"Dashboard\\\" left=16\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "375px: opening the menu moves keyboard focus into it",
+      "status": "PASS",
+      "detail": "a.nav__link \"Dashboard\" left=16"
+    },
+    {
+      "area": "a11y",
+      "name": "375px: Escape closes the menu and returns focus to the menu button",
+      "status": "PASS",
+      "detail": "{\"open\":false,\"focus\":\"button.icon-btn \\\"\\\" left=16\",\"visibility\":\"hidden\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "375px: the closed menu is hidden from keyboard and screen readers",
+      "status": "PASS",
+      "detail": "hidden"
+    },
+    {
+      "area": "responsive",
+      "name": "375x667: drawer content fits",
+      "status": "PASS",
+      "detail": "{\"scrolls\":false}"
+    },
+    {
+      "area": "responsive",
+      "name": "375px: tapping outside closes the drawer",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "375px: choosing a page navigates and closes the drawer",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Loans\",\"open\":false}"
+    },
+    {
+      "area": "responsive",
+      "name": "667x375 (phone sideways): drawer content fits",
+      "status": "PASS",
+      "detail": "{\"contentCutOff\":false,\"canScroll\":\"visible\",\"footerOverlapsNav\":false,\"footerBottom\":355,\"viewport\":375}"
+    },
+    {
+      "area": "responsive",
+      "name": "375px: table rows become labelled cards",
+      "status": "PASS",
+      "detail": "{\"tdDisplay\":\"flex\",\"label\":\"\\\"Checked out\\\"\",\"tabsHiddenPx\":0,\"tabsVScroll\":false,\"lastTabVisible\":true}"
+    },
+    {
+      "area": "responsive",
+      "name": "375px: Loans tabs have no vertical scroll",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "responsive",
+      "name": "phones from 320 to 560px wide: all four Loans tabs are fully visible without swiping, and nothing scrolls sideways (B7)",
+      "status": "PASS",
+      "detail": "all four visible at 320, 375, 402, 440, 560"
+    },
+    {
+      "area": "responsive",
+      "name": "phones held sideways (812 to 932px): the Loans table fits with at least 10% room to spare, so no column is cut off (B12)",
+      "status": "PASS",
+      "detail": "room to spare at 874, 844, 932, 812"
+    },
+    {
+      "area": "a11y",
+      "name": "/books at 375px: every touch target is at least 24px tall",
+      "status": "PASS",
+      "detail": "{\"menuButton\":38,\"primaryButton\":40,\"rowAction\":32,\"previewToggle\":null,\"filterTab\":null,\"search\":40}"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans at 375px: every touch target is at least 24px tall",
+      "status": "PASS",
+      "detail": "{\"menuButton\":38,\"primaryButton\":40,\"rowAction\":32,\"previewToggle\":null,\"filterTab\":44,\"search\":40}"
+    },
+    {
+      "area": "a11y",
+      "name": "375px: touch targets shorter than 44px (height in px)",
+      "status": "NOTE",
+      "detail": "{\"menuButton\":38,\"primaryButton\":40,\"rowAction\":32,\"search\":40}",
+      "needs": "device"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books table fits its frame from 721px to 1366px (no form open)",
+      "status": "PASS",
+      "detail": "721:0, 768:0, 820:0, 900:0, 901:0, 960:0, 1024:0, 1080:0, 1100:0, 1152:0, 1200:0, 1280:0, 1366:0"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/loans table fits its frame from 721px to 1366px (no form open)",
+      "status": "PASS",
+      "detail": "721:0, 768:0, 820:0, 900:0, 901:0, 960:0, 1024:0, 1080:0, 1100:0, 1152:0, 1200:0, 1280:0, 1366:0"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books at 1024px is shown as cards",
+      "status": "PASS",
+      "detail": "cell display: flex"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books at 1280px is shown as table",
+      "status": "PASS",
+      "detail": "cell display: table-cell"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books at 850px is shown as table",
+      "status": "PASS",
+      "detail": "cell display: table-cell"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books at 760px is shown as cards",
+      "status": "PASS",
+      "detail": "cell display: flex"
+    },
+    {
+      "area": "tablewidth",
+      "name": "/books at 375px: the \"turned off\" explanation is shown and fits the screen",
+      "status": "PASS",
+      "detail": "{\"text\":\"Books imported from the Goodbooks-10k catalog are read-only, so they have no Edit or Delete. Books added through the library can be edited.\",\"fitsWidth\":true}"
+    },
+    {
+      "area": "a11y",
+      "name": "/: exactly one main heading",
+      "status": "PASS",
+      "detail": "H1:Dashboard | H2:Books | H2:Members | H2:Loans"
+    },
+    {
+      "area": "a11y",
+      "name": "/: headings start at level 1 and do not skip a level",
+      "status": "PASS",
+      "detail": "H1:Dashboard | H2:Books | H2:Members | H2:Loans"
+    },
+    {
+      "area": "a11y",
+      "name": "/: every button, link, field, and table header is named or labelled",
+      "status": "PASS",
+      "detail": "{\"unnamedControls\":0,\"unlabeledFields\":[],\"tableHeadersWithoutScope\":0,\"iconsNotHidden\":0}"
+    },
+    {
+      "area": "a11y",
+      "name": "/: one main region, one site navigation region, every page-number navigation is named, and the page language is set",
+      "status": "PASS",
+      "detail": "{\"main\":1,\"nav\":1,\"pagingUnnamed\":0,\"header\":1,\"aside\":1,\"lang\":\"en\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: exactly one main heading",
+      "status": "PASS",
+      "detail": "H1:Books | H2:Add a book | H2:"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: headings start at level 1 and do not skip a level",
+      "status": "PASS",
+      "detail": "H1:Books | H2:Add a book | H2:"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: every button, link, field, and table header is named or labelled",
+      "status": "PASS",
+      "detail": "{\"unnamedControls\":0,\"unlabeledFields\":[],\"tableHeadersWithoutScope\":0,\"iconsNotHidden\":0}"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: one main region, one site navigation region, every page-number navigation is named, and the page language is set",
+      "status": "PASS",
+      "detail": "{\"main\":1,\"nav\":1,\"pagingUnnamed\":0,\"header\":1,\"aside\":2,\"lang\":\"en\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: the form's field names are the backend's request field names (BookCreate)",
+      "status": "PASS",
+      "detail": "{\"form\":[\"title\",\"authors\",\"isbn\",\"publication_year\"],\"backend\":[\"title\",\"authors\",\"isbn\",\"publication_year\"]}"
+    },
+    {
+      "area": "a11y",
+      "name": "/books: no button or link name is repeated more than twice",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "a11y",
+      "name": "/books: every switched-off action points to a visible explanation",
+      "status": "PASS",
+      "detail": "{\"disabled\":0,\"explained\":0,\"note\":\"Books imported from the Goodbooks-10k catalog are read-only, so they have no Edit or Delete. Books added through the library can be edited.\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: exactly one main heading",
+      "status": "PASS",
+      "detail": "H1:Members | H2:Avery Brooks | H2:Farah Haddad | H2:Elias Moreno | H2:Caleb Nguyen | H2:Bianca Okoro | H2:Dana Whitfield | H2:Add a member | H2:"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: headings start at level 1 and do not skip a level",
+      "status": "PASS",
+      "detail": "H1:Members | H2:Avery Brooks | H2:Farah Haddad | H2:Elias Moreno | H2:Caleb Nguyen | H2:Bianca Okoro | H2:Dana Whitfield | H2:Add a member | H2:"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: every button, link, field, and table header is named or labelled",
+      "status": "PASS",
+      "detail": "{\"unnamedControls\":0,\"unlabeledFields\":[],\"tableHeadersWithoutScope\":0,\"iconsNotHidden\":0}"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: one main region, one site navigation region, every page-number navigation is named, and the page language is set",
+      "status": "PASS",
+      "detail": "{\"main\":1,\"nav\":1,\"pagingUnnamed\":0,\"header\":1,\"aside\":2,\"lang\":\"en\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: the form's field names are the backend's request field names (MemberCreate)",
+      "status": "PASS",
+      "detail": "{\"form\":[\"first_name\",\"last_name\",\"email\",\"phone\"],\"backend\":[\"first_name\",\"last_name\",\"email\",\"phone\"]}"
+    },
+    {
+      "area": "a11y",
+      "name": "/members: no button or link name is repeated more than twice",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "a11y",
+      "name": "/members: every switched-off action points to a visible explanation",
+      "status": "PASS",
+      "detail": "{\"disabled\":0,\"explained\":0,\"note\":null}"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: exactly one main heading",
+      "status": "PASS",
+      "detail": "H1:Loans | H2:New checkout | H2:Mark this loan returned?"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: headings start at level 1 and do not skip a level",
+      "status": "PASS",
+      "detail": "H1:Loans | H2:New checkout | H2:Mark this loan returned?"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: every button, link, field, and table header is named or labelled",
+      "status": "PASS",
+      "detail": "{\"unnamedControls\":0,\"unlabeledFields\":[],\"tableHeadersWithoutScope\":0,\"iconsNotHidden\":0}"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: one main region, one site navigation region, every page-number navigation is named, and the page language is set",
+      "status": "PASS",
+      "detail": "{\"main\":1,\"nav\":1,\"pagingUnnamed\":0,\"header\":1,\"aside\":2,\"lang\":\"en\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: the form's field names are the backend's request field names (LoanCreate)",
+      "status": "PASS",
+      "detail": "{\"form\":[\"book_id\",\"member_id\"],\"backend\":[\"book_id\",\"member_id\"]}"
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: no button or link name is repeated more than twice",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "a11y",
+      "name": "/loans: every switched-off action points to a visible explanation",
+      "status": "PASS",
+      "detail": "{\"disabled\":0,\"explained\":0,\"note\":null}"
+    },
+    {
+      "area": "a11y",
+      "name": "/does-not-exist: exactly one main heading",
+      "status": "PASS",
+      "detail": "H1:Page not found"
+    },
+    {
+      "area": "a11y",
+      "name": "/does-not-exist: headings start at level 1 and do not skip a level",
+      "status": "PASS",
+      "detail": "H1:Page not found"
+    },
+    {
+      "area": "a11y",
+      "name": "/does-not-exist: every button, link, field, and table header is named or labelled",
+      "status": "PASS",
+      "detail": "{\"unnamedControls\":0,\"unlabeledFields\":[],\"tableHeadersWithoutScope\":0,\"iconsNotHidden\":0}"
+    },
+    {
+      "area": "a11y",
+      "name": "/does-not-exist: one main region, one site navigation region, every page-number navigation is named, and the page language is set",
+      "status": "PASS",
+      "detail": "{\"main\":1,\"nav\":1,\"pagingUnnamed\":0,\"header\":1,\"aside\":1,\"lang\":\"en\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "the first Tab stop is a visible \"skip to main content\" link that moves focus to the main content",
+      "status": "PASS",
+      "detail": "{\"firstTabStop\":{\"text\":\"Skip to main content\",\"isSkip\":true,\"visible\":true},\"afterEnter\":{\"focusInMain\":true,\"path\":\"/books\"}}"
+    },
+    {
+      "area": "a11y",
+      "name": "search placeholder text meets the 4.5:1 contrast guideline",
+      "status": "PASS",
+      "detail": "4.61:1 (rgb(117, 117, 117))"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .stat-card__detail",
+      "status": "PASS",
+      "detail": "9.91:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .stat-card__label",
+      "status": "PASS",
+      "detail": "17.23:1 at 21.68px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .stat-card__value",
+      "status": "PASS",
+      "detail": "17.23:1 at 56.32px (needs 3:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .page-header__description",
+      "status": "PASS",
+      "detail": "8.53:1 at 20.88px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .brand__sub",
+      "status": "PASS",
+      "detail": "5.46:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .nav__link:not(.active)",
+      "status": "PASS",
+      "detail": "9.91:1 at 15px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .nav__link.active",
+      "status": "PASS",
+      "detail": "9.48:1 at 15px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .backend-status",
+      "status": "PASS",
+      "detail": "5.57:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .section-card__text",
+      "status": "PASS",
+      "detail": "5.46:1 at 19.76px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .section-card__link",
+      "status": "PASS",
+      "detail": "10.41:1 at 19px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/ .sidebar__footer-muted",
+      "status": "PASS",
+      "detail": "5.23:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .data-table th",
+      "status": "PASS",
+      "detail": "5.24:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .cell-primary__sub",
+      "status": "PASS",
+      "detail": "5.46:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .table-footnote",
+      "status": "PASS",
+      "detail": "5.46:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .badge--success",
+      "status": "PASS",
+      "detail": "5.57:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .read-only-label",
+      "status": "PASS",
+      "detail": "9.91:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .disabled-note",
+      "status": "PASS",
+      "detail": "9.91:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .pagination__status",
+      "status": "PASS",
+      "detail": "9.91:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .pagination .btn--secondary:not(:disabled)",
+      "status": "PASS",
+      "detail": "9.91:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .btn--primary",
+      "status": "PASS",
+      "detail": "10.41:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books .data-table td.mono",
+      "status": "PASS",
+      "detail": "17.23:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/members .member-card__email",
+      "status": "PASS",
+      "detail": "5.46:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/members .member-card__meta dt",
+      "status": "PASS",
+      "detail": "5.24:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/members .btn--ghost:not([aria-disabled])",
+      "status": "PASS",
+      "detail": "10.41:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/members .badge--warning",
+      "status": "PASS",
+      "detail": "5.37:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/members .text-danger",
+      "status": "PASS",
+      "detail": "6.3:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .badge--danger",
+      "status": "PASS",
+      "detail": "5.75:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .badge--warning",
+      "status": "PASS",
+      "detail": "5.37:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .badge--brand",
+      "status": "PASS",
+      "detail": "9.48:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .text-danger",
+      "status": "PASS",
+      "detail": "6.57:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .tabs__tab[aria-pressed=false]",
+      "status": "PASS",
+      "detail": "5.46:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .tabs__tab[aria-pressed=true]",
+      "status": "PASS",
+      "detail": "10.41:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/loans .tabs__count",
+      "status": "PASS",
+      "detail": "9.48:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books form .field__label",
+      "status": "PASS",
+      "detail": "9.91:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books form .field__hint",
+      "status": "PASS",
+      "detail": "5.46:1 at 12px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books form .form-panel .btn--primary",
+      "status": "PASS",
+      "detail": "10.41:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books form .panel__subtitle",
+      "status": "PASS",
+      "detail": "5.46:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books form .form-panel .btn--secondary",
+      "status": "PASS",
+      "detail": "9.91:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books empty .empty-state__message",
+      "status": "PASS",
+      "detail": "5.24:1 at 14px (needs 4.5:1)"
+    },
+    {
+      "area": "contrast",
+      "name": "/books empty .empty-state__title",
+      "status": "PASS",
+      "detail": "16.51:1 at 18px (needs 4.5:1)"
+    },
+    {
+      "area": "a11y",
+      "name": "keyboard focus indicator is a solid outline at least 2px wide",
+      "status": "PASS",
+      "detail": "{\"on\":\"a.nav__link \\\"Dashboard\\\" left=16\",\"style\":\"solid\",\"width\":2,\"color\":\"rgb(75, 46, 131)\"}"
+    },
+    {
+      "area": "a11y",
+      "name": "keyboard focus outline has at least 3:1 contrast against white",
+      "status": "PASS",
+      "detail": "10.41:1 (rgb(75, 46, 131))"
+    },
+    {
+      "area": "a11y",
+      "name": "animations are turned down when the system asks for reduced motion",
+      "status": "PASS",
+      "detail": "reduced-motion rule present: true"
+    },
+    {
+      "area": "a11y",
+      "name": "high-contrast mode (emulated): the selected Loans tab is underlined in a different color from the other tabs",
+      "status": "PASS",
+      "detail": "{\"emulated\":true,\"selected\":\"rgb(26, 235, 255)\",\"others\":[\"rgb(0, 0, 0)\"]}"
+    },
+    {
+      "area": "cleanup",
+      "name": "the development-only preview page no longer exists: its address shows \"Page not found\"",
+      "status": "PASS",
+      "detail": "{\"h1\":\"Page not found\",\"empty\":\"Page not found\"}"
+    },
+    {
+      "area": "cleanup",
+      "name": "no page shows any wording from before the integration (sample data, preview, \"not available yet\", \"not connected\")",
+      "status": "PASS",
+      "detail": "none found"
+    },
+    {
+      "area": "integrity",
+      "name": "loans: all = out + returned, and out = on loan + due soon + overdue",
+      "status": "PASS",
+      "detail": "{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2}"
+    },
+    {
+      "area": "integrity",
+      "name": "copies: every copy not on the shelf is out on a loan (copies - available = loans out)",
+      "status": "PASS",
+      "detail": "{\"copies\":10000,\"available\":9992,\"loansOut\":8}"
+    },
+    {
+      "area": "integrity",
+      "name": "members: total = active + suspended",
+      "status": "PASS",
+      "detail": "{\"total\":6,\"active\":5,\"suspended\":1}"
+    },
+    {
+      "area": "integrity",
+      "name": "the lists and the health check agree with the dashboard totals",
+      "status": "PASS",
+      "detail": "{\"lists\":{\"books\":10000,\"members\":6,\"loans\":10,\"health\":10000},\"dashboard\":{\"books\":10000,\"members\":6,\"loans\":10}}"
+    },
+    {
+      "area": "integrity",
+      "name": "the loans list's tab counts equal the dashboard's loan counts",
+      "status": "PASS",
+      "detail": "{\"list\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2},\"dashboard\":{\"all\":10,\"active\":8,\"on_loan\":4,\"due_soon\":2,\"overdue\":2,\"returned\":2}}"
+    },
+    {
+      "area": "integrity",
+      "name": "each member's \"active loans\" equals the loans out in that member's name, and none is over the limit of 5",
+      "status": "PASS",
+      "detail": "6 members checked"
+    },
+    {
+      "area": "integrity",
+      "name": "every loan out is \"overdue\" exactly when its due date is before the server's date",
+      "status": "PASS",
+      "detail": "8 loans checked"
+    }
+  ],
+  "consoleMsgs": [],
+  "expectedNetworkErrors": 19,
+  "write": false,
+  "writeLog": []
+}

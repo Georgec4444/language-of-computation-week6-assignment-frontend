@@ -72,6 +72,8 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 
 `recovery-check.mjs` and `recovery-check-2026-12-06.json` are the real outage test of December 6 (stage 4) and its results: 5 of 5.
 
+`final-check-2026-12-07/` holds the four result files of the final regression, from a fresh clone of `main` after the merge (December 7): `1-ordinary-dev-presentation.json`, `2-ordinary-prod-presentation.json`, `3-write-test-db.json`, `4-ordinary-demo-db.json`. All four: 0 failed.
+
 `isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it. Since December 7 it also describes the third copy, the **demonstration database** on port 8002.
 
 `stage-3a-real-transactions.md` lists every record created by testing the checkout and return (member 7, loans 11 to 13), where the writes went, and what they tested.

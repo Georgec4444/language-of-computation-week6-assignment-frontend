@@ -3890,10 +3890,98 @@ George asked for the following:
 
 - Before giving a new item a name, check the name is not already used in the same document.
 
+#### Third part: the merge, and the final verification from a fresh clone
+
+**George's final authorization** (December 7):
+- merge pull request #18, then #17, with merge commits;
+- keep every branch;
+- test `main` from a fresh clone;
+- check all four pages;
+- explain the demonstration database's 10,000 books;
+- update the records;
+- no database changed without approval.
+
+**Before merging:**
+- **#18:** Asha's approval was on `007b9c0`, which was still its head; its last commit was 00:07 UTC, and the approval came at 03:25 UTC.
+- **#17:** Asha's six comments were checked one by one in `3393733`, which was still its head.
+- **Approval rules:** the repository has no branch protection and no rulesets, so GitHub required no further approval. If it had, the work would have stopped there.
+- **Branches:** the 19 branch names were saved for comparison.
+
+**Merged:**
+- #18 at 8:20:28 AM Central, merge commit `ec98048`;
+- #17 at 8:20:46 AM, merge commit `7bdf0d2`.
+- Both merges were tied to the reviewed head commits (`--match-head-commit`), so nothing newer could slip in.
+- **`main` is `7bdf0d2`** (parents `ec98048` and `3393733`).
+- No pull request is open. **19 branches, the same names as before.**
+
+**Fresh clone** of `main`, in a separate folder outside the project:
+- `npm ci`: 28 packages in about a second;
+- `npm run lint`: passes;
+- `npm run build`: 53 modules (JavaScript 305 kB, 95 kB compressed).
+
+Then four interface runs, one after another, each against its own server:
+
+| Run (fresh clone of `main` at `7bdf0d2`, Windows 11, Microsoft Edge 158) | Backend | Results | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| 1. Development server, read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 2. Production build (`npm run preview`), read-only | Presentation database, port 8000 | 266 | 260 | 0 | 6 | 0 |
+| 3. With real changes (`--write`) | Test database, port 8001 | 320 | 314 | 0 | 6 | 0 |
+| 4. Development build, read-only | **Demonstration database, port 8002** | 266 | 260 | 0 | 6 | 0 |
+
+**Every run:**
+- loaded Dashboard, Books, Members, and Loans directly by address, each with its own heading;
+- showed "Backend connected", with that backend's own book count.
+
+**Test records made by run 3, in the test database only:**
+- loan 22 (checked out and returned);
+- member 15 (added, edited, suspended, reactivated, removed);
+- book 1,000,010 (added, given loan 23, kept);
+- book 1,000,011 (added and deleted).
+
+**Databases:**
+- **Presentation (8000):** unchanged, before and after (10,000 books, 7 members, 13 loans).
+- **Demonstration (8002):** unchanged; its loans and members gave the same fingerprint before and after run 4.
+- **No database was reset, deleted, or recreated.**
+
+**Why 10,000 and not 10,004.** George asked why the new demonstration database shows 10,000 books when the iPhone had shown 10,004. Answered read-only, by listing each database's highest book numbers:
+- **The 10,004 on the iPhone was the test database,** because the phone was deliberately pointed at it.
+  - On December 6 it held the 10,000 imported books plus four "UI Check" books from the stage 3C and stage 4 write tests, numbered 1,000,000 to 1,000,006.
+  - Every second number was added and then deleted by the delete test.
+  - A fifth was added that evening (10,005), and a sixth today (10,006).
+- **The presentation and demonstration databases** each hold exactly the 10,000 imported Goodbooks-10k books, numbered 1 to 10,000, and nothing added. 10,000 is correct.
+
+**The Canvas links** (both public; anonymous requests answered on December 7):
+
+```
+https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend
+https://github.com/AshaAbdulkadir/language-of-computation-week6-assignment-backend
+```
+
+**Not repeated today, and not counted as passed today:**
+- the real outage check (5 of 5 on December 6);
+- the backend's own tests (223 of 223 on December 6);
+- a run on a Mac;
+- the physical iPhone interaction tests.
+
+**Tidying:**
+- Stopping each background server left its Vite process running. This was found by checking the ports, and each leftover was stopped by its command line; it is the gotcha already noted.
+- The old development server from December 6 was stopped the same way.
+- The iPhone server (port 5180) and its Tailscale entry were left as they were.
+
+**The deck is preserved as it was.** Slides 13 and 14 still say "not yet merged" and "16 merged (2 open)". Their speaker notes say to update them on the day; that update is George's to approve.
+
+**AI mistakes and corrections in this part:** none found.
+
+**Lessons from this part (also added to the running list)**
+
+- A number on a screen means little without the database it came from. Say which one, every time.
+
 **Status at the end of this entry**
 
-- **Pull request #18:** approved by Asha on its current head; open and cleanly mergeable; **waits for George's final authorization.** Then #17.
-- **Pull request #17:** this documentation committed and pushed; open; merges right after #18.
+- **Pull request #18:** **merged** December 7, 8:20 AM (`ec98048`), with Asha's approval and George's final authorization.
+- **Pull request #17:** **merged** right after (`7bdf0d2`). `main` is `7bdf0d2`; 19 branches kept.
+- **Final verification:** a fresh clone of `main` passes lint, build, and four interface runs with 0 failed.
+- **Module 6 blocker remaining:** only the Canvas submission, by each partner, by December 9, 11:59 PM.
 - **Team deck:** `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides), in George's OneDrive `Documents` folder, for review by George and Asha.
 - **Databases:**
   - presentation, port 8000: unchanged;
@@ -4004,6 +4092,7 @@ George asked for the following:
 95. **When a pending item disappears, check whether it was completed before recording it as still pending.** Asha's invitation vanished from the pending list because it had been accepted. *(Added December 6.)*
 96. **Look at the rendered result. A setting that reports success may not change what is shown.** Caption text stayed bold after a script turned bold off; only the rendered slide showed it. *(Added December 7.)*
 97. **Before giving a new item a name, check the name is not already used in the same document.** Asha's R1 and R2 were also two requirement numbers. *(Added December 7.)*
+98. **A number on a screen means little without the database it came from.** The iPhone's 10,004 books were the test database's; the demonstration database's 10,000 are correct. *(Added December 7.)*
 
 ---
 

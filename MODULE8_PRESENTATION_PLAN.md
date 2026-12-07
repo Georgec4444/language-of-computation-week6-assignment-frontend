@@ -334,7 +334,8 @@ Say which one is being shown.
 - [ ] The allowed length confirmed with the instructor (D8).
 
 **Demonstration**
-- [ ] Pull request #18 merged (after Asha's review and George's approval), so the demonstration runs from `main`.
+- [x] Pull request #18 merged (after Asha's review and George's approval), so the demonstration runs from `main`. *December 7, 8:20 AM; #17 right after. A fresh clone of `main` works against the demonstration database.*
+- [ ] Update the deck's slides 13 and 14: "Not yet merged" becomes "Merged December 7", and "16 merged (2 open)" becomes "18 merged". Speaker notes on both say to update them on the day.
 - [x] D1 decided by George: the separate demonstration database on port 8002, created December 7.
 - [ ] D2 (the stage 3A records in the presentation database): no longer affects the demonstration; leave them unless George decides otherwise.
 - [ ] The backup recording made, checked, and stored in two places (section 6).
