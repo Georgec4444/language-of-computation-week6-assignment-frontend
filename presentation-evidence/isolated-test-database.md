@@ -81,3 +81,37 @@ The test database afterwards: 10,004 books, 7 members, 19 loans, 8 out. **The pr
 - `docker compose -p week6-library-test down` stops the test backend and keeps its data.
 - `docker compose -p week6-library-test down -v` would delete the test data. Even though this is only the test copy, it is not run without George's approval.
 - **Never run either command without `-p week6-library-test`.** Without it, the command acts on the presentation backend.
+
+## A third copy: the demonstration database (December 7)
+
+Approved by George on December 7, following Asha's suggestion in the review of pull request #18. It gives the live demonstration fresh loan dates without touching the other two databases.
+
+| | Presentation database | Test database | **Demonstration database** |
+|---|---|---|---|
+| Docker project | `week6-library` | `week6-library-test` | **`week6-library-demo`** |
+| Port | 8000 | 8001 | **8002** |
+| Data volume | `week6-library_pgdata` | `week6-library-test_pgdata` | **`week6-library-demo_pgdata`** |
+| Used for | Read-only checks | Every write test | **The live demonstration on December 10** |
+
+**Started** from the backend folder (PowerShell), from the local clone at `473c12f`. Backend `main` is now `f1e48d0`, but its only later pull request (#3) changed documentation, not code.
+
+```powershell
+$env:API_PORT='8002'; docker compose -p week6-library-demo up --build -d; Remove-Item Env:API_PORT
+```
+
+**Result, December 7:**
+- Healthy 10 seconds after the start.
+- 10,000 books, 6 members (5 active, 1 suspended), and 10 loans: 4 on loan, 2 due soon, 2 overdue, 2 returned.
+- Loans dated from November 28 to December 5, relative to December 7. No test records.
+- The frontend's origin (port 5173) is allowed.
+
+**Checked unchanged, before and after:**
+- the presentation database: 10,000 books, 7 members, 13 loans;
+- the test database: 10,005 books, 7 members, 21 loans.
+
+The backend clone showed no changes.
+
+**To use it:**
+- Start the frontend with `VITE_API_BASE_URL=http://localhost:8002`.
+- Stop it with `docker compose -p week6-library-demo down`.
+- **`down -v` deletes its data.** Recreating it on Thursday morning for fresher dates is done only with George's approval, and only with `-p week6-library-demo`.

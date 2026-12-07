@@ -2,7 +2,7 @@
 
 **Project:** Module 6 library application (books, members, loans), MSAI-5523, Lipscomb University
 **Started:** December 4, 2026
-**State:** A first collection. It covers the frontend only, up to the day before backend integration. Sections marked *to capture* are empty on purpose.
+**State:** Started December 4 as a first collection; extended through the integration (December 6) and the team deck (December 7, section 1b).
 
 Everything here points to a record that can be checked: a commit, a pull request, a test result, a screenshot, or a section of `DEVELOPMENT_LOG.md`. Nothing is included from memory alone.
 
@@ -13,6 +13,21 @@ Everything here points to a record that can be checked: a commit, a pull request
 ## 1. The story in one paragraph
 
 Two partners built one application from two repositories. George built the frontend; Asha built the backend. The backend was delayed, so the frontend was built to completion against no backend at all, under a rule set on the first day: no invented endpoints and no mock backend. That rule shaped everything after it. It forced honest labels in the interface, a testing method that did not depend on data, and a written procedure for the day the real API arrived. *The ending, integration with the real backend, has not happened yet.*
+
+## 1b. The team deck and where its evidence comes from (December 7)
+
+The deck is `03_Module8_Team_Presentation_Team_Review.pptx`, in George's OneDrive `Documents` folder. It is built from Asha's `02_Module8_Team_Presentation_Asha_Revision.pptx`, which is unchanged and backed up beside it. The deck is not in this repository: it is a team file, and it embeds screenshots that are already here.
+
+| Slide | Evidence in this folder or repository |
+|---|---|
+| 7, frontend design | `screenshots/01-dashboard-before-redesign-nov30.png` (left, as Asha placed it) and `screenshots/120-final-dashboard-1920x940.png` (right) |
+| 8, frontend | Pull request #18; `DEVELOPMENT_LOG.md`, December 6, stages 2 to 4 |
+| 9, Windows column | `DEVELOPMENT_LOG.md`, December 6, the Docker and backend parts; `backend-tests-mac-and-windows/` |
+| 11, frontend testing | `DEVELOPMENT_LOG.md`, December 6, the regression after the iPhone fixes (266 / 260 / 0 / 6 and 320 / 314 / 0 / 6); `recovery-check-2026-12-06.json` (5 of 5) |
+| 12, iPhone | `screenshots/140` to `143` (emulated before and after; the top of 140 and 142 is cropped on the slide); `INTEGRATION_TESTING_CHECKLIST.md`, section 11 (the physical results, reported by George) |
+| 13, 14, GitHub | Pull requests #1 to #18 and 19 branches in the frontend repository; backend pull requests #1 to #3, all verified on GitHub on December 7 |
+| 16, AI-assisted development | `DEVELOPMENT_LOG.md`: the "AI mistakes and corrections" tables and the running list of lessons (95) |
+| 17, demonstration | `screenshots/120-final-dashboard-1920x940.png`; the backup recording is still to be made (`MODULE8_PRESENTATION_PLAN.md`, section 6) |
 
 ## 2. Screenshots
 
@@ -57,7 +72,7 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 
 `recovery-check.mjs` and `recovery-check-2026-12-06.json` are the real outage test of December 6 (stage 4) and its results: 5 of 5.
 
-`isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it.
+`isolated-test-database.md` explains the separate test copy of the backend used for every write test from stage 3B on, and the records in it. Since December 7 it also describes the third copy, the **demonstration database** on port 8002.
 
 `stage-3a-real-transactions.md` lists every record created by testing the checkout and return (member 7, loans 11 to 13), where the writes went, and what they tested.
 

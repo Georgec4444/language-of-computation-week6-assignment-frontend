@@ -3588,10 +3588,94 @@ From finding to verified fix took about half an hour on a real phone: found at 5
 
 - A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
 
+#### Seventeenth part: the status email to Asha, the invitation accepted, and presentation preparation
+
+**The status email (reported by George).** On the evening of December 6, George sent Asha a project status email. It covered:
+
+- the collaboration requirements;
+- the request to accept the frontend invitation and to review pull request #18;
+- the mobile testing results on the iPhone;
+- the preparation for the Module 8 presentation.
+
+The email's text is not in this repository; this record is as George reported it.
+
+**The invitation, verified on GitHub** (checked 18:22 Central):
+
+- `AshaAbdulkadir` is a collaborator on the frontend repository with **write** access.
+- GitHub's activity record shows Asha added at **18:15**.
+
+That completes R7: George has write access to the backend (from 17:41), and Asha to the frontend.
+
+**Still pending, not marked done:**
+
+- Asha's review of pull request #18. No review was on GitHub at 18:22.
+- The formal GitHub review request. It is possible now, but was not sent without George's approval.
+
+**Presentation preparation, while the review is awaited.** George asked for the Module 8 material to be brought up to date.
+
+- **Reviewed:**
+  - `MODULE8_PRESENTATION_NOTES.md`.
+  - George's draft PowerPoint (*Module 8 Library Application Team Presentation, Draft 2*, 13 slides, kept outside the repository). Read only, not changed. It was written on December 4, before the backend existed, and most of its status statements are now out of date.
+- **Written:** `MODULE8_PRESENTATION_PLAN.md`. It contains:
+  1. A slide-by-slide list of what to change in the draft deck, and a new iPhone slide.
+  2. A one-page summary: what was built, collaboration, AI mistakes and corrections, test results, lessons.
+  3. The iPhone story, with the before-and-after screenshots `140` to `143`.
+  4. A three-minute live demonstration script, with a before-class routine and what to do when something fails.
+  5. A recommended split of the speaking parts between George and Asha.
+  6. A backup recording plan. It uses tools that come with Windows (nothing to install), is recorded on the isolated test database, and is kept outside the public repository.
+  7. Every test still not performed.
+  8. Eight decisions waiting for George (D1 to D8).
+  9. A presentation readiness checklist.
+- **Facts checked for the plan** (read-only):
+  - The backend's documentation page answers at `http://localhost:8000/docs`.
+  - The backend refuses checkouts for suspended members (409, `member_not_active`).
+  - The presentation database is unchanged: 10,000 books, 7 members, 13 loans, 8 out.
+  - The frontend repository has 18 pull requests (16 merged, 2 open) and 19 branches.
+
+**Remaining physical iPhone tests: still not performed, and not counted as passed.**
+
+- landscape view of Dashboard, Books, and Members;
+- the menu;
+- B11 (zoom on tapping a field);
+- B10 (tapping a shortened email);
+- A10 (tap targets);
+- A9 (a decision);
+- search and paging;
+- checkout and return;
+- member and book forms with validation;
+- closing forms and dialogs;
+- scrolling;
+- text size, Dark Mode, Reduce Motion;
+- VoiceOver.
+
+**Also updated:**
+
+- `SUBMISSION_READINESS.md`:
+  - R7 met;
+  - the email ticked;
+  - the review left pending;
+  - the test figures after the iPhone fixes added;
+  - the presentation section pointed to the plan.
+- `MODULE8_PRESENTATION_NOTES.md`: the timeline, and what is still to gather.
+- `INTEGRATION_TESTING_CHECKLIST.md`: one out-of-date line now says both fixes were verified on the device.
+
+**Not changed:** the code, the presentation database, both pull requests (still open, not merged), every branch, and every Tailscale service (the iPhone entry on port 8445 stays active).
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The previous check of the invitation read GitHub's list of pending invitations, saw only the old expired one, and did not conclude anything.** An empty pending list can mean the invitation was accepted. | The collaborator list and the activity record were checked directly: Asha accepted at 18:15. |
+
+**Lessons from this part (also added to the running list)**
+
+- When a pending item disappears, check whether it was completed before recording it as still pending.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
-- **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
+- **Collaborator invitations:** both accepted on December 6. George on the backend (write, 17:41); `AshaAbdulkadir` on the frontend (write, 18:15, verified on GitHub). Asha's review of pull request #18 is pending; the formal GitHub review request waits for George's approval.
+- **Presentation:** `MODULE8_PRESENTATION_PLAN.md` written; George updates the deck; decisions D1 to D8 wait for George.
 - **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, now `007b9c0`, seven commits including the two iPhone fixes) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged. The iPhone link stays active for George to verify the fixes.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
 - **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
@@ -3627,6 +3711,197 @@ From finding to verified fix took about half an hour on a real phone: found at 5
 - When a real device finds a problem, write the check that would have found it, and see it fail on the old code.
 - Say who verified what, and how.
 - A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
+- When a pending item disappears, check whether it was completed before recording it as still pending.
+
+---
+
+### December 7, 2026 — Asha's review, the team deck, and the presentation documents
+
+**What George asked for.** Asha delivered three files on the morning of December 7:
+- a revised Module 8 deck;
+- final notes for sections 2 and 8 of the presentation notes;
+- a list of items for George.
+
+George asked for the following:
+- make Asha's deck the master, and keep a backup;
+- bring the notes into `MODULE8_PRESENTATION_NOTES.md`, keeping George's Windows account;
+- address every item on Asha's list;
+- update George's slides from the verified records;
+- replace the outdated screenshots;
+- add a slide "Beyond the Desktop: Physical iPhone Testing";
+- separate automated, physical-device, observation, and outstanding results;
+- complete George's speaker notes;
+- check the deck against the Module 8 requirements;
+- render and inspect every slide;
+- save a new team-review deck without overwriting Asha's;
+- update this journal and the evidence index.
+
+**The files were not where expected.** George said they were in Downloads. They were in George's OneDrive `Documents` folder, saved at 7:26 AM, found by name.
+
+**Verified on GitHub first** (December 7, morning):
+
+| Fact | Result |
+|---|---|
+| Asha's review of pull request #18 | **Approved**, December 6, 9:25 PM Central. Asha tested `007b9c0` on a Mac in Chrome against a separate test backend on port 8001: lint and build clean; 257 read-only and 311 write checks passed; a real outage recovered. Asha answered all four questions. |
+| Asha's review of pull request #17 | **Six comments**, same time: the invitations, the iPhone wording, the Mac results, the macOS write-test command, port 5173, and the conflict line |
+| Pull requests #17 and #18 | **Both open, not merged.** #18 mergeable, review decision "approved" |
+| Branches | 19 |
+| Backend pull requests | #1 and #2 merged December 6 (1:01 and 1:47 AM); **#3 merged December 6, 10:20 PM**, with George's three README additions; backend `main` at `f1e48d0` |
+| Backend README | Now has the Windows status line, the new-terminal fix, and the PowerShell warning (read on GitHub) |
+
+**The deck** (George's OneDrive `Documents` folder):
+- **Asha's original:** never opened for writing. Its checksum was the same before and after.
+- **The backup:** a byte-for-byte copy, `…_BACKUP_2026-12-07.pptx`.
+- **How the new deck was built:** a copy was edited through PowerPoint itself, by script, and saved as `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides).
+- **What changed:** slide by slide in `MODULE8_PRESENTATION_PLAN.md`, section 0.
+- **The new slide 12** shows:
+  - B7 and B12, with emulated before-and-after images, labeled as emulated;
+  - the timeline from finding (5:47 PM) to fix (`007b9c0`) to verification on the phone (6:13 PM, and about 6:20 PM);
+  - three labeled kinds of evidence: automated, physical device, and not yet performed.
+
+**How the deck was checked:**
+- Every slide was rendered to an image with PowerPoint and inspected. There were three rounds of fixes: a closing line that wrapped into the footer, uneven takeaways, and caption weights.
+- **Asha's five backend slides render pixel-identical to Asha's file.** The challenges slide differs only in its page number.
+- Every line of Asha's speaker notes is in the new deck, word for word.
+- No placeholders are left, and there is no tailnet address or email.
+
+**Not available: George's own iPhone screenshots.** They are on the phone, not on this computer. The screenshots saved on the computer that evening are desktop captures, and one shows the private tailnet address, so none was used. The slide uses the emulated images, and says so.
+
+**Asha's items for George (`06_ITEMS_FOR_GEORGE.md`), each addressed:**
+
+| Item | Done |
+|---|---|
+| Slide 7: the "Redesign in progress" image, and the progress-indicator claim | Replaced by screenshot `120`; the claim removed |
+| Slide 8: "prepared for real library data" | Rewritten for the integrated application |
+| Slide 11: December 4 results; no mobile content | Final results at `007b9c0`; the new mobile slide 12 |
+| Slide 15 (now 16): "64 lessons" | Notes rewritten: more than 90 AI mistakes and 95 lessons, with three current examples |
+| Pull request #17 results tables (265 / 258, 319 / 312) | README now shows 266 / 260 and 320 / 314, labeled Windows and Edge, with the stage 4 numbers kept as history; the readiness report has both and Asha's Mac row |
+| Slide 1: the draft label | Changed to December 7. **Removing it is a shared decision** (D11). |
+| Slide 2: George's column | Adds the contract integration, the iPhone testing, and the Windows verification, as Asha suggested |
+| Slide 9: Windows column | Confirmed against this journal (Docker Desktop 4.101.0, one restart, healthy in 32 seconds, the Git Bash point added) |
+| Slide 12 (now 13): the official integration; step 04 | George's notes written; step 04 says approved, **not yet merged** |
+| Slide 13 (now 14): counts | 16 merged, 2 open, 19 branches, as of December 7. To update after the merge. |
+| Slide 14 (now 15): the Windows platform story | George's notes written |
+| Slide 16 (now 17): demonstration steps 2 to 4 | George's narration written; the backup plan added |
+| R1, the iPhone year keypad | **Not changed.** A code change after Asha's approval needs George's decision (D10). |
+| R2, page controls at 320 pixels on the Mac | **Not changed**, for the same reason (D10) |
+| Pull request #17: Asha's six documentation comments | All six addressed in this documentation (below) |
+| Remove the Tailscale entry after the phone tests | **Not done:** the phone tests are not finished (D12) |
+
+**Asha's six comments on pull request #17, addressed:**
+1. **Invitations accepted:** README requirements table, and in the readiness report, R7 in both tables, the risk row, and the checklist items.
+2. **iPhone wording:** the README's "Known limitations" now says the visual checks were done on an iPhone 17 Pro and the interaction tests are still to do.
+3. **Mac results:** the README and the readiness report now say their tables are from Windows and Edge, and give Asha's Mac result and its three failures.
+4. **The macOS write-test command:** added to the README.
+5. **Port 5173:** a one-line note added to the README.
+6. **The conflict line in the presentation notes:** now says that no conflict occurred.
+
+**Presentation notes.** Asha's final sections 2 and 8 are in `MODULE8_PRESENTATION_NOTES.md`, as Asha wrote them, after George's verification records, which are kept unchanged.
+- The Mac cells of the Windows-versus-Mac tables are filled in from Asha's account.
+- The three README items are ticked, verified on GitHub.
+
+**Checked against the Module 8 requirements** (from the professor's list in the notes):
+
+| Requirement | Where in the deck |
+|---|---|
+| A short demonstration of the frontend against the backend on localhost | Slide 17, with the script in the plan. **Not yet rehearsed; the backup recording is not yet made.** |
+| Who did what, and how the separation helped | Slides 2, 3, 4 to 6, 7, 8, 13 |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README gaps | Slide 9; slide 10 |
+| GitHub collaboration, branches, pull requests, conflicts | Slide 14 |
+| Every team member takes part | Each slide's presenter label; the notes give both voices |
+
+**Not changed:**
+- the application code;
+- both pull requests (open, not merged);
+- every branch;
+- the presentation and test databases;
+- the Tailscale services;
+- George's Trading Dashboard and Master Portfolio;
+- Asha's repository and Asha's deck.
+
+**AI mistakes and corrections in this entry**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A script set the captions' bold off and reported success, but the captions stayed bold.** Found only by looking at the rendered slide. | The captions were rebuilt from a text box that was already regular weight, then rendered again. |
+| 2 | **A PowerShell variable for the scratch folder, `$S`, was overwritten by a slide variable, `$s`.** PowerShell does not tell the two apart. The render step failed with a confusing error after the save. | Different names; the step was run again. |
+| 3 | **The first text comparison said four of Asha's slides had changed.** The real cause: PowerPoint re-saves the file differently, and the simple text reader missed some text in Asha's original. | The slides were compared as rendered images instead: pixel-identical. |
+
+**Lessons from this entry (also added to the running list)**
+
+- Look at the rendered result. A setting that reports success may not change what is shown.
+
+#### Second part: George's decisions, the demonstration database, and the documentation commit
+
+**George's decisions (December 7):**
+1. Commit and push the documentation to pull request #17.
+2. **Approved: a separate demonstration database** on port 8002, with fresh loan dates; keep every existing database.
+3. **Asha's review items R1 and R2:** document them as known, non-blocking findings for future improvement; no code change.
+4. Keep every branch.
+5. Do not merge either pull request until George's final authorization.
+
+**The demonstration database** (Docker project `week6-library-demo`, port 8002):
+- Created from the backend folder exactly as Asha suggested, from the local clone at `473c12f`.
+- Backend `main` has since moved to `f1e48d0`, but pull request #3 changed only documentation: `README.md` and three files in `docs/`, checked on GitHub.
+- The build used cached layers. Healthy **10 seconds** after the start.
+- Contents: 10,000 books; 6 members; 10 loans dated from December 7 (4 on loan, 2 due soon, 2 overdue, 2 returned); no test records.
+- The frontend's origin on port 5173 is allowed.
+- **Checked before and after:**
+  - The presentation database (port 8000) still has 10,000 books, 7 members and 13 loans.
+  - The test database (port 8001) still has 10,005 books, 7 members and 21 loans.
+  - Both are unchanged.
+- The backend clone has no changes.
+- Recorded in `presentation-evidence/isolated-test-database.md`; the demonstration steps in `MODULE8_PRESENTATION_PLAN.md`, section 4, now use port 8002.
+
+**R1 and R2 recorded as B13 and B14.** Asha's names clash with requirements R1 and R2 in the readiness report, so the two findings are numbered B13 and B14 in `INTEGRATION_TESTING_CHECKLIST.md`, section 8, with Asha's names beside them.
+- Marked as known and non-blocking, for future improvement, in the README, the readiness report, and the plan.
+- **Pull request #18 is unchanged**, exactly as Asha approved it.
+
+**Asha's six comments on pull request #17, verified one by one** in the committed text:
+
+| # | Asha's comment | Where it is addressed | Verified |
+|---|---|---|---|
+| 1 | Invitations accepted both ways | README requirements table ("accepted both ways on December 6"). Readiness report: R7 in both tables, the risk row, and both "Asha accepts" checklist items | Yes |
+| 2 | "Not yet seen on a real phone" out of date | README "Known limitations": visual checks done on an iPhone 17 Pro; interaction tests still to do | Yes |
+| 3 | Results are from Windows and Edge; the Mac differs | README and readiness report: the tables are labeled Windows and Edge, and Asha's Mac result with its three failures is given | Yes |
+| 4 | The macOS write-test command | README: `API_PORT=8001 docker compose -p week6-library-test up --build -d` | Yes |
+| 5 | Port 5173 must be free | README: a note on what happens on 5174, and `--strictPort` | Yes |
+| 6 | The conflict line in the presentation notes | `MODULE8_PRESENTATION_NOTES.md`: "No merge conflict occurred in either repository" | Yes |
+
+**Pull request status** (GitHub, December 7):
+
+| | Pull request #18 (code) | Pull request #17 (documentation) |
+|---|---|---|
+| State | Open | Open |
+| Review | **Approved by Asha**, December 6, 9:25 PM, on `007b9c0`, the current head | Asha commented (six points, all addressed); no formal approval |
+| Mergeable | Yes, clean | Yes, clean before this commit (checked again after it) |
+| Merged | **No.** Waits for George's final authorization | **No.** Merges right after #18 |
+
+`main` is still `5db6b06`. 19 branches, none deleted. No branch protection and no automated checks on the repository.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **"docker is not recognized" again,** in a session whose terminals were set up before Docker was installed: the same cause as on December 6. | The command list was reloaded from Windows' settings, and the commands ran. |
+| 2 | **The first draft kept Asha's names R1 and R2,** which are also the names of two assignment requirements in the same readiness report. | Renumbered B13 and B14, with Asha's names alongside. |
+
+**Lessons from this part (also added to the running list)**
+
+- Before giving a new item a name, check the name is not already used in the same document.
+
+**Status at the end of this entry**
+
+- **Pull request #18:** approved by Asha on its current head; open and cleanly mergeable; **waits for George's final authorization.** Then #17.
+- **Pull request #17:** this documentation committed and pushed; open; merges right after #18.
+- **Team deck:** `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides), in George's OneDrive `Documents` folder, for review by George and Asha.
+- **Databases:**
+  - presentation, port 8000: unchanged;
+  - test, port 8001: unchanged;
+  - **demonstration, port 8002: new, December 7.**
+- **Known findings for future improvement:** B13, B14 (non-blocking).
+- **Remaining iPhone tests:** not performed (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+- **Decisions still open for George:** D2, D3, D4, D6, D7, D8, D9, D11, D12 (`MODULE8_PRESENTATION_PLAN.md`, section 8).
 
 ---
 
@@ -3726,6 +4001,9 @@ From finding to verified fix took about half an hour on a real phone: found at 5
 92. **When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.** Both iPhone findings now have checks that failed on the old layout and pass on the new. *(Added December 6.)*
 93. **Say who verified what, and how.** The B7 fix was checked in emulation and then seen on the iPhone; the B12 overdue-date layout was checked only in emulation so far. The record keeps the two apart. *(Added December 6.)*
 94. **A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.** B12 could not be reproduced in emulation; only the iPhone could confirm the fix. *(Added December 6.)*
+95. **When a pending item disappears, check whether it was completed before recording it as still pending.** Asha's invitation vanished from the pending list because it had been accepted. *(Added December 6.)*
+96. **Look at the rendered result. A setting that reports success may not change what is shown.** Caption text stayed bold after a script turned bold off; only the rendered slide showed it. *(Added December 7.)*
+97. **Before giving a new item a name, check the name is not already used in the same document.** Asha's R1 and R2 were also two requirement numbers. *(Added December 7.)*
 
 ---
 

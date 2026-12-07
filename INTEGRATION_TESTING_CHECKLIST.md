@@ -230,6 +230,11 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [ ] **A9.** *(Needs human judgment.)* Member email tooltips add six extra Tab stops with no described role.
 - [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).* *Not yet tried on the iPhone (December 6).*
 
+**Added December 7, 2026.** From Asha's review of pull request #18 (December 6). Asha called them R1 and R2; they are numbered B13 and B14 here, because R1 and R2 are already the names of two assignment requirements in `SUBMISSION_READINESS.md`. **Known and non-blocking, kept for future improvement** (George's decision, December 7). Neither is fixed in the submitted code.
+
+- [ ] **B13** *(Asha's R1; found by reading the code, not yet seen on a phone).* The year field in the book form uses `inputMode="numeric"`. On an iPhone that opens the number pad, which has no minus key, yet the field's hint says to type a minus sign for BCE years. Effect: a BCE year cannot be typed on an iPhone; desktop browsers are not affected. Asha's suggested fix: remove `inputMode`, or use a text keyboard.
+- [ ] **B14** *(Asha's R2; found on a Mac, Chrome).* At 320 pixels wide with macOS fonts, the page controls ("Page 1 of 401" and both buttons) do not wrap, and run 9 pixels past the screen, so Books scrolls sideways. This causes the two 320-pixel failures in Asha's Mac run. Not seen on Windows, where the suite passes. Asha's suggested fix: `flex-wrap: wrap` on `.pagination`.
+
 **Added December 6, 2026.** Found on a real iPhone 17 Pro.
 
 - [x] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.* **Partly verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** the "Actions" column is fully visible sideways. The overdue date's new layout (the note on its own line) is not yet verified on the device. **Passed through physical device testing, December 6 (George, iPhone 17 Pro):** the overdue dates and red overdue notes display correctly sideways, and the "Actions" column is fully visible without clipping.
@@ -389,6 +394,8 @@ The exact address is George's tailnet name and is kept out of this public reposi
 
 **Both mobile fixes verified on the device:** B7 and B12 pass on the iPhone 17 Pro.
 
+**Asha's Mac run, for comparison (December 6, Chrome on macOS, automated, not a physical-phone test):** 257 read-only checks and 311 write checks passed. Three failures: two at 320 pixels (the page controls do not wrap with macOS fonts: finding B14, section 8) and one landscape margin under 10 % with nothing cut off. Asha also noted from the code that the iPhone year field opens a number keypad with no minus key (finding B13, section 8); **not yet checked on a phone.**
+
 **Remaining physical tests (not yet performed):**
 
 | # | Physical test (not yet performed; not marked as passed) | Finding |
@@ -408,7 +415,7 @@ The exact address is George's tailnet name and is kept out of this public reposi
 | 16 to 18 | Text size 150 %, Dark Mode, Reduce Motion | |
 | 19 | VoiceOver (optional) | |
 
-**Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped).
+**Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped). *Both verified on the device, at 6:13 PM and just after (the second test, above).*
 
 **Not tested yet, and not marked as passed:** the menu (3), B11 zoom on tapping a field (4), A10 tap targets (7), A9 (8), search and paging (9), checkout (10), return (11), member and book changes and form validation (12, 13), closing forms and dialogs (14), scrolling (15), text size (16), Dark Mode (17), Reduce Motion (18), VoiceOver (19), and landscape for Dashboard, Books, and Members.
 

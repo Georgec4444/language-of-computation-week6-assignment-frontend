@@ -50,6 +50,8 @@ npm run dev      # http://localhost:5173
 
 No `.env` file is needed: the frontend uses `http://localhost:8000`. To point it somewhere else, copy `.env.example` to `.env` and change `VITE_API_BASE_URL`. The backend accepts requests only from `http://localhost:5173` and `http://localhost:4173` (and the same ports on `127.0.0.1`), so no development proxy is needed.
 
+*Port 5173 must be free.* If it is taken, Vite starts on another port such as 5174, the backend refuses that origin, and the indicator shows "Backend unavailable". Close whatever holds 5173, or run `npm run dev -- --strictPort` to stop instead of moving.
+
 ## Assignment requirements
 
 From the official Module 6 instructions. Evidence for each is in `SUBMISSION_READINESS.md`.
@@ -62,7 +64,7 @@ From the official Module 6 instructions. Evidence for each is in `SUBMISSION_REA
 | Python FastAPI backend with PostgreSQL running in Docker through `docker-compose.yml` | Met (Asha); verified on Windows and Mac |
 | Backend README with startup instructions for Windows and Mac | Met (Asha); the Windows steps were followed exactly and worked |
 | Library application with books, members, and loans, using the Goodbooks-10k `books.csv` dataset | Met |
-| GitHub collaborator invitations | Sent both ways; to be accepted |
+| GitHub collaborator invitations | Met: accepted both ways on December 6 |
 | Backend cloned into a sister folder, never inside the frontend repository | Met |
 | Frontend integration based on the actual backend specification at `http://localhost:8000/openapi.json` | Met |
 | Development on separate feature branches, followed by merging into `main` | Met |
@@ -119,6 +121,11 @@ $env:API_PORT = '8001'; docker compose -p week6-library-test up --build -d; Remo
 ```
 
 ```bash
+# in the backend folder (macOS or Linux)
+API_PORT=8001 docker compose -p week6-library-test up --build -d
+```
+
+```bash
 # in this folder
 VITE_API_BASE_URL=http://localhost:8001 npx vite --port 4173 --strictPort
 UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:ui -- --write
@@ -127,16 +134,18 @@ UI_BASE_URL=http://localhost:4173 UI_API_URL=http://localhost:8001 npm run test:
 - Test records are named "UI Check …". A loan can never be deleted, so each run leaves returned loans in the test database's history. The run prints every record it creates.
 - Always include `-p week6-library-test` when stopping the test copy. Without it, the command acts on the main backend. `presentation-evidence/isolated-test-database.md` has the details.
 
-### Results on December 6, 2026 (stage 4)
+### Results on December 6, 2026 (Windows 11, Microsoft Edge, at `007b9c0`)
 
 | Run | Results | Passed | Failed | Observations |
 |---|---|---|---|---|
-| Ordinary run (development server) | 265 | 258 | 0 | 7 |
-| Ordinary run (production build) | 265 | 258 | 0 | 7 |
-| Write run (separate test database) | 319 | 312 | 0 | 7 |
+| Ordinary run (development server) | 266 | 260 | 0 | 6 |
+| Ordinary run (production build) | 266 | 260 | 0 | 6 |
+| Write run (separate test database) | 320 | 314 | 0 | 6 |
 | The backend's own tests, on Windows and on Mac | 223 | 223 | 0 | — |
 
-The 7 observations are measurements a script cannot judge: six need a real phone, one needs a person's decision. They are listed in `INTEGRATION_TESTING_CHECKLIST.md`.
+The 6 observations are measurements a script cannot judge: five need a real device, one needs a person's decision. They are listed in `INTEGRATION_TESTING_CHECKLIST.md`. (Stage 4, before the two iPhone fixes: 265 / 258 / 0 / 7 and 319 / 312 / 0 / 7.)
+
+**These results are from Windows and Edge.** Asha ran the suite on a Mac in Chrome (December 6, at `007b9c0`): 257 checks passed read-only and 311 with `--write`. On the Mac, two checks fail at 320 pixels, because the page controls do not wrap with macOS fonts (known finding B14, non-blocking), and one landscape check is under its 10 % margin with nothing cut off.
 
 ## Scripts
 
@@ -171,8 +180,11 @@ tests/ui-check.mjs        # the interface checks (npm run test:ui)
 
 ## Known limitations
 
-- **Not yet seen on a real phone:** the layouts were checked at phone sizes in an emulator. Four findings wait for a real phone; see `INTEGRATION_TESTING_CHECKLIST.md`, section 8.
-- **Only Microsoft Edge has been tested.**
+- **Real phone:** visual checks done on an iPhone 17 Pro (December 6), and the two layout findings it revealed (B7, B12) fixed and verified on the device. Interaction tests on the phone (forms, checkout, return, search) are still to do; see `INTEGRATION_TESTING_CHECKLIST.md`, section 11.
+- **Browsers:** the full test suite runs in Microsoft Edge on Windows; Asha also ran it in Chrome on a Mac. On the iPhone, Safari was checked by eye only.
+- **Known, non-blocking findings, kept for future improvement** (from Asha's review; `INTEGRATION_TESTING_CHECKLIST.md`, section 8):
+  - **B13:** on an iPhone, the year field opens a number keypad with no minus key, so a BCE year cannot be typed there.
+  - **B14:** at 320 pixels with macOS fonts, the page controls do not wrap and Books scrolls sideways by 9 pixels.
 - **Search is accent-sensitive**, as the backend's search is: "Bronte" does not find "Brontë".
 - **Demonstration data changes with the date:** the backend dates its sample loans from the day the database was first created, so "due soon" becomes "overdue" as days pass.
 
@@ -185,6 +197,7 @@ tests/ui-check.mjs        # the interface checks (npm run test:ui)
 | `INTEGRATION_TESTING_CHECKLIST.md` | Every check, and the findings with their state |
 | `BACKEND_INTEGRATION_PROCEDURE.md` | How the backend was brought up on Windows |
 | `SUBMISSION_READINESS.md` | The assignment requirements and the evidence for each |
+| `MODULE8_PRESENTATION_PLAN.md` | The Module 8 presentation plan: slide changes, demonstration script, speaking split, backup recording, decisions |
 | `MODULE8_PRESENTATION_NOTES.md`, `presentation-evidence/` | Material for the Module 8 presentation: screenshots, before and after, test evidence |
 
 ## Data

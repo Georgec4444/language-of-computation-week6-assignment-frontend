@@ -4,24 +4,37 @@
 **Project:** Module 6 library application (books, members, loans)
 **Team:** George (frontend) and Asha Abdulkadir (backend)
 **Presentation:** Thursday, December 10, 2026. Each team member uploads the team's PowerPoint or PDF to Canvas **before 5:30 PM**.
-**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member and book management were added with an isolated test database, and the integration was finished (sections 3, 5, 7, and 9).
+**These notes written:** December 4, 2026, before the backend was received. **Last updated:** December 6, 2026, the day it arrived, Docker was installed on Windows, the backend was verified there, integration reached real data on every page, the first real checkouts and returns were made, and member and book management were added with an isolated test database, and the integration was finished (sections 3, 5, 7, and 9). **December 7:** Asha's final sections 2 and 8 incorporated, and the team deck revised (see `MODULE8_PRESENTATION_PLAN.md`).
 
 ## How to use these notes
 
 This is source material for the slides, not the slides. George is preparing the PowerPoint separately.
 
+**The team deck** is `03_Module8_Team_Presentation_Team_Review.pptx` (December 7), built from Asha's revision; see `MODULE8_PRESENTATION_PLAN.md`, section 0.
+
+**For the presentation itself, use `MODULE8_PRESENTATION_PLAN.md`** (December 6, evening). It contains:
+
+- the review of the draft deck;
+- a one-page summary;
+- the demonstration script;
+- the speaking split;
+- the backup recording plan;
+- the decisions waiting for George.
+
+It supersedes the draft script in section 9 and the suggested split in section 10.
+
 **Everything here can be traced** to the Git history, a GitHub pull request, a saved test result, a screenshot, or a dated entry in `DEVELOPMENT_LOG.md`. Nothing is reconstructed from memory.
 
-**Three sections cannot be written yet,** because the work has not happened: Asha's backend (section 2), Docker on each computer (section 8), and integration with the live demonstration (section 9). Each is marked **PENDING** and lists exactly what to record when the time comes. Nothing in them is filled in with a guess.
+**Sections 2 and 8 now hold Asha's final account** (written December 6, received December 7, from `01_MODULE8_SECTIONS_2_AND_8_FINAL.md`), beside George's own verification records, which are kept as George wrote them. Asha's text is reproduced as written, in Asha's own voice. Section 9's integration is complete; the live demonstration is not yet rehearsed.
 
 ### What the professor requires, and where it is covered
 
 | Requirement | Section | State |
 |---|---|---|
 | A short demonstration of the frontend running against the actual backend on localhost | 9 | **Every operation the backend provides works in the interface** (December 6, stages 3A to 3C): checkout and return; add, edit, suspend, and remove members; add, edit, and delete library books. Demonstration not yet rehearsed |
-| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | George's half ready; Asha's half reported on December 6, not yet verified or written by Asha |
-| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for Windows:** Docker installed and the backend running, with times, one error, and README notes recorded. Asha's Mac account pending |
-| GitHub collaboration, branches, pull requests, and conflicts | 4 | Frontend repository ready; cross-repository part pending |
+| Who did what, and how separating frontend and backend allowed simultaneous development | 1, 2, 3 | **Both halves ready:** George's in section 1; Asha's final account in section 2 (December 7) |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README shortcomings | 8 | **Ready for both computers:** George's Windows account and Asha's Mac account, side by side (section 8). The README gaps George found were added to the backend README in backend pull request #3 (verified on GitHub, December 7) |
+| GitHub collaboration, branches, pull requests, and conflicts | 4 | **Ready:** frontend in section 4; the backend's pull requests and the cross-review in section 2 |
 | Participation by every team member | 10 | A suggested split is given; the team decides |
 
 ---
@@ -61,7 +74,9 @@ George set the scope and the rules, reviewed every stage in a real browser, and 
 
 ## 2. Asha's backend development section
 
-**Received Sunday, December 6, 2026. Reported by Asha, and since verified on George's Windows computer where the table says so. Still to be told in Asha's own words.**
+**Received Sunday, December 6, 2026.** This section has two parts: George's verification of the delivery (December 6), then **Asha's own final account** (received December 7).
+
+### George's verification of the delivery (December 6)
 
 **What Asha reported on delivery** (through George, December 6)
 
@@ -82,19 +97,136 @@ George set the scope and the rules, reviewed every stage in a real browser, and 
 
 **A point for the presentation.** Asha wrote the integration guide against the frontend's written questions and findings. That is the separation of frontend and backend working as intended: the frontend's documents told the backend what the frontend needed to know.
 
-**Still for Asha to provide, in Asha's own words:**
+**What Asha was asked to provide, and where it now is** (all in Asha's account below):
 
-- [ ] What was built: the tables, the endpoints, and the rules the backend enforces.
-- [ ] How `books.csv` is loaded into PostgreSQL.
-- [ ] Design decisions and the reasons for them.
-- [ ] What was hard, what went wrong, and how it was resolved.
-- [ ] What the 223 tests cover, and how they are run.
-- [ ] How Asha used AI tools, and any mistakes they made.
-- [ ] Asha's side of the timeline, including what moved the schedule.
-- [ ] Asha's commits, branches, and pull requests.
-- [ ] The version of macOS and of Docker that Asha used.
+- [x] What was built: the tables, the endpoints, and the rules the backend enforces.
+- [x] How `books.csv` is loaded into PostgreSQL.
+- [x] Design decisions and the reasons for them.
+- [x] What was hard, what went wrong, and how it was resolved.
+- [x] What the 223 tests cover, and how they are run.
+- [x] How Asha used AI tools, and the mistakes they made (22, in the backend's own development log).
+- [x] Asha's commits, branches, and pull requests (three backend pull requests, all merged on December 6).
+- [x] The versions of macOS and Docker that Asha used (section 8).
+- [ ] Asha's side of the timeline, including what moved the schedule. *Not in Asha's final notes; Asha may add it.*
 
 **Asha should read sections 1, 3, 4, and 10 before the presentation** and correct anything said about the backend or about Asha.
+
+### Asha's account (final; written December 6, received December 7)
+
+*Reproduced as Asha wrote it, in Asha's own voice. Headings are one level lower to fit this document.*
+
+#### Ownership
+
+I owned the entire backend:
+- requirements and architecture;
+- PostgreSQL database design;
+- `books.csv` ingestion and validation;
+- the FastAPI service and its OpenAPI contract;
+- business rules and transaction integrity;
+- the Docker configuration;
+- backend and regression testing;
+- backend documentation and delivery.
+
+After George completed the official frontend integration, I also ran independent macOS acceptance testing of it.
+
+George owned the entire frontend. Shared work:
+- API contract coordination and GitHub peer review;
+- integration verification and cross-platform troubleshooting;
+- documentation feedback;
+- the presentation and live demonstration.
+
+#### Architecture and technology
+
+| Layer | Technology | Detail |
+|---|---|---|
+| API | Python 3.13, FastAPI, Pydantic v2 | 17 operations on 10 paths; OpenAPI 3.1 with 24 schemas, served at `/openapi.json` and `/docs` |
+| Data access | psycopg 3 with a connection pool | Parameterized SQL; read-only snapshots for consistent counts |
+| Database | PostgreSQL 17 | Six tables; not published to the host |
+| Runtime | Docker Compose | Two services, a named volume, and the API published on `127.0.0.1:8000` only |
+
+#### Database schema and relationships
+
+| Table | Purpose | Key relationships and constraints |
+|---|---|---|
+| `books` | 10,000 imported books plus books added in the app | `source` is `csv` or `manual`; ISBN and year checks |
+| `book_copies` | Physical copies; one synthetic copy per imported book | `book_id` references `books` |
+| `members` | Library members | Email unique ignoring case; `status` is `active` or `suspended` |
+| `loans` | Every checkout and return | References `book_copies` and `members` with `ON DELETE RESTRICT`. A partial unique index allows only one open loan per copy. |
+| `ingestion_runs` | The Module 4 ingestion log for each load | Exportable to the original Module 4 report |
+| `app_meta` | Initialization markers and the demonstration seed date | |
+
+- Books to copies is one-to-many, copies to loans is one-to-many, and members to loans is one-to-many.
+- Loan status, availability, and dashboard counts are computed on every request and never stored.
+
+#### Data ingestion and validation
+
+1. `books.csv` is the unmodified goodbooks-10k file (SHA-256 `4d21d0e0…`, CC BY-SA 4.0, attributed). A provenance test checks it.
+2. On the first start, my **unchanged Module 4 ingestion engine** (rules v1.1) runs in a temporary SQLite staging database.
+3. The cleaned rows are copied into PostgreSQL in one all-or-nothing transaction, with one copy per book and fictional demonstration members and loans.
+4. Results recorded in the ingestion log:
+   - 10,000 books loaded;
+   - 763 warnings;
+   - 11 records flagged for review;
+   - 15,849 repairs.
+5. Initialization took 0.93 s on my Mac. Later starts detect the initialized database and change nothing.
+6. A reconciliation command compares every stored book with the engine's output, field by field.
+
+#### Business rules and concurrency safeguards
+
+| Rule | Enforcement |
+|---|---|
+| Loans last 14 days; the server sets both dates | A client that sends a date gets 422 |
+| Due soon within 3 days; overdue after the due date | Computed from today's date in America/Chicago |
+| At most 5 unreturned loans per member, overdue included; no two copies of the same book | 409 `loan_limit_reached`, 409 `already_borrowing_book` |
+| Suspended members cannot borrow, but can return | 409 `member_not_active` |
+| Imported books are read-only; a lent book keeps its title, authors, and ISBN | 409 `imported_book_locked`, 409 `book_identity_locked` |
+| Records with loan history cannot be deleted | 409 `book_has_loan_history`, 409 `member_has_loan_history` |
+| Concurrent checkouts | One transaction: lock the member row, then claim a copy with `FOR UPDATE SKIP LOCKED`. The partial unique index is the backstop. With 20 members racing for one copy, exactly 1 succeeded. |
+
+#### Automated testing and fault injection
+
+| Suite | Tests | Covers |
+|---|---|---|
+| Foundation | 72 | Initialization, idempotency, constraints, reconciliation with Module 4, provenance checksums, health, CORS |
+| API and business rules | 58 | Books, members, loans, dashboard; paging, search, and date boundaries |
+| Errors, CORS, query and ISBN units | 28 | Error format, including 500 and 503; query and ISBN helpers |
+| Concurrency | 4 | Races for one copy, the 5-loan limit, row locking |
+| Documented errors against real behavior | 2 | All 17 operations |
+| **Module 6 total** | **164** | |
+| Module 4 regression suite, unchanged | **59** | |
+
+- The tests use throwaway databases and fail if the real database changes during a run.
+- **Fault injection.** I deliberately broke three rules to check that the tests notice:
+  - Removing the member lock made the deterministic lock test fail. A randomized race test still passed, which is why the deterministic test exists.
+  - Changing the due-soon boundary failed 7 tests.
+  - Removing wildcard escaping from search failed 2 tests.
+- **Results:** 223 of 223 on my Mac. George ran the same suites on Windows 11: 223 of 223, with identical test names.
+
+#### Technical challenges and corrective actions
+
+| Challenge | Correction |
+|---|---|
+| An AI-written report claimed every error response was documented, but 500 responses were missing from the specification | Found in my review. I documented 500 and 503 on every operation and added tests that compare the documentation with real behavior. |
+| A draft integration guide made a compatibility promise I had not approved | Removed before the handoff |
+| Write tests, resets, and outage tests must never touch working data | A separate disposable Compose project on port 8001. The working database had an identical fingerprint before and after every step. |
+| The README had never been run on Windows | George's verification found three gaps. All were added in backend PR #3, credited to George. |
+| Early commits were credited to a different GitHub account | Later commits use the repository's academic identity. History was not rewritten. |
+
+All 22 AI mistakes and their corrections are recorded in `docs/DEVELOPMENT_LOG.md`. I directed Claude Code and approved every step.
+
+#### GitHub workflow and delivery
+
+| PR | Branch | Content | Merged (2026-12-06, CST) |
+|---|---|---|---|
+| #1 | `feature/foundation` | Docker, schema, Module 4 reuse, health check | 1:01 AM |
+| #2 | `feature/api` | The full API, business rules, tests, documentation | 1:47 AM |
+| #3 | `docs/windows-verification-and-collaboration` | George's README improvements, the Windows results, the integration record | 10:20 PM |
+
+- Every change reached `main` through a reviewed pull request, and no merge conflicts were observed.
+- Collaborator access works both ways.
+- On 2026-12-06 I reviewed George's PR #18 (approved) and PR #17 (comments).
+- **Delivered:** a public repository with README instructions for macOS and Windows, the OpenAPI contract, a frontend integration guide, and recorded test results.
+
 
 ---
 
@@ -126,6 +258,7 @@ Dates and counts are from the Git history and the journal.
 | **Sun, Dec 6, 6:04 PM** | **Both iPhone findings fixed** (approved by George): the Loans tabs in two rows on narrow screens (B7), and the due-date note on its own line so the table fits sideways (B12). New checks failed on the old layout and pass on the new; regression 266 / 260 / 0 / 6, and 320 / 314 / 0 / 6 with real changes in the test database. Pull request #18 updated. |
 | **Sun, Dec 6, 6:13 PM** | **The fixes seen on the real iPhone:** all four Loans tabs visible upright; "Actions" visible sideways. The overdue-date layout still to check on the phone. Numbers match the test database (10,005 books, 21 loans). |
 | **Sun, Dec 6, about 6:20 PM** | **B12 verified on the iPhone:** overdue dates and their red notes correct sideways; "Actions" fully visible. **Both mobile fixes are now confirmed on the real device.** |
+| **Sun, Dec 6, evening** | **George emails Asha a project status update.** Asha accepts the frontend invitation (on GitHub at 18:15): both invitations are now accepted. Asha's review of pull request #18 is pending. Presentation plan written. |
 | Dec 7 to 9 | **PENDING.** The remaining physical iPhone checks; Asha's review; George's approval; the merge into `main`; both links in Canvas. |
 | Wed, Dec 9, 11:59 PM | Module 6 due: both repository links in Canvas. |
 | Thu, Dec 10, before 5:30 PM | Module 8 presentation file uploaded by each team member. |
@@ -164,7 +297,7 @@ These counts stop before the pull request that added these notes (#8, on a ninth
   - A commit failed because of how Windows PowerShell handled quotation marks, while the push chained after it ran anyway. Since then, every commit message goes in a file, and each step is checked before the next.
   - Pushing a branch publishes every unpushed commit on it, not only the newest. One held-back merge commit went up with later work.
   - Uncommitted document files in the working folder would have blocked a merge of the same files from `main`. They were compared with `main`, confirmed identical, and only then replaced.
-- **PENDING:** whether integration produces a real conflict, in either repository. Record it if it does: which file, why, and how it was settled.
+- **No merge conflict occurred in either repository** (Asha's review of pull request #17, December 6: #17 and #18 each merge cleanly into `main` and with each other; the backend's three pull requests merged without conflicts).
 
 **Collaboration between the two partners: what the records show, and do not**
 
@@ -429,7 +562,7 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 
 ## 8. Docker and cross-platform installation experiences
 
-**George's Windows computer: DONE, December 6.** Docker installed, Asha's backend running, all tests passing. Asha's Mac account: *pending, from Asha.* The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README.
+**George's Windows computer: DONE, December 6.** Docker installed, Asha's backend running, all tests passing. **Asha's Mac account: received December 7,** at the end of this section. The professor asks specifically about Mac versus Windows, Docker, and shortcomings in the README.
 
 **Before** (checked December 4): Windows 11 Home, 64-bit; virtualization on; WSL 2 not installed; no Docker.
 
@@ -461,18 +594,18 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | WSL | 3.0.5; default version 2 |
 | Ports the project needs (8000, 5432, 5173) | Free |
 
-**Windows versus Mac, so far.** On Windows, Docker needed a second system installed first (WSL 2), administrator rights, and a restart. *Asha to say what the Mac needed.* The comparison is the point the professor asks for.
+**Windows versus Mac.** On Windows, Docker needed a second system installed first (WSL 2), administrator rights, and a restart. **On the Mac, nothing:** Docker Desktop was already installed and includes its own Linux virtual machine (Asha's account, below). The comparison is the point the professor asks for.
 
 **To record on each computer**
 
 | Record | George (Windows) | Asha |
 |---|---|---|
-| Operating system and version | Windows 11 Home | Mac (reported); version *pending* |
-| Steps actually taken to install Docker | Eight steps, above | *pending* |
-| How long it took, start to "hello-world" | *Not recorded. George to add.* | *pending* |
-| Restarts needed | One | *pending* |
-| Anything that failed, with the exact message | `docker` "is not recognized as the name of a cmdlet, function, script file, or operable program". Fixed by a new terminal. | *pending* |
-| Time from `git clone` to the backend answering | **About 50 seconds** (clone under 1 s; `docker compose up --build` 30 s; healthy at 32 s) | *pending* |
+| Operating system and version | Windows 11 Home | macOS 27.2.1, Apple silicon (Asha) |
+| Steps actually taken to install Docker | Eight steps, above | None for this project: Docker Desktop was already installed and running (Asha) |
+| How long it took, start to "hello-world" | *Not recorded.* | Not applicable |
+| Restarts needed | One | None recorded |
+| Anything that failed, with the exact message | `docker` "is not recognized as the name of a cmdlet, function, script file, or operable program". Fixed by a new terminal. | None recorded (Asha) |
+| Time from `git clone` to the backend answering | **About 50 seconds** (clone under 1 s; `docker compose up --build` 30 s; healthy at 32 s) | Fresh clone in a separate project: healthy in 11 s (Asha) |
 | Time for the first `docker compose` start (image download, build, loading `books.csv`) | **30 seconds,** including downloading the base images | 17 s with images already downloaded (from the backend's records) |
 
 **Running Asha's backend on Windows** (December 6, times from the clock)
@@ -491,11 +624,11 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 | | Asha's Mac | George's Windows computer |
 |---|---|---|
 | Processor type | Apple silicon (arm64) | Intel-compatible (amd64) |
-| What Docker needed first | *Asha to say* | WSL 2, administrator rights, one restart |
+| What Docker needed first | Nothing extra | WSL 2, administrator rights, one restart |
 | Docker Desktop, Engine | 4.90.0, 29.7.2 | 4.101.0, 29.10.1 |
 | Tests | 223 passed | 223 passed |
 
-**Why it was this smooth: decisions in Asha's backend** (from the repository; *Asha to tell this part*)
+**Why it was this smooth: decisions in Asha's backend** (from the repository; told by Asha below, under "Reproducibility and portability by design")
 
 - No shell scripts start the container, so Windows line endings cannot break it.
 - Git is told to keep line endings the same on every computer.
@@ -509,14 +642,79 @@ All files are in `presentation-evidence/screenshots/`. All were taken by script 
 The Windows instructions worked exactly as written, with nothing guessed. Three additions would help the next Windows user:
 
 - [x] Followed exactly as written, the Windows instructions worked. *December 6.*
-- [ ] The status table still says "Tested on Windows: Not yet". *To report to Asha.*
-- [ ] The troubleshooting table does not mention opening a new terminal after installing Docker, the error George met. *To report to Asha.*
-- [ ] Nothing warns that the test command fails in Git Bash. *To report to Asha.*
+- [x] The status table said "Tested on Windows: Not yet". *Fixed in backend pull request #3 (merged December 6, 10:20 PM).*
+- [x] The troubleshooting table did not mention opening a new terminal after installing Docker, the error George met. *Added in backend pull request #3.*
+- [x] Nothing warned that the test command fails in Git Bash. *Added in backend pull request #3.*
 - [x] A fourth point was withdrawn: a question about 23 source columns and 22 fields turned out to be answered in the backend's own `docs/API_CONTRACT.md`. *A lesson for section 6: read all of a teammate's documents before reporting a problem with them.*
-- [ ] Each point reported to Asha, and whether the README was then improved. *That improvement is itself a collaboration story for section 4.*
-- [ ] The Mac instructions: Asha's own account.
+- [x] Each point reported to Asha, and the README improved: all three added in backend pull request #3, credited to George. *Verified on GitHub, December 7: the backend README now has the Windows status line, the new-terminal fix, and the PowerShell warning.*
+- [x] The Mac instructions: Asha's own account, below.
 
 **Windows problems that were on the watch list, and what happened:** Docker Desktop not running (did not happen); a port already in use (did not happen: both were free); scripts failing because Git changed their line endings (did not happen: designed out); the API starting before the database is ready (did not happen: the API waits for the database).
+
+### Asha's Mac account (final; written December 6, received December 7)
+
+*Reproduced as Asha wrote it.*
+
+#### Verified Mac environment
+
+| Item | Value | Source |
+|---|---|---|
+| Computer | macOS 27.2.1 on Apple silicon (arm64) | `sw_vers` |
+| Docker Desktop, Engine, Compose | 4.90.0, 29.7.2, v5.5.1 | `docs/TEST_RESULTS.md` |
+| Prerequisite | Docker Desktop, already installed and running before the project began. Docker Desktop for Mac includes its own Linux virtual machine, so nothing else was installed. | `docs/DEVELOPMENT_LOG.md`, Step 1B |
+
+#### Docker Compose architecture
+
+- `db`: PostgreSQL 17, with data in the named volume `week6-library_pgdata`, not published to the host.
+- `api`: FastAPI, published on `127.0.0.1:8000`. It starts only after the database's health check passes.
+- Initialization is automatic and idempotent. Restarts keep the data, and `docker compose down -v` is the only way to delete it.
+
+#### Isolation of environments
+
+| Environment | Compose project | Port | Use |
+|---|---|---|---|
+| Working database | `week6-library` | 8000 | Read-only during all testing; never reset |
+| Disposable test database | `week6-library-int` (Mac); `week6-library-test` (George's Windows computer) | 8001 | Every write test, reset, and outage test |
+| Demonstration database | Separate project, to be agreed | To be agreed | Fresh loan dates for the 2026-12-10 demonstration |
+
+#### Mac observations
+
+These are single observations, not benchmarks.
+
+| Step | Observed on the Mac |
+|---|---|
+| Build, base images cached | 9 s |
+| First start to healthy (new volume) | 17 s; data load 0.93 s |
+| Fresh clone in a separate project | Healthy in 11 s |
+| Restart | Healthy in 5 to 6 s; all counts identical |
+| Database outage | 503 at once; recovered within 1.3 s of the database restarting, with no API restart |
+| Tests | 164 + 59 = 223 passed |
+
+#### Mac versus Windows
+
+| | Asha's Mac | George's Windows computer (George's record) |
+|---|---|---|
+| Processor | Apple silicon (arm64) | Intel-compatible (amd64), WSL 2 |
+| Before Docker could run | Nothing extra | WSL 2, administrator rights, one restart |
+| Docker Desktop, Engine | 4.90.0, 29.7.2 | 4.101.0, 29.10.1 |
+| Backend tests | 223 passed | 223 passed, identical test names |
+| Problems met | None recorded | `docker` "not recognized" in a terminal opened before installation; the Module 4 test command failed in Git Bash. Both are now documented. |
+
+#### Reproducibility and portability by design
+
+- No shell scripts start the container (`python -m app.main`), so Windows line endings cannot break it.
+- `.gitattributes` forces LF line endings. George's checkout passed all nine Module 4 checksums.
+- Pinned base images exist for both arm64 and amd64.
+- Only Docker and Git are needed: no `.env`, no local Python, no dataset download.
+
+#### What the README missed, and what changed
+
+George followed my Windows instructions exactly and they worked, but they lacked three things. All three were added and merged in backend PR #3 on 2026-12-06, credited to George:
+1. The status line still said "Tested on Windows: Not yet".
+2. Troubleshooting did not cover `docker` "not recognized" right after installing Docker Desktop (fix: open a new terminal).
+3. Nothing warned that the Module 4 test command fails in Git Bash (use PowerShell).
+
+A fourth point, 23 source columns versus 22 stored fields, was withdrawn by George after reading `docs/API_CONTRACT.md`. No change was needed.
 
 ---
 
@@ -621,7 +819,8 @@ Arranged by the professor's five requirements. Names in brackets are suggestions
 - [ ] Docker installation notes from both computers, written as it happens.
 - [ ] The first-real-data screenshot, and the full "after" set.
 - [ ] A recording of the working demonstration.
-- [ ] iPhone results, if the checks are run (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+- [x] iPhone results (`INTEGRATION_TESTING_CHECKLIST.md`, section 11). *December 6: visual checks, B7 and B12 found, fixed, and verified on the device. The interaction and accessibility checks are **not yet performed**.*
+- [x] A demonstration script, speaking split, and backup recording plan: `MODULE8_PRESENTATION_PLAN.md`. *December 6.*
 - [ ] The final numbers: tests, findings fixed and open, pull requests in both repositories.
 - [ ] The allowed length of the presentation.
 - [ ] Each team member's upload to Canvas before 5:30 PM on December 10.
