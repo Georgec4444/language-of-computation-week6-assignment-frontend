@@ -198,6 +198,8 @@ Needs George's go-ahead on the data question below. In this order, most central 
 
 ### Stage 4. Clean-up and testing (about 3 hours) — Required
 
+*Done December 6 (16:56 to 17:16, about 20 minutes). Committed as `c319f11`. See the tenth part of the December 6 journal entry and the final readiness report in `SUBMISSION_READINESS.md`.*
+
 See sections 6 and 7.
 
 ### Stage 5. Documents, merge, submission (about 1.5 hours) — Required
@@ -229,14 +231,14 @@ None of these is required by the official instructions. In order of value: book 
 
 **Accessibility.** Everything fixed in findings A1 to A8 must still hold. New work:
 
-- [ ] Errors are announced (`role="alert"`); a field's error is tied to the field so a screen reader reads it with the label.
-- [ ] After a failed submission, focus moves to the first field with an error.
-- [ ] The result count is announced politely when a search or page changes.
-- [ ] `Pagination` is a named navigation region; Previous and Next are real buttons, switched off at the ends, and reachable by keyboard.
+- [x] Errors are announced (`role="alert"`); a field's error is tied to the field so a screen reader reads it with the label. *Checked.*
+- [x] After a failed submission, focus moves to the first field with an error. *Checked for every form.*
+- [x] The result count is announced politely when a search or page changes. *Checked.*
+- [x] `Pagination` is a named navigation region; Previous and Next are real buttons, switched off at the ends, and reachable by keyboard. *Checked.*
 - [ ] The search-backed pickers in the checkout form work with the keyboard alone and announce how many matches there are.
 - [ ] Row buttons stay named for their row ("Edit: The Hobbit"), now with real titles. Long real titles must not break the layout at 320 pixels.
-- [ ] Every confirmation uses `ConfirmDialog`: focus starts on Cancel; Escape cancels.
-- [ ] Color is never the only signal: statuses keep their words.
+- [x] Every confirmation uses `ConfirmDialog`: focus starts on Cancel; Escape cancels. *Checked.*
+- [x] Color is never the only signal: statuses keep their words. *Statuses keep their words.*
 
 ---
 
@@ -282,18 +284,18 @@ Done in stage 4, after the real data is working, so there is always something on
 
 ### Manual, by George, in a real browser
 
-- [ ] Each page loads real data; nothing says "sample".
+- [x] Each page loads real data; nothing says "sample". *Automated, December 6.*
 - [ ] Books: page forward and back; search a title, an author, a year, an ISBN with hyphens; a search with no results.
-- [ ] The Epic of Gilgamesh shows "1750 BCE"; a book with no year shows "Unknown".
+- [x] The Epic of Gilgamesh shows "1750 BCE"; a book with no year shows "Unknown". *Automated.*
 - [ ] Loans: each tab; counts change with the search text.
 - [ ] Check out a book; see availability fall; return it; see it rise.
 - [ ] Try each refusal: a suspended member; a sixth loan; the same book twice.
 - [ ] Add a member with an email already in use; see the message beside the email field.
 - [ ] Add a book, edit it, delete it. Confirm an imported book offers neither Edit nor Delete.
-- [ ] Stop the backend (`docker compose stop api`): the interface says it cannot reach the server. Start it again: "Try again" recovers.
+- [x] Stop the backend (`docker compose stop api`): the interface says it cannot reach the server. Start it again: "Try again" recovers. *Done on the test backend, December 6: recovered without reloading.*
 - [ ] Keyboard only: reach and use every new control.
 - [ ] Phone-width window: paging and the checkout pickers fit.
-- [ ] No errors in the browser console throughout.
+- [x] No errors in the browser console throughout. *0 in every automated run.*
 
 ### With Asha
 
@@ -338,12 +340,12 @@ These are estimates. The actual times go in the journal beside them. The last es
 
 **GitHub**
 
-- [ ] All integration work on `feature/backend-integration`, in reviewed commits, one per stage at least.
+- [x] All integration work on `feature/backend-integration`, in reviewed commits, one per stage at least. *Six commits, stages 0 to 4.*
 - [ ] Code pull request, reviewed by George. Asha invited to review it: *the first review by a second person in this repository.*
 - [ ] Documentation in its own pull request, reviewed for accuracy, completeness, and privacy.
 - [ ] Both merged into `main`. No branch deleted.
 - [ ] `main` on GitHub runs from a fresh clone: `npm install`, `npm run dev`, with the backend running. *Tested from a second folder, not assumed.*
-- [ ] README rewritten for a reader arriving from Canvas: what it is, how to start the backend (pointing to Asha's README), how to start the frontend, what works, what does not.
+- [x] README rewritten for a reader arriving from Canvas: what it is, how to start the backend (pointing to Asha's README), how to start the frontend, what works, what does not. *In documentation pull request #17.*
 - [ ] Both collaborator invitations accepted (requirement R7). *Both were still pending when this plan was written.*
 - [ ] No `.env`, no private details, and nothing copied from the backend repository except the dated specification file.
 
@@ -358,8 +360,8 @@ These are estimates. The actual times go in the journal beside them. The last es
 
 **Presentation (Thursday, December 10, 5:30 PM)**
 
-- [ ] "After" screenshots of all four pages on real data, at the same window size as the "before" set (1920 by 940).
-- [ ] The moment of the first real book on screen: time and screenshot.
+- [x] "After" screenshots of all four pages on real data, at the same window size as the "before" set (1920 by 940). *Screenshots 120 to 127.*
+- [x] The moment of the first real book on screen: time and screenshot. *December 6, about 15:37.*
 - [ ] A short recording of the working demonstration, as soon as it works.
 - [ ] Sections 2, 8, and 9 of `MODULE8_PRESENTATION_NOTES.md` completed; Asha's own account added.
 - [ ] Final numbers: tests on both sides, findings fixed and open, pull requests in both repositories.

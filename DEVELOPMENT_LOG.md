@@ -226,6 +226,11 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `c54d69e` | Dec 6, 2026 | `docs/integration-stage-3b` | Record integration stage 3B: member management and an isolated test database | 13 files. Documentation and evidence only. |
 | `a4dde60` | Dec 6, 2026 | `feature/backend-integration` | Manage members through the backend: stage 3B | 5 files. Reviewed and approved by George before commit. |
 | `c7115fd` | Dec 6, 2026 | `main` | Merge pull request #15 (stage 3B recorded) | Merge commit |
+| `32c095b` | Dec 6, 2026 | `docs/integration-stage-3c` | Record integration stage 3C: book management | 12 files. Documentation and evidence only. |
+| `601f95b` | Dec 6, 2026 | `feature/backend-integration` | Manage library books through the backend: stage 3C | 5 files. Reviewed and approved by George before commit. |
+| `5db6b06` | Dec 6, 2026 | `main` | Merge pull request #16 (stage 3C recorded) | Merge commit |
+| `c319f11` | Dec 6, 2026 | `feature/backend-integration` | Final clean-up and regression: stage 4 of the integration plan | 12 files, 5 of them deleted. Committed with George's approval ("Create a detailed commit"). |
+| `007b9c0` | Dec 6, 2026 | `feature/backend-integration` | Fix two layout findings from the first iPhone 17 Pro test | 3 files. Findings B7 and B12; approved by George before it was made. |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -242,12 +247,13 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `a4dde60`, plus uncommitted stage 3C work | Created December 6 from `main` for the integration. Stages 0 to 3B committed and pushed after George's reviews. **Stage 3C is not committed yet:** it waits for George's review. |
+| `feature/backend-integration` | `007b9c0` | Created December 6 from `main` for the integration. Seven code commits: stages 0 to 4, each reviewed by George, and the two iPhone layout fixes. **Not merged into `main`:** waiting for Asha's review and George's final approval. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
 | `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
 | `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
 | `docs/integration-stage-3b` | `c54d69e` | Merged into `main` on December 6 (pull request #15, `c7115fd`). Kept. |
-| `docs/integration-stage-3c` | see pull request #16 | Created December 6 from `main`. Documentation and evidence only. |
+| `docs/integration-stage-3c` | `32c095b` | Merged into `main` on December 6 (pull request #16, `5db6b06`). Kept. |
+| `docs/integration-stage-4` | see pull request #17 | Created December 6 from `main`. Documentation only. **Kept open until the integrated code is merged into `main`** (George, December 6), then merged right after it. |
 | `docs/development-log` | `a4b63f3` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/testing-checklist-and-log` | `a70d678` | Merged into `main`. The branch still exists on GitHub. |
 | `docs/round-two-fixes-log` | `de9586a` | Merged into `main`. The branch still exists on GitHub. |
@@ -273,7 +279,9 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#13](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/13) | Record integration stage 2 | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`490aef5`), with George's approval, after verification. Documentation and evidence only. |
 | [#14](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/14) | Record integration stage 3A | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`14b77b5`), with George's approval, after verification. Documentation and evidence only. |
 | [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`c7115fd`), with George's approval, after verification. Documentation and evidence only. |
-| [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | Open when this line was written. Documentation and evidence only. Waiting for George's review. |
+| [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`5db6b06`), with George's approval, after verification. Documentation and evidence only. |
+| [#17](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17) | Record integration stage 4 and the final readiness report | Dec 6, 2026 | Open. Documentation only. Kept open until pull request #18 is merged, then merged right after it. |
+| [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) | Integrate the frontend with the library backend (stages 0 to 4) | Dec 6, 2026 | Open. **The code pull request:** seven commits (the seventh, `007b9c0`, added after the first iPhone test), 29 files, mergeable. Waiting for Asha's review and George's final approval. |
 
 ---
 
@@ -3147,13 +3155,530 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 - An edit made by searching text must match exactly one place, and the result must be checked before it is used.
 - After a change, update every place that shows the changed number, not only the page that made it.
 
+#### Tenth part: stage 4, final clean-up and comprehensive regression
+
+George reviewed stage 3C, approved committing it and merging pull request #16 after verification, and asked for stage 4. Its parts:
+
+- **Remove:** the sample data, the unused preview pieces, the temporary Dashboard checklist, and the "Frontend preview" label. Keep the purple-and-gold design.
+- **Test comprehensively:** the Dashboard, books, members, checkout and return, business rules and validation, connectivity and recovery, errors, desktop and mobile, accessibility, and database integrity.
+- **Provide:** final before-and-after screenshots, a final readiness report, a detailed commit, and a documentation pull request.
+- **Stop for review** before stage 5 or any merge.
+
+**Carried over** (16:56)
+
+| Item | Result |
+|---|---|
+| Stage 3C | Committed as `601f95b` and pushed. |
+| Pull request #16 | Contents checked (12 files, documentation and evidence only, no private details), then merged as `5db6b06`. All 18 branches on GitHub kept. |
+
+**"Before clean-up" screenshots first** (16:56), of all four pages at 1920 by 940, before anything was removed.
+
+**What was removed** (16:57)
+
+| Removed | Why it existed |
+|---|---|
+| `src/data/sampleData.js` | The eight sample books, six members, and seven loans of the preview. No page had used it since stage 2. |
+| `src/components/PreviewControls.jsx` | The gold "Sample data" notice and the "Sample data / Empty state" switch |
+| `src/components/DisabledAction.jsx`, `src/config/backend.js` | Switched-off actions and the "saving not available yet" setting. Every action works now. |
+| `src/pages/ComponentPreviewPage.jsx` and its route | The development-only page that showed the loading, error, and confirmation pieces before any page used them. All of them are used on real pages now. |
+| The Dashboard's integration checklist and progress bar | Temporary, by George's decision of December 6. Their styles went with them. |
+| "Frontend preview / React + Vite" in the sidebar | Replaced by the credit the book data's license asks for: "Book data: goodbooks-10k · Zygmunt Zając, CC BY-SA 4.0", taken from the backend's README. |
+| Unused styles | The switch, the gold notice, the preview page |
+
+With the progress card gone, the Dashboard's three section cards sit in one row; all seven cards still fit a 1920 by 940 screen. The purple header band with its gold edge, the purple icon tiles with gold underlines, and the gold-topped cards are unchanged.
+
+**A layout bug found in the final screenshots, and fixed.** On the Members page at 1920 pixels, each card's three actions (Edit, Suspend, Remove), added in stage 3B, were wider than the card, and "Edit" stuck out of its left edge. Cards could be as narrow as 260 pixels; the actions need about 265. No check had caught it, because the page as a whole did not scroll sideways. Cards now have at least 300 pixels (the full width on a narrower phone), and the actions may wrap. **A new check, that nothing sticks out of a member card at six widths from 320 to 1920 pixels, was run against the old layout first, and failed there, at 1920 and at 320 pixels.** It passes now. The wider cards also show the members' email addresses in full at desktop widths.
+
+**New checks**
+
+| Area | Checks |
+|---|---|
+| Clean-up | The preview page's address shows "Page not found". No page shows any wording from before the integration ("Sample data", "Frontend preview", "not available yet", "Backend not connected", "Not loaded yet"). The checklist and progress bar are gone; the sidebar credits the data. |
+| **Database integrity** (reads only, on whichever database the run uses) | Loans: all = out + returned, and out = on loan + due soon + overdue. Copies: every copy not on the shelf is out on a loan. Members: total = active + suspended. The lists and the health check agree with the dashboard. The loans list's tab counts equal the dashboard's. Each member's active loans equal the loans out in that member's name, none over 5. Every loan out is overdue exactly when its due date is before the server's date. |
+| Layout | Nothing sticks out of a member card, at six widths |
+
+Retired: the 12 preview-page checks (their pieces are checked where they are really used) and the 5 checks of the progress card.
+
+**Results**
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 3C (committed), ordinary | presentation, read-only | 271 | 264 | 0 | 7 | 0 |
+| **Stage 4, ordinary** | presentation, read-only | **265** | **258** | **0** | **7** | **0** |
+| **Stage 4, production build** | presentation, read-only | **265** | **258** | **0** | **7** | **0** |
+| **Stage 4, write run** | isolated test | **319** | **312** | **0** | **7** | **0** |
+| **Real outage and recovery** | isolated test | **5** | **5** | **0** | — | — |
+
+Lint and build pass (53 modules). No check that passed before stage 4 fails now. **The production build now gives exactly the same result as the development server,** because there is no longer a development-only page to leave out.
+
+**Coverage, as George listed it:**
+
+| Area | Covered by |
+|---|---|
+| Dashboard accuracy | The four numbers and their details equal the backend's dashboard; dashes, never invented numbers, on failure; integrity checks |
+| Book management | 44 book checks, 19 real book changes in the test database |
+| Member management | 27 member checks, 15 real member changes |
+| Checkout and return | 31 loan checks, 20 real-transaction checks |
+| Business rules and validation | Every rule refused at the backend and shown beside its field: the 5-loan limit, the same book twice, no copy, suspended member, unknown book or member, dates sent by the client, ISBN in use, invalid ISBN, year 0, email in use, invalid email, lent book locked, member with history kept, imported books read-only |
+| Backend connectivity and recovery | 11 connection checks (simulated); **a real stop and start of the test backend** (below) |
+| Error handling | Unreachable server, 503, 409, 422, and held requests, for every form and confirmation |
+| Desktop and mobile | 26 responsive checks at widths from 320 to 1920; 7 table-width checks; screenshots at desktop and phone size |
+| Accessibility | 42 checks (headings, names, labels, focus, keyboard, landmarks, reduced motion, high-contrast emulation, form field names) and 40 contrast measurements |
+| Database integrity | 7 integrity checks on both databases; the presentation database compared before and after every run |
+
+**A real outage, tested on the test backend only** (17:05). A script stopped the test backend's API container by its exact name (`week6-library-test-api-1`, after confirming it belongs to the test project) and watched the app, served on port 4173 and pointed at port 8001:
+
+- **Before:** "Backend connected", 25 books listed.
+- **Stopped** (in 0.6 seconds): the indicator says "Backend unavailable", and the rows already on screen stay. A page opened now shows "Cannot reach the library server…" with "Try again", not a blank page.
+- **Started again:** healthy after 1.3 seconds. "Try again" brought the loans back and the indicator returned to "Backend connected", without reloading the page.
+
+5 of 5 checks passed. The presentation backend ran throughout and was not touched. The script and its results are saved in `presentation-evidence/`.
+
+**Records in the test database from stage 4:** loans 16 to 19 (all returned), members 11 and 12 (added and removed), books 1,000,004 and 1,000,006 (lent once and returned, kept), books 1,000,005 and 1,000,007 (added and deleted). **The presentation database was unchanged by every run of this stage:** 10,000 books, 7 members, 13 loans, 8 out, 9,992 copies on the shelf.
+
+**Final screenshots** (`presentation-evidence/screenshots/`):
+
+| Set | Files |
+|---|---|
+| Sample data, before integration | 50 to 53 |
+| Before clean-up (stage 3C) | 110 to 113 |
+| **Final** | 120 to 123 at 1920 by 940; 124 to 127 at phone size |
+| The real outage and recovery | 130, 131 |
+
+**The final readiness report** is at the top of `SUBMISSION_READINESS.md`. **The README was rewritten** for a reader arriving from Canvas: what the application is, how to start the backend and the frontend, how the frontend uses each of the backend's operations, how to test (including the isolated test database), and the known limitations. The new README describes the integrated application, so its pull request should be merged right after the code reaches `main`, not before.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The sidebar's label became the data credit, not nothing | The goodbooks-10k license (CC BY-SA 4.0) asks for credit, and the space was designed for a short note. The wording is the backend's own credit. |
+| Three section cards in one row | Two columns would leave a gap where the fourth card was. |
+| The member card fix gives cards a minimum width, and lets actions wrap | The width fixes the common case; wrapping protects any case not foreseen. |
+| The recovery test stops a container by its exact name | Only the test backend can be stopped this way. The script confirms the container's project before acting. |
+| The new README goes in the documentation pull request, merged after the code | Code and documents stay in separate pull requests, and `main` should never describe code it does not have. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The three member actions added in stage 3B did not fit a narrow card.** Every stage 3B check passed; none looked inside a card, and the stage 3B screenshots were taken in a search showing one card. Found in the final screenshots. | Fixed. A check that looks inside every card at six widths was added and shown to fail on the old layout. |
+| 2 | **A new check's text-cleaning pattern lost its backslash** inside the code sent to the browser, so it stripped every letter "s" instead of extra spaces. It reported the sidebar credit as "goodbook -10k". The linter had warned about it. | Corrected, and the run repeated. A fix through a shell command had first failed to apply, for the same reason; the line was then edited directly. |
+| 3 | **A section marker in the clean-up script was guessed instead of read** ("COMPONENT" for "REUSABLE PIECES"). The script stopped before saving anything. | The marker was read from the file. |
+
+**Not done, on purpose:** nothing merged into `main` (stage 5); the presentation database not written to, reset, or stopped; no volume deleted; Asha's repository unchanged; no branch deleted or history rewritten.
+
+**Collaboration.** Both collaborator invitations were still pending at 17:16. The plan's stage 5 asks Asha to review the integration pull request before it is merged, and to run the frontend on the Mac from the new README.
+
+**Lessons from this part (also added to the running list)**
+
+- Look at the final screenshots as a user would, page by page. They found what no check had been written to find.
+- A check written because of a bug must be seen to fail on the bug.
+
+#### Eleventh part: stage 5 begins, the code pull request
+
+George approved stage 5 and set its terms:
+
+- The integrated code goes into a comprehensive code pull request, and Asha's review is requested.
+- **Nothing is merged until Asha has reviewed it and George has given final approval.**
+- Documentation pull request #17 stays open until the code is in `main`.
+- All 19 branches and the whole history are preserved for the academic record.
+- The presentation database is not touched.
+- A final submission checklist and a message for Asha are prepared.
+
+**Checked first** (17:36)
+
+| Check | Result |
+|---|---|
+| Stage 4 code | Already committed and pushed as `c319f11`; local and GitHub identical; nothing uncommitted |
+| What the code pull request changes | 29 files, code, tests, `.env.example`, and the saved specification only. No documentation. |
+| Overlap with `main` | None. Since the branch began at `412a530`, only documentation has been merged into `main`, and none of it touches `src/` or `tests/`. |
+
+**Pull request #18 opened** (17:37): "Integrate the frontend with the library backend (stages 0 to 4)", from `feature/backend-integration` into `main`. GitHub reports it mergeable and clean. Its description covers:
+
+- the integration;
+- each page and the backend operations it uses;
+- the backend's business rules as the interface shows them, rule by rule;
+- before-and-after screenshots of all four pages;
+- every test result, the database integrity checks, and the real outage;
+- the Mac and Windows comparison;
+- accessibility and responsiveness;
+- the AI mistakes that mattered most for this code, and lessons;
+- outstanding observations and limitations;
+- four questions for Asha;
+- links to every supporting document.
+
+The before-and-after screenshots are embedded. The "after" images come from the documentation branch of pull request #17, and both sets were confirmed to load.
+
+**Asha's review could not be requested formally.** GitHub answered "Reviews may only be requested from collaborators". Asha has not yet accepted the frontend invitation sent on December 6; GitHub lists Asha's access as read only, as for anyone on a public repository. The pull request names Asha (`@AshaAbdulkadir`), which notifies Asha. **Once Asha accepts the invitation, the formal request can be made.** A message for George to send Asha was prepared.
+
+**Nothing was merged.** Pull request #18 waits for Asha's review and George's final approval; #17 stays open until #18 is merged.
+
+**The final submission checklist** is in `SUBMISSION_READINESS.md`, after the readiness report. It lists every remaining step in order, with its owner: the review, the two merges in order, a fresh-clone test of `main`, the invitations, the Canvas submission, and the presentation.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| The code pull request contains code only | The documentation is in #17, as George's rule requires; #17 is merged right after, so `main` never describes code it does not have |
+| Asha is named in the pull request | The formal request is refused until the invitation is accepted; the mention reaches Asha now |
+| The pull request asks Asha four questions | It is the first review by a second person in this repository; specific questions get specific answers |
+| A merge commit is planned (not "squash") | It keeps all six stage commits in `main`'s history, as George asked for the academic record |
+
+**Collaboration.** The first pull request in this repository to ask for a review by the other partner. Both invitations were still pending at 17:38: George had not accepted Asha's backend invitation, and Asha had not accepted the frontend one, which expires on December 13.
+
+**Lessons from this part (also added to the running list)**
+
+- A review can be requested only from a collaborator. Accept invitations before asking for reviews.
+
+#### Twelfth part: backend access, and physical iPhone testing over Tailscale
+
+While pull request #18 waits for Asha's review, George asked for three things:
+
+- Verify George's access to the backend repository, now that the invitation is accepted.
+- Set up secure physical iPhone testing over George's existing Tailscale connection.
+- Provide a step-by-step iPhone checklist for the outstanding mobile findings.
+
+The conditions:
+
+- Do not touch George's other Tailscale services (the GC4 Trading Dashboard and the Master Portfolio).
+- Do not expose the application publicly.
+- Use the isolated test database for any change.
+- Merge nothing.
+
+**Backend access** (17:41). George accepted Asha's invitation. Verified on GitHub: George has **write** access to `AshaAbdulkadir/language-of-computation-week6-assignment-backend`, and no invitation is pending for George. The frontend invitation to Asha was still pending, and expires December 13.
+
+**Tailscale, read first, changed only by adding** (17:41 to 17:43)
+
+| Step | Result |
+|---|---|
+| Read the existing configuration | Two tailnet-only services already published on this computer: port 443 and port 8443, each to a local program. No public exposure (Funnel). Saved to a file before any change. |
+| Chose a free port | 8445 on the tailnet; 5180 locally |
+| A separate copy of the app's development server | Listens on `127.0.0.1:5180` only (not the computer's network). Accepts only the tailnet host name (another name gets 403). Started with a temporary configuration file **outside the repository**, so no application code changed. |
+| API requests from the phone | The app is started with its backend address set to its own Tailscale address. The server passes `/api` to the **isolated test backend on port 8001**. Checked: the phone path reports 10,004 books (the test database), not 10,000 (the presentation database). |
+| Tailscale entry added | `tailscale serve --bg --https=8445 http://127.0.0.1:5180`: tailnet only |
+| The two existing services | **Compared before and after: unchanged**, and both still answer (200) |
+| Public exposure | None: no Funnel configuration exists |
+
+**Tested through the Tailscale address** (17:42):
+
+- **Address:** the page answers over HTTPS in 0.03 seconds, and the API answers through it.
+- **iPhone-size check:** a script loaded all four pages at 390 by 844, with touch emulation and an iPhone user agent. Every page showed the test database's data, with no sideways scrolling and no console errors.
+- **A change through the phone path:** one test member ("UI Check Phone Path", member 13) was added through the Tailscale address and deleted again. Both happened in the test database; the presentation database never had it.
+
+**Not done by the AI:** the physical test itself, on George's iPhone. The link and the checklist are ready; section 11 of `INTEGRATION_TESTING_CHECKLIST.md` was rewritten for the integrated application, with 20 checks, including checkout, return, members, and books on the phone, and the four findings (B7, B10, A10, B11) and the decision (A9).
+
+**Privacy.** The Tailscale address contains George's computer name and tailnet name. It was given to George directly and is kept out of this public repository; the documents say `<this computer>.<tailnet>.ts.net`.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Tailscale serve, not opening the development server to the Wi-Fi network | Tailnet only, with HTTPS, and no change to the Windows firewall. The December 4 attempt to open the server to the network had been stopped by a permission check. |
+| A new port (8445), and nothing else changed | George's other services stay exactly as they were. Removing the entry (`tailscale serve --https=8445 off`) removes only it. |
+| The phone uses the test backend for everything, reads included | One rule is simpler than two, and no tap on the phone can change the presentation data. |
+| A configuration file outside the repository | The phone set-up is a testing aid, not part of the application. No code pull request is needed, and pull request #18 is unchanged. |
+| Hot reload switched off for the phone copy | Its socket would not reach the phone, and would only add errors. |
+
+**AI mistakes and corrections in this part:** none found.
+
+**Records in the test database:** member 13, "UI Check Phone Path", added and deleted through the Tailscale address.
+
+**Lessons from this part (also added to the running list)**
+
+- Read a shared configuration before adding to it, and compare it afterwards. "Do not touch the other services" is a check, not a hope.
+
+#### Thirteenth part: the first physical iPhone test
+
+George opened the application on a real **iPhone 17 Pro**, in Safari, through Tailscale over a **5G cellular connection**, at about 5:47 to 5:48 PM Central, and reported the results. These are George's observations; the AI recorded them and checked what could be checked from the computer.
+
+**What George verified (visual checks):**
+
+- the backend connection;
+- all four pages;
+- readable, responsive cards upright;
+- the Loans page adapting to landscape;
+- the numbers on screen.
+
+**The numbers matched the test backend exactly** when checked at 17:50: 10,004 books, 9,996 copies available, 7 members, 8 loans out, and 19 loans with 11 returned and 2 overdue. They also agree with each other: the 8 copies not on the shelf are the 8 loans out. Every member's email in George's screenshots was readable in full.
+
+**What was not tested, and is not marked as passed:**
+
+- the menu;
+- tapping into fields (finding B11);
+- tap targets (A10);
+- the email Tab stops (A9);
+- search and paging;
+- checkout and return;
+- member and book changes, and form validation;
+- closing forms and dialogs;
+- scrolling;
+- text size, Dark Mode, and Reduce Motion;
+- VoiceOver;
+- landscape for Dashboard, Books, and Members.
+
+**Two findings from the real phone.** Each was measured in emulation at this phone's size (402 by 874 points), through the same Tailscale address (17:50 to 17:53):
+
+| Finding | On the iPhone | In emulation | Proposed fix (not made) |
+|---|---|---|---|
+| **B7** (existing): the "Returned" tab is hard to find | Partly hidden upright | **Confirmed:** at 402 points only 6 of the tab's 112 pixels show; 106 pixels of the tab strip are hidden, with no sign that it can be swiped. At 375 points it is fully hidden. The page itself never scrolls sideways. | On narrow screens, put the four tabs on two rows (two by two), so every tab and its count is visible and nothing scrolls sideways at all |
+| **B12** (new): the "Actions" heading clipped in landscape | Clipped | **Not reproduced:** at 874 points the table has a 798-pixel frame and needs at least 722; the heading fits. | Let the due-date note ("· 1 day overdue") drop to a second line, so the table needs less width and has room to spare in Safari; George's landscape screenshot would confirm the cause |
+
+**The likely cause of B12.** The table switches to cards only when its frame is narrower than 740 pixels. In landscape, Safari keeps content out of the camera areas, so the page gets less width than in Edge's emulation, and Apple's text is slightly wider. If the table then needs more room than it has, it scrolls inside its frame and the last column, "Actions", is cut off. This explains what George saw, but it is not confirmed: Safari cannot be measured from this computer.
+
+**No code was changed.** Both fixes would change pull request #18 while Asha is reviewing it, so they wait for George's approval.
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Only what George reported is recorded as tested | George asked for that explicitly. A visual check is not an interaction test. |
+| The two findings were measured before being written up | B7 was confirmed and given a number; B12 was not reproduced, so it is described as not reproduced, with a likely cause and no claim of certainty. |
+| Fixes proposed, not made | Pull request #18 is under review. A change now would need George's approval and a fresh look by Asha. |
+| B12 is a new finding, not part of B3 | B3 (tables scrolling inside their frame) was fixed and checked in Edge; this appears only in Safari's landscape view. |
+
+**AI mistakes and corrections in this part:** none found.
+
+**Collaboration.** Asha had not yet reviewed pull request #18 or accepted the frontend invitation (checked 17:41).
+
+**Lessons from this part (also added to the running list)**
+
+- An emulator predicts; a real device decides. B7 was predicted on December 4 and confirmed on a real phone on December 6. B12 was never predicted, and appeared only on the real phone.
+
+#### Fourteenth part: the two iPhone layout fixes
+
+George approved both proposed corrections and asked for these steps:
+
+1. Make the two fixes.
+2. Run regression tests at desktop, portrait-phone, and landscape-phone sizes, with writes only in the test database.
+3. Commit them to `feature/backend-integration` and update pull request #18.
+4. Keep the iPhone link active for physical verification.
+
+Nothing was to be merged.
+
+**What was changed** (17:57 to 17:59)
+
+| Finding | Change | Files |
+|---|---|---|
+| **B7**, the "Returned" tab hidden upright | Below 560 pixels wide, the four Loans tabs are shown as **two rows of two**. Each tab has the same width and is at least 44 pixels tall. Nothing scrolls, sideways or otherwise. | `src/styles/components.css` |
+| **B12**, the "Actions" heading clipped sideways | The "days overdue" note now sits **on its own line under the due date** instead of beside it. The Due column, and so the table, needs less width. A hidden comma makes a screen reader pause between the date and the note. | `src/pages/LoansPage.jsx`, `src/styles/components.css` |
+
+**New checks, each first run against the old layout** (17:59 to 18:00: the code changes set aside with `git stash`, the checks run, the changes restored):
+
+| Check | On the old layout | On the fixed layout |
+|---|---|---|
+| B7: at 320, 375, 402, 440, and 560 pixels, all four tabs fully visible and nothing scrolling sideways | **Failed:** at 402 pixels "Returned" out of view; at 375 and 320, "Overdue" too; up to 186 pixels of tabs hidden | **Passed** |
+| B12: at four phone landscape sizes (874, 844, 932, 812 pixels wide), the Loans table fits its frame with at least 10% room to spare | **Failed:** 9.5% at 874, 6% at 844 | **Passed:** 14.7% at 874 (117 pixels; the table now needs 681, was 722) |
+
+The B7 observation ("is the Returned tab visible without swiping?") is now a check, so the observations went from 7 to 6.
+
+**Regression** (18:00 to 18:07)
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 4 (before the fixes) | presentation, read-only | 265 | 258 | 0 | 7 | 0 |
+| **Fixed, ordinary** | presentation, read-only | **266** | **260** | **0** | **6** | **0** |
+| **Fixed, production build** | presentation, read-only | **266** | **260** | **0** | **6** | **0** |
+| **Fixed, write run** | isolated test | **320** | **314** | **0** | **6** | **0** |
+
+No check that passed before fails now. The suite covers desktop widths up to 1920 pixels, phone widths from 320 to 560 upright, and phone sizes sideways. Lint and build pass.
+
+**Through the iPhone link** (18:06), the phone server picked up the fixed code without a restart:
+
+- **Upright:** at 375, 402, and 440 points, all four tabs show in full (160 pixels each at 402), with nothing hidden.
+- **Sideways:** at 874 points the table has 117 pixels to spare.
+- **Screenshots:** `142` (upright) and `143` (sideways).
+
+All three Tailscale services still answered (200).
+
+**Committed and pushed** as `007b9c0`. Pull request #18 now has seven commits and is still mergeable; its description has a new section on the fixes and the updated results, and a comment tells Asha what changed. Nothing was merged.
+
+**Records in the test database from this part:** loans 20 and 21 (returned), member 14 (added and removed), book 1,000,008 (lent once and returned, kept), book 1,000,009 (added and deleted). **The presentation database was unchanged.**
+
+**What remains for the iPhone:** verifying both fixes on the phone itself (Loans upright and sideways), and every interaction test not yet done. *The fixes are not marked as verified on the device until George has seen them.*
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Two rows of two, not smaller tabs on one row | At 402 points the four tabs need 433 pixels and have 328. Shrinking them by a quarter would make the text and the tap targets too small. |
+| 560 pixels as the switch | The tabs need about 433 pixels plus the panel's padding; at 560 and above they fit on one row with room to spare. The layout already changes at 560 for other reasons. |
+| The note under the date, not a different switch point for cards | The table stays a table in landscape, which suits a short, wide screen, and gains room without changing anything else. |
+| 10% as the required room to spare | The old layout had 9.5% and failed on the real phone. Requiring more than that guards against Safari's narrower view and wider text. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The new landscape check reused the name `land`**, already used by another check in the same section. The syntax check caught it before anything ran. | Renamed. |
+
+**Lessons from this part (also added to the running list)**
+
+- When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.
+
+#### Fifteenth part: the fixes verified on the iPhone
+
+George retested the corrected Loans page on the **iPhone 17 Pro** at about **6:13 PM Central**, again over a **5G cellular connection** through Tailscale, and reported the results.
+
+**Physical verification on the iPhone 17 Pro (by George):**
+
+| Check | Result |
+|---|---|
+| B7, upright | **Verified on the device:** all four Loans tabs are fully visible in two rows, with no sideways swiping. |
+| B12, sideways | **Verified on the device for the "Actions" column:** it is now fully visible. |
+| B12, the overdue date's new layout (the note on its own line) | **Not yet verified on the device.** |
+| Connection | Still successful over cellular. |
+| Numbers on screen | 10,005 books; 21 loans, 8 checked out, 2 overdue, 13 returned. **They match the test backend exactly** (checked 18:14), and agree with each other: 10,005 − 9,997 copies on the shelf = 8 loans out. |
+
+**Automated browser testing (by the AI, Microsoft Edge emulating the phone's size), for comparison:**
+
+- The B7 and B12 checks failed on the old layout and passed on the fixed one.
+- Through the Tailscale address at 18:06, the four tabs were each 160 pixels wide at 402 points, and the table had 117 pixels of room to spare at 874 points.
+- Emulation is not Safari. It predicted B7 correctly and missed B12, which is why both fixes needed the real phone.
+
+**Before and after** (all in `presentation-evidence/screenshots/`):
+
+| | Before the fixes | After the fixes |
+|---|---|---|
+| Physical iPhone, by George | On George's phone, not yet in the repository | On George's phone, not yet in the repository |
+| Emulated at the iPhone 17 Pro's size | `140` (upright tabs), `141` (sideways) | `142` (upright tabs), `143` (sideways) |
+
+*George to add the phone's own screenshots if wanted for the presentation; they would sit beside 140 to 143.*
+
+**Nothing changed in the code or the databases in this part.** Both pull requests stay open for Asha's review. The presentation database was confirmed unchanged. Asha had not yet reviewed pull request #18 or accepted the frontend invitation (checked 18:14).
+
+**Lessons from this part (also added to the running list)**
+
+- Say who verified what, and how. "Checked in an emulator" and "seen on the phone" are different kinds of evidence, and both belong in the record, side by side.
+
+#### Sixteenth part: B12 verified on the iPhone; both mobile fixes confirmed
+
+George completed the landscape check on the **iPhone 17 Pro** (Safari, Tailscale over 5G), soon after 6:13 PM Central. With the phone held sideways, overdue loans show their due date with the red "N days overdue" note on the line below, and the "Actions" column is fully visible, with nothing clipped. George marked **B12 as passed through physical device testing.**
+
+**Both mobile findings from the real phone are now fixed and verified on the device:**
+
+| Finding | Found | Fixed | Automated check (Edge, the phone's size) | Verified on the iPhone 17 Pro, by George |
+|---|---|---|---|---|
+| **B7**, the "Returned" tab hidden upright | Predicted in emulation, December 4; confirmed on the phone, December 6, 5:47 PM | `007b9c0`: four tabs in two rows below 560 pixels | Failed on the old layout, passes on the new | **Passed**, 6:13 PM |
+| **B12**, the "Actions" heading clipped sideways | On the phone only, December 6, 5:47 PM; not reproducible in emulation | `007b9c0`: the overdue note on its own line under the date | Failed on the old layout (9.5% room to spare), passes on the new (14.7%) | **Passed**: "Actions" at 6:13 PM, the overdue dates and red notes just after |
+
+From finding to verified fix took about half an hour on a real phone: found at 5:47, fixed and tested by 6:07, verified on the device by about 6:20. A person found the problem, a check that fails on the old code was written for it, the fix was tested, and the same person confirmed it on the same phone.
+
+**What this does not cover.** These were the Loans page's layout checks. The remaining physical tests have **not been performed** and are not marked as passed:
+
+| # | Physical test (not yet performed; not marked as passed) | Finding |
+|---|---|---|
+| 2 | Landscape view of Dashboard, Books, and Members | |
+| 3 | Menu: open, go to a page, reopen and tap outside to close | |
+| 4 | Add book, then tap the Title and Year fields: does Safari zoom in? | B11 |
+| 6 | Tap a shortened email: does it show in full, then hide? | B10 |
+| 7 | Tap the small buttons repeatedly: any missed or wrong taps? | A10 |
+| 8 | Each email is an extra Tab stop: helpful or a nuisance? | A9 (a decision) |
+| 9 | Search and paging on the phone | |
+| 10, 11 | Checkout and return on the phone | |
+| 12 | Members on the phone: validation, add, edit, suspend, reactivate, remove | |
+| 13 | Books on the phone: validation, add, "Show this book", delete | |
+| 14 | Closing forms and dialogs (Cancel, X) | |
+| 15 | Scrolling as Safari's address bar hides and returns | |
+| 16 to 18 | Text size 150 %, Dark Mode, Reduce Motion | |
+| 19 | VoiceOver (optional) | |
+
+**Nothing else changed:** no code, no database (the presentation database was confirmed unchanged), and no Tailscale service other than the iPhone entry on port 8445, which stays active. Both pull requests stay open for Asha's review.
+
+**Lessons from this part (also added to the running list)**
+
+- A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
+
+#### Seventeenth part: the status email to Asha, the invitation accepted, and presentation preparation
+
+**The status email (reported by George).** On the evening of December 6, George sent Asha a project status email. It covered:
+
+- the collaboration requirements;
+- the request to accept the frontend invitation and to review pull request #18;
+- the mobile testing results on the iPhone;
+- the preparation for the Module 8 presentation.
+
+The email's text is not in this repository; this record is as George reported it.
+
+**The invitation, verified on GitHub** (checked 18:22 Central):
+
+- `AshaAbdulkadir` is a collaborator on the frontend repository with **write** access.
+- GitHub's activity record shows Asha added at **18:15**.
+
+That completes R7: George has write access to the backend (from 17:41), and Asha to the frontend.
+
+**Still pending, not marked done:**
+
+- Asha's review of pull request #18. No review was on GitHub at 18:22.
+- The formal GitHub review request. It is possible now, but was not sent without George's approval.
+
+**Presentation preparation, while the review is awaited.** George asked for the Module 8 material to be brought up to date.
+
+- **Reviewed:**
+  - `MODULE8_PRESENTATION_NOTES.md`.
+  - George's draft PowerPoint (*Module 8 Library Application Team Presentation, Draft 2*, 13 slides, kept outside the repository). Read only, not changed. It was written on December 4, before the backend existed, and most of its status statements are now out of date.
+- **Written:** `MODULE8_PRESENTATION_PLAN.md`. It contains:
+  1. A slide-by-slide list of what to change in the draft deck, and a new iPhone slide.
+  2. A one-page summary: what was built, collaboration, AI mistakes and corrections, test results, lessons.
+  3. The iPhone story, with the before-and-after screenshots `140` to `143`.
+  4. A three-minute live demonstration script, with a before-class routine and what to do when something fails.
+  5. A recommended split of the speaking parts between George and Asha.
+  6. A backup recording plan. It uses tools that come with Windows (nothing to install), is recorded on the isolated test database, and is kept outside the public repository.
+  7. Every test still not performed.
+  8. Eight decisions waiting for George (D1 to D8).
+  9. A presentation readiness checklist.
+- **Facts checked for the plan** (read-only):
+  - The backend's documentation page answers at `http://localhost:8000/docs`.
+  - The backend refuses checkouts for suspended members (409, `member_not_active`).
+  - The presentation database is unchanged: 10,000 books, 7 members, 13 loans, 8 out.
+  - The frontend repository has 18 pull requests (16 merged, 2 open) and 19 branches.
+
+**Remaining physical iPhone tests: still not performed, and not counted as passed.**
+
+- landscape view of Dashboard, Books, and Members;
+- the menu;
+- B11 (zoom on tapping a field);
+- B10 (tapping a shortened email);
+- A10 (tap targets);
+- A9 (a decision);
+- search and paging;
+- checkout and return;
+- member and book forms with validation;
+- closing forms and dialogs;
+- scrolling;
+- text size, Dark Mode, Reduce Motion;
+- VoiceOver.
+
+**Also updated:**
+
+- `SUBMISSION_READINESS.md`:
+  - R7 met;
+  - the email ticked;
+  - the review left pending;
+  - the test figures after the iPhone fixes added;
+  - the presentation section pointed to the plan.
+- `MODULE8_PRESENTATION_NOTES.md`: the timeline, and what is still to gather.
+- `INTEGRATION_TESTING_CHECKLIST.md`: one out-of-date line now says both fixes were verified on the device.
+
+**Not changed:** the code, the presentation database, both pull requests (still open, not merged), every branch, and every Tailscale service (the iPhone entry on port 8445 stays active).
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The previous check of the invitation read GitHub's list of pending invitations, saw only the old expired one, and did not conclude anything.** An empty pending list can mean the invitation was accepted. | The collaborator list and the activity record were checked directly: Asha accepted at 18:15. |
+
+**Lessons from this part (also added to the running list)**
+
+- When a pending item disappears, check whether it was completed before recording it as still pending.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
-- **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `c7115fd`. On `feature/backend-integration`: stages 0 to 3B committed (`a4dde60`). **Stage 3C built and tested (write run in the isolated test database: 325 results, 318 passed, 0 failed), not yet committed,** waiting for George's review.
+- **Collaborator invitations:** both accepted on December 6. George on the backend (write, 17:41); `AshaAbdulkadir` on the frontend (write, 18:15, verified on GitHub). Asha's review of pull request #18 is pending; the formal GitHub review request waits for George's approval.
+- **Presentation:** `MODULE8_PRESENTATION_PLAN.md` written; George updates the deck; decisions D1 to D8 wait for George.
+- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, now `007b9c0`, seven commits including the two iPhone fixes) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged. The iPhone link stays active for George to verify the fixes.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
-- **Integration:** stages 0 to 3C of `INTEGRATION_PLAN.md` done and tested. **Every operation the backend provides is now available in the interface:** loans, members, and books added through the library; the 10,000 imported books stay read-only. Stage 4 (clean-up and final testing) waits for George's approval. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). From stage 3B on, writes go only to the isolated test database on port 8001.
+- **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
 
 #### Lessons from this session (also added to the running list)
@@ -3178,6 +3703,205 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 - Focus cannot land on a field that is switched off.
 - An edit made by searching text must match exactly one place.
 - After a change, update every place that shows the changed number.
+- Look at the final screenshots as a user would.
+- A check written because of a bug must be seen to fail on the bug.
+- Accept invitations before asking for reviews.
+- Read a shared configuration before adding to it, and compare it afterwards.
+- An emulator predicts; a real device decides.
+- When a real device finds a problem, write the check that would have found it, and see it fail on the old code.
+- Say who verified what, and how.
+- A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.
+- When a pending item disappears, check whether it was completed before recording it as still pending.
+
+---
+
+### December 7, 2026 — Asha's review, the team deck, and the presentation documents
+
+**What George asked for.** Asha delivered three files on the morning of December 7:
+- a revised Module 8 deck;
+- final notes for sections 2 and 8 of the presentation notes;
+- a list of items for George.
+
+George asked for the following:
+- make Asha's deck the master, and keep a backup;
+- bring the notes into `MODULE8_PRESENTATION_NOTES.md`, keeping George's Windows account;
+- address every item on Asha's list;
+- update George's slides from the verified records;
+- replace the outdated screenshots;
+- add a slide "Beyond the Desktop: Physical iPhone Testing";
+- separate automated, physical-device, observation, and outstanding results;
+- complete George's speaker notes;
+- check the deck against the Module 8 requirements;
+- render and inspect every slide;
+- save a new team-review deck without overwriting Asha's;
+- update this journal and the evidence index.
+
+**The files were not where expected.** George said they were in Downloads. They were in George's OneDrive `Documents` folder, saved at 7:26 AM, found by name.
+
+**Verified on GitHub first** (December 7, morning):
+
+| Fact | Result |
+|---|---|
+| Asha's review of pull request #18 | **Approved**, December 6, 9:25 PM Central. Asha tested `007b9c0` on a Mac in Chrome against a separate test backend on port 8001: lint and build clean; 257 read-only and 311 write checks passed; a real outage recovered. Asha answered all four questions. |
+| Asha's review of pull request #17 | **Six comments**, same time: the invitations, the iPhone wording, the Mac results, the macOS write-test command, port 5173, and the conflict line |
+| Pull requests #17 and #18 | **Both open, not merged.** #18 mergeable, review decision "approved" |
+| Branches | 19 |
+| Backend pull requests | #1 and #2 merged December 6 (1:01 and 1:47 AM); **#3 merged December 6, 10:20 PM**, with George's three README additions; backend `main` at `f1e48d0` |
+| Backend README | Now has the Windows status line, the new-terminal fix, and the PowerShell warning (read on GitHub) |
+
+**The deck** (George's OneDrive `Documents` folder):
+- **Asha's original:** never opened for writing. Its checksum was the same before and after.
+- **The backup:** a byte-for-byte copy, `…_BACKUP_2026-12-07.pptx`.
+- **How the new deck was built:** a copy was edited through PowerPoint itself, by script, and saved as `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides).
+- **What changed:** slide by slide in `MODULE8_PRESENTATION_PLAN.md`, section 0.
+- **The new slide 12** shows:
+  - B7 and B12, with emulated before-and-after images, labeled as emulated;
+  - the timeline from finding (5:47 PM) to fix (`007b9c0`) to verification on the phone (6:13 PM, and about 6:20 PM);
+  - three labeled kinds of evidence: automated, physical device, and not yet performed.
+
+**How the deck was checked:**
+- Every slide was rendered to an image with PowerPoint and inspected. There were three rounds of fixes: a closing line that wrapped into the footer, uneven takeaways, and caption weights.
+- **Asha's five backend slides render pixel-identical to Asha's file.** The challenges slide differs only in its page number.
+- Every line of Asha's speaker notes is in the new deck, word for word.
+- No placeholders are left, and there is no tailnet address or email.
+
+**Not available: George's own iPhone screenshots.** They are on the phone, not on this computer. The screenshots saved on the computer that evening are desktop captures, and one shows the private tailnet address, so none was used. The slide uses the emulated images, and says so.
+
+**Asha's items for George (`06_ITEMS_FOR_GEORGE.md`), each addressed:**
+
+| Item | Done |
+|---|---|
+| Slide 7: the "Redesign in progress" image, and the progress-indicator claim | Replaced by screenshot `120`; the claim removed |
+| Slide 8: "prepared for real library data" | Rewritten for the integrated application |
+| Slide 11: December 4 results; no mobile content | Final results at `007b9c0`; the new mobile slide 12 |
+| Slide 15 (now 16): "64 lessons" | Notes rewritten: more than 90 AI mistakes and 95 lessons, with three current examples |
+| Pull request #17 results tables (265 / 258, 319 / 312) | README now shows 266 / 260 and 320 / 314, labeled Windows and Edge, with the stage 4 numbers kept as history; the readiness report has both and Asha's Mac row |
+| Slide 1: the draft label | Changed to December 7. **Removing it is a shared decision** (D11). |
+| Slide 2: George's column | Adds the contract integration, the iPhone testing, and the Windows verification, as Asha suggested |
+| Slide 9: Windows column | Confirmed against this journal (Docker Desktop 4.101.0, one restart, healthy in 32 seconds, the Git Bash point added) |
+| Slide 12 (now 13): the official integration; step 04 | George's notes written; step 04 says approved, **not yet merged** |
+| Slide 13 (now 14): counts | 16 merged, 2 open, 19 branches, as of December 7. To update after the merge. |
+| Slide 14 (now 15): the Windows platform story | George's notes written |
+| Slide 16 (now 17): demonstration steps 2 to 4 | George's narration written; the backup plan added |
+| R1, the iPhone year keypad | **Not changed.** A code change after Asha's approval needs George's decision (D10). |
+| R2, page controls at 320 pixels on the Mac | **Not changed**, for the same reason (D10) |
+| Pull request #17: Asha's six documentation comments | All six addressed in this documentation (below) |
+| Remove the Tailscale entry after the phone tests | **Not done:** the phone tests are not finished (D12) |
+
+**Asha's six comments on pull request #17, addressed:**
+1. **Invitations accepted:** README requirements table, and in the readiness report, R7 in both tables, the risk row, and the checklist items.
+2. **iPhone wording:** the README's "Known limitations" now says the visual checks were done on an iPhone 17 Pro and the interaction tests are still to do.
+3. **Mac results:** the README and the readiness report now say their tables are from Windows and Edge, and give Asha's Mac result and its three failures.
+4. **The macOS write-test command:** added to the README.
+5. **Port 5173:** a one-line note added to the README.
+6. **The conflict line in the presentation notes:** now says that no conflict occurred.
+
+**Presentation notes.** Asha's final sections 2 and 8 are in `MODULE8_PRESENTATION_NOTES.md`, as Asha wrote them, after George's verification records, which are kept unchanged.
+- The Mac cells of the Windows-versus-Mac tables are filled in from Asha's account.
+- The three README items are ticked, verified on GitHub.
+
+**Checked against the Module 8 requirements** (from the professor's list in the notes):
+
+| Requirement | Where in the deck |
+|---|---|
+| A short demonstration of the frontend against the backend on localhost | Slide 17, with the script in the plan. **Not yet rehearsed; the backup recording is not yet made.** |
+| Who did what, and how the separation helped | Slides 2, 3, 4 to 6, 7, 8, 13 |
+| Getting the backend running on each computer: Mac versus Windows, Docker, README gaps | Slide 9; slide 10 |
+| GitHub collaboration, branches, pull requests, conflicts | Slide 14 |
+| Every team member takes part | Each slide's presenter label; the notes give both voices |
+
+**Not changed:**
+- the application code;
+- both pull requests (open, not merged);
+- every branch;
+- the presentation and test databases;
+- the Tailscale services;
+- George's Trading Dashboard and Master Portfolio;
+- Asha's repository and Asha's deck.
+
+**AI mistakes and corrections in this entry**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **A script set the captions' bold off and reported success, but the captions stayed bold.** Found only by looking at the rendered slide. | The captions were rebuilt from a text box that was already regular weight, then rendered again. |
+| 2 | **A PowerShell variable for the scratch folder, `$S`, was overwritten by a slide variable, `$s`.** PowerShell does not tell the two apart. The render step failed with a confusing error after the save. | Different names; the step was run again. |
+| 3 | **The first text comparison said four of Asha's slides had changed.** The real cause: PowerPoint re-saves the file differently, and the simple text reader missed some text in Asha's original. | The slides were compared as rendered images instead: pixel-identical. |
+
+**Lessons from this entry (also added to the running list)**
+
+- Look at the rendered result. A setting that reports success may not change what is shown.
+
+#### Second part: George's decisions, the demonstration database, and the documentation commit
+
+**George's decisions (December 7):**
+1. Commit and push the documentation to pull request #17.
+2. **Approved: a separate demonstration database** on port 8002, with fresh loan dates; keep every existing database.
+3. **Asha's review items R1 and R2:** document them as known, non-blocking findings for future improvement; no code change.
+4. Keep every branch.
+5. Do not merge either pull request until George's final authorization.
+
+**The demonstration database** (Docker project `week6-library-demo`, port 8002):
+- Created from the backend folder exactly as Asha suggested, from the local clone at `473c12f`.
+- Backend `main` has since moved to `f1e48d0`, but pull request #3 changed only documentation: `README.md` and three files in `docs/`, checked on GitHub.
+- The build used cached layers. Healthy **10 seconds** after the start.
+- Contents: 10,000 books; 6 members; 10 loans dated from December 7 (4 on loan, 2 due soon, 2 overdue, 2 returned); no test records.
+- The frontend's origin on port 5173 is allowed.
+- **Checked before and after:**
+  - The presentation database (port 8000) still has 10,000 books, 7 members and 13 loans.
+  - The test database (port 8001) still has 10,005 books, 7 members and 21 loans.
+  - Both are unchanged.
+- The backend clone has no changes.
+- Recorded in `presentation-evidence/isolated-test-database.md`; the demonstration steps in `MODULE8_PRESENTATION_PLAN.md`, section 4, now use port 8002.
+
+**R1 and R2 recorded as B13 and B14.** Asha's names clash with requirements R1 and R2 in the readiness report, so the two findings are numbered B13 and B14 in `INTEGRATION_TESTING_CHECKLIST.md`, section 8, with Asha's names beside them.
+- Marked as known and non-blocking, for future improvement, in the README, the readiness report, and the plan.
+- **Pull request #18 is unchanged**, exactly as Asha approved it.
+
+**Asha's six comments on pull request #17, verified one by one** in the committed text:
+
+| # | Asha's comment | Where it is addressed | Verified |
+|---|---|---|---|
+| 1 | Invitations accepted both ways | README requirements table ("accepted both ways on December 6"). Readiness report: R7 in both tables, the risk row, and both "Asha accepts" checklist items | Yes |
+| 2 | "Not yet seen on a real phone" out of date | README "Known limitations": visual checks done on an iPhone 17 Pro; interaction tests still to do | Yes |
+| 3 | Results are from Windows and Edge; the Mac differs | README and readiness report: the tables are labeled Windows and Edge, and Asha's Mac result with its three failures is given | Yes |
+| 4 | The macOS write-test command | README: `API_PORT=8001 docker compose -p week6-library-test up --build -d` | Yes |
+| 5 | Port 5173 must be free | README: a note on what happens on 5174, and `--strictPort` | Yes |
+| 6 | The conflict line in the presentation notes | `MODULE8_PRESENTATION_NOTES.md`: "No merge conflict occurred in either repository" | Yes |
+
+**Pull request status** (GitHub, December 7):
+
+| | Pull request #18 (code) | Pull request #17 (documentation) |
+|---|---|---|
+| State | Open | Open |
+| Review | **Approved by Asha**, December 6, 9:25 PM, on `007b9c0`, the current head | Asha commented (six points, all addressed); no formal approval |
+| Mergeable | Yes, clean | Yes, clean before this commit (checked again after it) |
+| Merged | **No.** Waits for George's final authorization | **No.** Merges right after #18 |
+
+`main` is still `5db6b06`. 19 branches, none deleted. No branch protection and no automated checks on the repository.
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **"docker is not recognized" again,** in a session whose terminals were set up before Docker was installed: the same cause as on December 6. | The command list was reloaded from Windows' settings, and the commands ran. |
+| 2 | **The first draft kept Asha's names R1 and R2,** which are also the names of two assignment requirements in the same readiness report. | Renumbered B13 and B14, with Asha's names alongside. |
+
+**Lessons from this part (also added to the running list)**
+
+- Before giving a new item a name, check the name is not already used in the same document.
+
+**Status at the end of this entry**
+
+- **Pull request #18:** approved by Asha on its current head; open and cleanly mergeable; **waits for George's final authorization.** Then #17.
+- **Pull request #17:** this documentation committed and pushed; open; merges right after #18.
+- **Team deck:** `03_Module8_Team_Presentation_Team_Review.pptx` (18 slides), in George's OneDrive `Documents` folder, for review by George and Asha.
+- **Databases:**
+  - presentation, port 8000: unchanged;
+  - test, port 8001: unchanged;
+  - **demonstration, port 8002: new, December 7.**
+- **Known findings for future improvement:** B13, B14 (non-blocking).
+- **Remaining iPhone tests:** not performed (`INTEGRATION_TESTING_CHECKLIST.md`, section 11).
+- **Decisions still open for George:** D2, D3, D4, D6, D7, D8, D9, D11, D12 (`MODULE8_PRESENTATION_PLAN.md`, section 8).
 
 ---
 
@@ -3269,6 +3993,17 @@ Lint and build pass. **Regression: no check that passed before stage 3C fails no
 84. **Focus cannot land on a field that is switched off. Move it after the form unlocks.** *(Added December 6.)*
 85. **An edit made by searching text must match exactly one place, and the result must be checked before it is used.** A replacement that matched a comment deleted a block of the test script; the syntax check caught it before anything ran. *(Added December 6.)*
 86. **After a change, update every place that shows the changed number, not only the page that made it.** The indicator said 10,000 books after the 10,001st was added. *(Added December 6.)*
+87. **Look at the final screenshots as a user would, page by page.** They found member actions sticking out of their cards, which no check had been written to find. *(Added December 6.)*
+88. **A check written because of a bug must be seen to fail on the bug.** The new card check was run against the old layout first, and failed there. *(Added December 6.)*
+89. **A review can be requested only from a collaborator. Accept invitations before asking for reviews.** GitHub refused to request Asha's review of pull request #18 because the frontend invitation was still pending. *(Added December 6.)*
+90. **Read a shared configuration before adding to it, and compare it afterwards.** The Tailscale entries for George's other services were saved before the iPhone entry was added, and checked unchanged after. *(Added December 6.)*
+91. **An emulator predicts; a real device decides.** B7 was predicted in emulation and confirmed on an iPhone 17 Pro; B12 appeared only on the real phone and could not be reproduced in emulation. *(Added December 6.)*
+92. **When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.** Both iPhone findings now have checks that failed on the old layout and pass on the new. *(Added December 6.)*
+93. **Say who verified what, and how.** The B7 fix was checked in emulation and then seen on the iPhone; the B12 overdue-date layout was checked only in emulation so far. The record keeps the two apart. *(Added December 6.)*
+94. **A fix is finished when the person who found the problem has seen it gone, on the device where it appeared.** B12 could not be reproduced in emulation; only the iPhone could confirm the fix. *(Added December 6.)*
+95. **When a pending item disappears, check whether it was completed before recording it as still pending.** Asha's invitation vanished from the pending list because it had been accepted. *(Added December 6.)*
+96. **Look at the rendered result. A setting that reports success may not change what is shown.** Caption text stayed bold after a script turned bold off; only the rendered slide showed it. *(Added December 7.)*
+97. **Before giving a new item a name, check the name is not already used in the same document.** Asha's R1 and R2 were also two requirement numbers. *(Added December 7.)*
 
 ---
 

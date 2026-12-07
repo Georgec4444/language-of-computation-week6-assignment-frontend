@@ -1,0 +1,45 @@
+[
+  {
+    "name": "before: connected, books listed",
+    "ok": true,
+    "detail": {
+      "label": "Backend connected",
+      "rows": 25,
+      "alert": null
+    }
+  },
+  {
+    "name": "backend stopped: the indicator says \"Backend unavailable\"; the rows already on screen stay",
+    "ok": true,
+    "detail": {
+      "label": "Backend unavailable",
+      "rows": 25,
+      "alert": null
+    }
+  },
+  {
+    "name": "backend stopped: a page opened now shows \"Cannot reach the library server\" with Try again, not a blank page",
+    "ok": true,
+    "detail": {
+      "label": "Backend unavailable",
+      "rows": 0,
+      "alert": "Cannot reach the library server. Check that the backend is running, then try again."
+    }
+  },
+  {
+    "name": "the test backend is healthy again after restarting",
+    "ok": true,
+    "detail": {
+      "ms": 1255
+    }
+  },
+  {
+    "name": "after \"Try again\": the loans are listed and the indicator says \"Backend connected\"; no reload of the page was needed",
+    "ok": true,
+    "detail": {
+      "label": "Backend connected",
+      "rows": 17,
+      "alert": null
+    }
+  }
+]

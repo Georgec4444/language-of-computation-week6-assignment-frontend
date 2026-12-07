@@ -173,30 +173,30 @@ For each action: do it in the interface, then confirm the change in the backend'
 
 ## 6. Validation and errors
 
-- [ ] Each required field left blank shows a clear message next to that field.
-- [ ] Each invalid value (per the rules in `openapi.json`) shows the backend's reason in plain words, not raw technical output.
-- [ ] A duplicate that the backend rejects (per `openapi.json`) shows a clear message.
+- [x] Each required field left blank shows a clear message next to that field. *Every form, December 6.*
+- [x] Each invalid value (per the rules in `openapi.json`) shows the backend's reason in plain words, not raw technical output. *Invalid ISBN, year 0, invalid email, December 6.*
+- [x] A duplicate that the backend rejects (per `openapi.json`) shows a clear message. *ISBN in use, email in use, December 6.*
 - [ ] Editing or deleting a record that no longer exists shows a clear message, and the list refreshes.
-- [ ] Each business rule found in section 3 is tested, both the allowed case and the refused case.
-- [ ] With the backend stopped, every page shows a clear "cannot reach the server" message and a way to retry. No page is blank and none spins forever.
+- [x] Each business rule found in section 3 is tested, both the allowed case and the refused case. *Stages 3A to 3C, in the isolated test database.*
+- [x] With the backend stopped, every page shows a clear "cannot reach the server" message and a way to retry. No page is blank and none spins forever. *A real stop of the test backend, December 6.*
 - [ ] With a slow connection (browser developer tools, network throttling), loading indicators show and nothing can be submitted twice.
 - [ ] A server error shows a clear message and does not break the page.
-- [ ] The browser console shows no errors during normal use.
+- [x] The browser console shows no errors during normal use. *0 in every automated run.*
 
 ## 7. Backend connection indicator and clean-up
 
-- [ ] `BACKEND_CONNECTED` in `src/config/backend.js` reflects the real connection, not a hand-set value.
-- [ ] The indicator shows "connected" when the backend is reachable and "not connected" when it is stopped.
-- [ ] `src/data/sampleData.js` is deleted, and nothing imports it.
-- [ ] The "Sample data / Empty state" preview switch is removed from all three pages.
-- [ ] The gold "Sample data for visual preview only" notices are removed.
-- [ ] The "Saving is disabled" notes are removed from the forms.
-- [ ] Every action that was disabled (Delete, Remove, Mark returned, and the form Save buttons) now works.
-- [ ] The Dashboard "Awaiting backend" placeholders are replaced with real counts.
-- [ ] The Dashboard "Integration progress" checklist is updated or removed.
-- [ ] Every form field has a `name` attribute that matches the field name in `openapi.json`.
-- [ ] The development-only preview page is deleted once its pieces are in use on real pages: `src/pages/ComponentPreviewPage.jsx`, its route in `src/App.jsx`, the `.preview-*` styles, and the "components" section of `tests/ui-check.mjs`. *(Added December 4.)*
-- [ ] The placeholder wording passed to the loading, error, and confirmation pieces is replaced with real wording, written from the backend's actual behavior. *(Added December 4.)*
+- [x] `BACKEND_CONNECTED` in `src/config/backend.js` reflects the real connection, not a hand-set value. *Replaced by the live health check (stage 1); the file is deleted (stage 4).*
+- [x] The indicator shows "connected" when the backend is reachable and "not connected" when it is stopped. *Stage 1.*
+- [x] `src/data/sampleData.js` is deleted, and nothing imports it. *Stage 4.*
+- [x] The "Sample data / Empty state" preview switch is removed from all three pages. *Stage 2; the component deleted in stage 4.*
+- [x] The gold "Sample data for visual preview only" notices are removed. *Stage 2.*
+- [x] The "Saving is disabled" notes are removed from the forms. *Stages 3A to 3C.*
+- [x] Every action that was disabled (Delete, Remove, Mark returned, and the form Save buttons) now works. *Stages 3A to 3C.*
+- [x] The Dashboard "Awaiting backend" placeholders are replaced with real counts. *Stage 2.*
+- [x] The Dashboard "Integration progress" checklist is updated or removed. *Removed in stage 4, by George's decision.*
+- [x] Every form field has a `name` attribute that matches the field name in `openapi.json`. *Checked against the specification by the test.*
+- [x] The development-only preview page is deleted once its pieces are in use on real pages: `src/pages/ComponentPreviewPage.jsx`, its route in `src/App.jsx`, the `.preview-*` styles, and the "components" section of `tests/ui-check.mjs`. *(Added December 4.)* *Stage 4.*
+- [x] The placeholder wording passed to the loading, error, and confirmation pieces is replaced with real wording, written from the backend's actual behavior. *(Added December 4.)* *Stages 2 to 3C.*
 
 ## 8. Known issues to fix or re-test
 
@@ -213,10 +213,10 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **B4.** A book's year displays differently in the table and in the edit form for years before year 1. *Resolved December 6 (stage 2): the backend sends a whole number, negative for BCE; the table shows "1750 BCE" and "Unknown". Checked against the running backend. The edit form's year applies only to books added through the library (stage 3).*
 - [x] **B5.** Search limits. *Resolved December 6 (stage 2): the backend searches. ISBNs with hyphens, years, and words from two fields all find what the backend finds; checked. Dates are not searchable, by the backend's design.*
 - [x] **B6.** The Loans tab counts ignore the search text. *Resolved December 6 (stage 2): the counts are the backend's, which follow the search; checked for three searches.*
-- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped.
+- [x] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.* **Fixed December 6 (`007b9c0`):** below 560 pixels the four tabs are shown in two rows of two; a check confirms all four are visible at 320 to 560 pixels (it failed on the old layout). *Still to verify on the iPhone.* **Verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** all four tabs visible in two rows, no swiping.
 - [x] **B8.** The checkout form allows a due date in the past. *Resolved December 6 (stage 2): the form has no due-date field; the server sets 14 days.*
 - [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
-- [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested.
+- [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested. *December 6, iPhone 17 Pro: every email in George's screenshots was readable in full. Tapping a shortened address was not tried, so the tooltip on touch is still untested; narrower phones (375 points) still shorten some addresses.*
 
 **Accessibility**
 - [x] **A1.** On small screens, the Tab key reaches the menu links while the menu is closed and invisible. *Fixed November 30: the closed menu is hidden from the keyboard and from screen readers.*
@@ -228,12 +228,21 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **A7.** Heading levels: the Members page skips a level, and the "Page not found" screen has no main heading. *Fixed November 30. Re-check after integration: any new page or section must keep one main heading and not skip a level.*
 - [x] **A8.** The keyboard focus ring is faint and would disappear in Windows high-contrast mode. There is no "skip to content" link and no reduced-motion setting. *Fixed November 30: a solid outline, a skip link as the first Tab stop, and a reduced-motion rule. Verified by inspecting the styles. High-contrast mode and the reduced-motion setting were not switched on; see section 10.*
 - [ ] **A9.** *(Needs human judgment.)* Member email tooltips add six extra Tab stops with no described role.
-- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).*
+- [ ] **A10.** *(Needs a real device.)* Some touch targets are 30 to 40px tall. All meet the 24px minimum, which is now checked automatically. Whether they are comfortable to tap is judged on a phone. *December 4: in phone-size emulation, every button and field on Books, Members, and Loans is under Apple's 44px guideline in at least one direction. The shortest are the preview switch (30px) and the row buttons (32px).* *Not yet tried on the iPhone (December 6).*
+
+**Added December 7, 2026.** From Asha's review of pull request #18 (December 6). Asha called them R1 and R2; they are numbered B13 and B14 here, because R1 and R2 are already the names of two assignment requirements in `SUBMISSION_READINESS.md`. **Known and non-blocking, kept for future improvement** (George's decision, December 7). Neither is fixed in the submitted code.
+
+- [ ] **B13** *(Asha's R1; found by reading the code, not yet seen on a phone).* The year field in the book form uses `inputMode="numeric"`. On an iPhone that opens the number pad, which has no minus key, yet the field's hint says to type a minus sign for BCE years. Effect: a BCE year cannot be typed on an iPhone; desktop browsers are not affected. Asha's suggested fix: remove `inputMode`, or use a text keyboard.
+- [ ] **B14** *(Asha's R2; found on a Mac, Chrome).* At 320 pixels wide with macOS fonts, the page controls ("Page 1 of 401" and both buttons) do not wrap, and run 9 pixels past the screen, so Books scrolls sideways. This causes the two 320-pixel failures in Asha's Mac run. Not seen on Windows, where the suite passes. Asha's suggested fix: `flex-wrap: wrap` on `.pagination`.
+
+**Added December 6, 2026.** Found on a real iPhone 17 Pro.
+
+- [x] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.* **Partly verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** the "Actions" column is fully visible sideways. The overdue date's new layout (the note on its own line) is not yet verified on the device. **Passed through physical device testing, December 6 (George, iPhone 17 Pro):** the overdue dates and red overdue notes display correctly sideways, and the "Actions" column is fully visible without clipping.
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
-- [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lose their meaning: the Dashboard progress bar disappears (the "2 of 5 steps complete" text and the percentage remain); the selected Loans filter tab looks the same as the others; the selected "Sample data / Empty state" option looks the same as the other. Text, borders, and the keyboard focus outline all remain visible. Screen readers are not affected. *Partly fixed December 4: the selected Loans tab is now underlined in the theme's highlight color and the others are not, checked automatically in emulation. The progress bar and the "Sample data / Empty state" option were left alone on purpose, because both are removed or replaced in section 7. Still to do: look at the Loans tabs under a real Windows contrast theme.*
-- [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it.
+- [ ] **A11.** *(Needs a real Windows contrast theme to confirm.)* In emulated high-contrast mode, three things lost their meaning: the Dashboard progress bar, the selected Loans tab, and the selected "Sample data / Empty state" option. *December 6: the Loans tab was fixed (December 4); the progress bar and the switch no longer exist (stage 4). Nothing known remains; confirmation on a real contrast theme is still to do.*
+- [ ] **B11.** *(Needs a real iPhone to confirm.)* Every form field and the search box use 15px text. Safari on iPhone zooms the page in when a field with text smaller than 16px is tapped. This is a prediction from Safari's known behavior, not an observation. Test 3 in section 11 settles it. *Not yet tried on the iPhone (December 6).*
 
 ## 9. Regression: what already works must still work
 
@@ -297,41 +306,128 @@ Items marked *December 4* were checked by script in Microsoft Edge on sample dat
 - [ ] `README.md` explains how to run the frontend and backend together.
 - [ ] `DEVELOPMENT_LOG.md` records the integration results, including what failed.
 
-## 11. iPhone checks (George, by hand; no backend needed)
+## 11. Physical iPhone checks (George, by hand, over Tailscale)
 
-Added December 4, 2026. These settle the "needs a real device" findings and are the project's first test in a second browser, because every browser on an iPhone uses Safari's engine. About 20 minutes.
+**Rewritten December 6, 2026**, for the integrated application. The earlier set-up (opening the development server to the Wi-Fi network) is replaced by a private Tailscale address. These checks settle the four findings that need a real phone (B7, B10, A10, B11) and the decision A9. They are also the project's first test in a second browser engine: every browser on an iPhone uses Safari's. About 30 minutes.
 
-**What emulation already showed (Microsoft Edge pretending to be a phone, December 4).** At 375, 390, and 430px wide, and at 844px wide in landscape: no page scrolls sideways; the menu opens with links 43px tall; forms open in view with keyboard focus inside. This is a prediction of what the iPhone will show, not a result from one.
+**Emulation already showed** (Microsoft Edge pretending to be an iPhone, 390 by 844, through the Tailscale address, December 6): all four pages load the test database's data, nothing scrolls sideways, and there are no console errors.
 
-**Set-up**
+### How the iPhone reaches the application
 
-1. Put the iPhone and the computer on the same Wi-Fi network.
-2. On the computer, stop the development server if it is running, then start it so other devices can reach it: `npm run dev -- --host`
-3. If Windows asks whether to allow Node.js through the firewall, allow it for private networks only.
-4. Vite prints a line starting with `Network:`. Type that address into Safari on the iPhone.
-5. When finished, stop the server and start it again without `--host`.
+| Part | Setting | Why |
+|---|---|---|
+| A separate copy of the app's development server | Listens on `127.0.0.1:5180` only, with a temporary configuration file kept **outside the repository** | No application code changes. Nothing on the computer's network ports. |
+| Tailscale serve | `https://<this computer>.<tailnet>.ts.net:8445` → `127.0.0.1:5180`, **tailnet only** | Reachable only from devices signed in to George's tailnet. Tailscale Funnel (public exposure) is not used. HTTPS comes from Tailscale. |
+| API requests from the phone | Sent to the page's own address and passed by the server to the **isolated test backend on port 8001** | On the phone, "localhost" would mean the phone. **Every change made from the iPhone goes to the test database, never to the presentation database.** |
+| George's other Tailscale services | The two existing tailnet-only entries (ports 443 and 8443) | Not changed. Compared before and after; both still answer. |
 
-Use this only on a home or other trusted network. Do not write the network address in any project document.
+The connection indicator on the phone shows the **test** database's book count (10,004 on December 6), which is how to tell it apart from the presentation data (10,000).
 
-**Record first:** iPhone model, iOS version, date.
+**Start** (both backends already running; the frontend folder; Git Bash):
+
+```
+LIBRARY_PROJECT_DIR="$(pwd -W)" LIBRARY_TAILNET_HOST="<this computer>.<tailnet>.ts.net" \
+VITE_API_BASE_URL="https://<this computer>.<tailnet>.ts.net:8445" \
+npx vite --config <scratch folder>/vite.iphone.config.mjs
+```
+
+The Tailscale entry, once (PowerShell): `tailscale serve --bg --https=8445 http://127.0.0.1:5180`
+
+**Stop:** stop the server (Ctrl+C), then `tailscale serve --https=8445 off`. That removes only this entry. *Do not run `tailscale serve reset`: it would remove George's other services too.*
+
+The exact address is George's tailnet name and is kept out of this public repository.
+
+### The checks
+
+**Record first:** iPhone model, iOS version, Safari version (Settings, Apps, Safari), date and time.
 
 | # | Do this | Look for | Settles |
 |---|---|---|---|
-| 1 | Open Dashboard, Books, Members, and Loans, upright and then sideways. | Nothing cut off at the right. No sideways scrolling. In landscape, nothing hidden behind the notch. | Responsive layout |
-| 2 | Tap the menu button. Tap a link. Open the menu again and tap outside it. | The menu opens, navigates, and closes. | Phone menu |
-| 3 | On Books, tap **Add book**, then tap the Title field. | **Does the page zoom in when the field is tapped?** Does it zoom back out afterward? | B11 |
-| 4 | Tap ISBN, then Year. On Members, tap Email. On Loans, New checkout: tap Book, then Due date. | Number keys for ISBN and Year. An email keyboard with @. A picker for the dropdown and for the date. | Form fields |
-| 5 | On Loans, look at the filter tabs. | Can the "Returned" tab be seen? If not, is it obvious that the tabs can be swiped? | B7 |
-| 6 | On Members, tap an email address. Then tap elsewhere. | Does the full address appear? Does it go away? (Addresses are only cut short on phones about 375px wide or narrower, such as an iPhone SE.) | B10 |
-| 7 | Tap Edit, Delete, the "Sample data / Empty state" switch, and the menu button, several times each. | Any missed taps or wrong buttons? These are 30 to 38px tall; Apple suggests 44. | A10 |
-| 8 | On Books, scroll to the bottom and back. | The top bar stays in place. The last record can be reached. Nothing jumps as Safari's address bar hides and returns. | Layout on iOS |
-| 9 | Tap a Dashboard card. Come back. | The card does not stay "lifted" after the tap. | Touch behavior |
-| 10 | Open a form. Close it with Cancel, then with X. | The form opens where it can be seen and closes both ways. | B1, A2 on a phone |
-| 11 | On Books, scroll down, open Members from the menu, then swipe back. | Books returns to where it was. | Back and Forward |
-| 12 | In Safari's **aA** menu, set text to 150%. Look at all four pages. | Nothing overlaps or is cut off. | Text size |
-| 13 | Turn on Dark Mode in iOS and reload. | The page stays light and readable. | Appearance |
-| 14 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 |
-| 15 | *Optional, 5 minutes.* Turn on VoiceOver. On Books, swipe through one row. | "Edit: Pride and Prejudice", not just "Edit". A switched-off button says why. | A3, A5, first screen-reader test |
-| 16 | Take a screenshot of each page. | Save them for the Module 8 presentation. | Evidence |
+| 1 | Open the address. Look at the top bar. | "Backend connected". Tap and hold the indicator: is there any way to see the book count on a phone? (On phones the count is in a tooltip, which touch screens may not show.) | Connection on iOS |
+| 2 | Open Dashboard, Books, Members, Loans, upright and then sideways. | Nothing cut off at the right; no sideways scrolling; in landscape, nothing hidden behind the notch or the Dynamic Island. | Responsive layout |
+| 3 | Tap the menu button, tap a page, open the menu again and tap outside it. | It opens, navigates, and closes. | Phone menu |
+| 4 | On Books, tap **Add book**, then tap the Title field. Then the Year field. | **Does the page zoom in when a field is tapped?** Does it zoom back out? | **B11** |
+| 5 | On Loans, look at the filter tabs. | Can "Returned" be seen? If not, is it obvious that the tabs can be swiped? Swipe them. | **B7** |
+| 6 | On Members, find an email address shown with "…". Tap it, then tap elsewhere. | Does the full address appear? Does it go away? | **B10** |
+| 7 | Tap Edit, Suspend, Remove, Previous, Next, the tabs, and the menu button, several times each. | Any missed taps, or the wrong button? Most are 32 to 40 points tall; Apple suggests 44. | **A10** |
+| 8 | On Members, tap through with VoiceOver *(optional)*, or just note: each email is a separate stop when using a keyboard. | Is the extra stop per member helpful (it shows the full address) or a nuisance? | **A9** (a decision) |
+| 9 | On Books, search "gilgamesh", then "978-0-439-02348-1", then "rowling". Page forward and back. | Search answers within a second; "1750 BCE"; paging works with taps. | Search and paging on iOS |
+| 10 | **Check out a book** (Loans, New checkout): search a book, choose it; search "UI Check", choose the test member; Check out book. | The keyboard does not hide the results list; the choice shows "Change"; the confirmation appears. *This changes the test database only.* | Checkout on iOS |
+| 11 | **Return it:** Mark returned, then the confirmation's button. | The dialog fits the screen; the buttons are easy to tap; the row says "Returned". | Return on iOS |
+| 12 | **Add a member**, edit the phone number, Suspend, Reactivate, Remove. Use a name starting "UI Check". | The email keyboard has "@"; the phone field shows the phone keypad; every dialog fits. | Members on iOS |
+| 13 | **Add a book** with an ISBN typed with hyphens; then Delete it. | The new book's message; "Show this book" works; the delete confirmation fits. | Books on iOS |
+| 14 | Open a form, then close it with Cancel, then with X. Open a confirmation and close it with Cancel. | Each closes; the page does not jump to the top. | Forms and dialogs |
+| 15 | On Books, scroll to the bottom and back. | The top bar stays; nothing jumps as Safari's address bar hides and returns. | iOS layout |
+| 16 | In Safari's **aA** menu, set the text to 150 %. Look at all four pages. | Nothing overlaps or is cut off. | Text size |
+| 17 | Turn on Dark Mode and reload. | The page stays light and readable. | Appearance |
+| 18 | Settings, Accessibility, Motion: turn on Reduce Motion. Open the menu. | The menu appears without sliding. | A8 on iOS |
+| 19 | *Optional:* VoiceOver on. On Books, swipe through one row. On Loans, swipe to "Mark returned". | "Read-only" for imported books; "Mark returned: *title*, *member*" for loans. | First screen-reader test |
+| 20 | Take a screenshot of each page and of the checkout confirmation. | Save them for the Module 8 presentation. | Evidence |
 
-Write each result in `DEVELOPMENT_LOG.md`: what was seen, not only pass or fail.
+### Results of the first physical test (December 6, 2026)
+
+**Device and conditions:** iPhone 17 Pro, Safari, through Tailscale over a **5G cellular connection** (not Wi-Fi). About 5:47 to 5:48 PM Central. Tested by George; reported by George.
+
+**What George verified (visual checks only):**
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Connection | **Passed.** "Backend connected". |
+| 2 | Layout, upright | **Passed** for Dashboard, Books, Members, and Loans: readable, responsive cards. |
+| 2 | Layout, sideways | **Loans only**: the page adapts to landscape, with one finding (B12, below). The other three pages were not reported in landscape. |
+| — | Numbers on screen | Dashboard: 10,004 books, 9,996 copies available, 7 members, 8 loans out. Loans: 19 in total, 11 returned, 2 overdue. **They match the test backend exactly** (checked at 17:50), and agree with each other: 10,004 − 9,996 = 8 copies out = 8 loans out. |
+| 5 | B7, the "Returned" tab | **Finding confirmed on the real phone:** the tab is partly hidden upright. |
+| 6 | B10, member emails | **Observation:** every email address in George's screenshots is readable in full on this phone. Tapping a shortened address was not tried, so the touch behavior of the tooltip is **not tested**. |
+| 20 | Screenshots | Taken by George on the phone |
+
+**Second physical test** (iPhone 17 Pro, 5G, about 6:13 PM, by George):
+
+| Check | On the device |
+|---|---|
+| A. Loans upright: all four tabs visible without swiping (B7) | **Passed** |
+| B. Loans sideways: "Actions" fully visible (B12) | **Passed** |
+| B. Loans sideways: an overdue loan's date with "N days overdue" on its own line (B12) | **Passed** (checked just after 6:13 PM) |
+| Connection over cellular | **Passed** |
+| Numbers: 10,005 books; 21 loans, 8 out, 2 overdue, 13 returned | **Match the test backend** |
+
+*Automated browser checks* (Edge emulation) passed for both fixes at 18:00 to 18:07; they are recorded in `DEVELOPMENT_LOG.md` and are not counted here as device results.
+
+**Both mobile fixes verified on the device:** B7 and B12 pass on the iPhone 17 Pro.
+
+**Asha's Mac run, for comparison (December 6, Chrome on macOS, automated, not a physical-phone test):** 257 read-only checks and 311 write checks passed. Three failures: two at 320 pixels (the page controls do not wrap with macOS fonts: finding B14, section 8) and one landscape margin under 10 % with nothing cut off. Asha also noted from the code that the iPhone year field opens a number keypad with no minus key (finding B13, section 8); **not yet checked on a phone.**
+
+**Remaining physical tests (not yet performed):**
+
+| # | Physical test (not yet performed; not marked as passed) | Finding |
+|---|---|---|
+| 2 | Landscape view of Dashboard, Books, and Members | |
+| 3 | Menu: open, go to a page, reopen and tap outside to close | |
+| 4 | Add book, then tap the Title and Year fields: does Safari zoom in? | B11 |
+| 6 | Tap a shortened email: does it show in full, then hide? | B10 |
+| 7 | Tap the small buttons repeatedly: any missed or wrong taps? | A10 |
+| 8 | Each email is an extra Tab stop: helpful or a nuisance? | A9 (a decision) |
+| 9 | Search and paging on the phone | |
+| 10, 11 | Checkout and return on the phone | |
+| 12 | Members on the phone: validation, add, edit, suspend, reactivate, remove | |
+| 13 | Books on the phone: validation, add, "Show this book", delete | |
+| 14 | Closing forms and dialogs (Cancel, X) | |
+| 15 | Scrolling as Safari's address bar hides and returns | |
+| 16 to 18 | Text size 150 %, Dark Mode, Reduce Motion | |
+| 19 | VoiceOver (optional) | |
+
+**Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped). *Both verified on the device, at 6:13 PM and just after (the second test, above).*
+
+**Not tested yet, and not marked as passed:** the menu (3), B11 zoom on tapping a field (4), A10 tap targets (7), A9 (8), search and paging (9), checkout (10), return (11), member and book changes and form validation (12, 13), closing forms and dialogs (14), scrolling (15), text size (16), Dark Mode (17), Reduce Motion (18), VoiceOver (19), and landscape for Dashboard, Books, and Members.
+
+**The two findings, measured in emulation at this phone's size** (Microsoft Edge, 402 by 874 points upright, 874 by 402 sideways, through the same Tailscale address):
+
+- **B7, the "Returned" tab, is confirmed.**
+  - At 402 points, only 6 of the tab's 112 pixels show: 106 pixels of the tab strip are out of sight, and nothing shows that the strip can be swiped.
+  - At 375 points none of the tab shows; at 440 points, 44 pixels show.
+  - The page itself does not scroll sideways at any of these widths. Screenshot `140`.
+- **B12, the "Actions" heading sideways, is not reproduced in Edge.**
+  - At 874 points the Loans table is shown as a table, in a frame 798 pixels wide. It needs at least 722, so it fits, and the heading is not clipped. Screenshot `141`.
+  - The likely cause on the iPhone: Safari keeps page content out of the camera areas in landscape, so the page gets less width than 874. Apple's text is also slightly wider than Edge's. With less room than the table needs, the table scrolls sideways inside its own frame, and its last column is cut off.
+  - This is the likeliest explanation, not a confirmed one: Safari cannot be measured from this computer.
+
+**After testing:** write each result in `DEVELOPMENT_LOG.md`, describing what was seen, not only pass or fail. Mark B7, B10, A10, and B11 in section 8 as confirmed, fixed, or accepted. Then stop the phone server and remove the Tailscale entry, as described above.
