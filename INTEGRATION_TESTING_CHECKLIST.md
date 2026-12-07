@@ -213,7 +213,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **B4.** A book's year displays differently in the table and in the edit form for years before year 1. *Resolved December 6 (stage 2): the backend sends a whole number, negative for BCE; the table shows "1750 BCE" and "Unknown". Checked against the running backend. The edit form's year applies only to books added through the library (stage 3).*
 - [x] **B5.** Search limits. *Resolved December 6 (stage 2): the backend searches. ISBNs with hyphens, years, and words from two fields all find what the backend finds; checked. Dates are not searchable, by the backend's design.*
 - [x] **B6.** The Loans tab counts ignore the search text. *Resolved December 6 (stage 2): the counts are the backend's, which follow the search; checked for three searches.*
-- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.* **Fixed December 6 (`007b9c0`):** below 560 pixels the four tabs are shown in two rows of two; a check confirms all four are visible at 320 to 560 pixels (it failed on the old layout). *Still to verify on the iPhone.*
+- [x] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.* **Fixed December 6 (`007b9c0`):** below 560 pixels the four tabs are shown in two rows of two; a check confirms all four are visible at 320 to 560 pixels (it failed on the old layout). *Still to verify on the iPhone.* **Verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** all four tabs visible in two rows, no swiping.
 - [x] **B8.** The checkout form allows a due date in the past. *Resolved December 6 (stage 2): the form has no due-date field; the server sets 14 days.*
 - [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
 - [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested. *December 6, iPhone 17 Pro: every email in George's screenshots was readable in full. Tapping a shortened address was not tried, so the tooltip on touch is still untested; narrower phones (375 points) still shorten some addresses.*
@@ -232,7 +232,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 
 **Added December 6, 2026.** Found on a real iPhone 17 Pro.
 
-- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.*
+- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.* **Partly verified on the iPhone 17 Pro by George, December 6, 6:13 PM:** the "Actions" column is fully visible sideways. The overdue date's new layout (the note on its own line) is not yet verified on the device.
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
@@ -374,6 +374,18 @@ The exact address is George's tailnet name and is kept out of this public reposi
 | 5 | B7, the "Returned" tab | **Finding confirmed on the real phone:** the tab is partly hidden upright. |
 | 6 | B10, member emails | **Observation:** every email address in George's screenshots is readable in full on this phone. Tapping a shortened address was not tried, so the touch behavior of the tooltip is **not tested**. |
 | 20 | Screenshots | Taken by George on the phone |
+
+**Second physical test** (iPhone 17 Pro, 5G, about 6:13 PM, by George):
+
+| Check | On the device |
+|---|---|
+| A. Loans upright: all four tabs visible without swiping (B7) | **Passed** |
+| B. Loans sideways: "Actions" fully visible (B12) | **Passed** |
+| B. Loans sideways: an overdue loan's date with "N days overdue" on its own line (B12) | **Not yet checked** |
+| Connection over cellular | **Passed** |
+| Numbers: 10,005 books; 21 loans, 8 out, 2 overdue, 13 returned | **Match the test backend** |
+
+*Automated browser checks* (Edge emulation) passed for both fixes at 18:00 to 18:07; they are recorded in `DEVELOPMENT_LOG.md` and are not counted here as device results.
 
 **Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped).
 

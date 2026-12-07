@@ -3515,6 +3515,41 @@ All three Tailscale services still answered (200).
 
 - When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.
 
+#### Fifteenth part: the fixes verified on the iPhone
+
+George retested the corrected Loans page on the **iPhone 17 Pro** at about **6:13 PM Central**, again over a **5G cellular connection** through Tailscale, and reported the results.
+
+**Physical verification on the iPhone 17 Pro (by George):**
+
+| Check | Result |
+|---|---|
+| B7, upright | **Verified on the device:** all four Loans tabs are fully visible in two rows, with no sideways swiping. |
+| B12, sideways | **Verified on the device for the "Actions" column:** it is now fully visible. |
+| B12, the overdue date's new layout (the note on its own line) | **Not yet verified on the device.** |
+| Connection | Still successful over cellular. |
+| Numbers on screen | 10,005 books; 21 loans, 8 checked out, 2 overdue, 13 returned. **They match the test backend exactly** (checked 18:14), and agree with each other: 10,005 − 9,997 copies on the shelf = 8 loans out. |
+
+**Automated browser testing (by the AI, Microsoft Edge emulating the phone's size), for comparison:**
+
+- The B7 and B12 checks failed on the old layout and passed on the fixed one.
+- Through the Tailscale address at 18:06, the four tabs were each 160 pixels wide at 402 points, and the table had 117 pixels of room to spare at 874 points.
+- Emulation is not Safari. It predicted B7 correctly and missed B12, which is why both fixes needed the real phone.
+
+**Before and after** (all in `presentation-evidence/screenshots/`):
+
+| | Before the fixes | After the fixes |
+|---|---|---|
+| Physical iPhone, by George | On George's phone, not yet in the repository | On George's phone, not yet in the repository |
+| Emulated at the iPhone 17 Pro's size | `140` (upright tabs), `141` (sideways) | `142` (upright tabs), `143` (sideways) |
+
+*George to add the phone's own screenshots if wanted for the presentation; they would sit beside 140 to 143.*
+
+**Nothing changed in the code or the databases in this part.** Both pull requests stay open for Asha's review. The presentation database was confirmed unchanged. Asha had not yet reviewed pull request #18 or accepted the frontend invitation (checked 18:14).
+
+**Lessons from this part (also added to the running list)**
+
+- Say who verified what, and how. "Checked in an emulator" and "seen on the phone" are different kinds of evidence, and both belong in the record, side by side.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
@@ -3552,6 +3587,7 @@ All three Tailscale services still answered (200).
 - Read a shared configuration before adding to it, and compare it afterwards.
 - An emulator predicts; a real device decides.
 - When a real device finds a problem, write the check that would have found it, and see it fail on the old code.
+- Say who verified what, and how.
 
 ---
 
@@ -3649,6 +3685,7 @@ All three Tailscale services still answered (200).
 90. **Read a shared configuration before adding to it, and compare it afterwards.** The Tailscale entries for George's other services were saved before the iPhone entry was added, and checked unchanged after. *(Added December 6.)*
 91. **An emulator predicts; a real device decides.** B7 was predicted in emulation and confirmed on an iPhone 17 Pro; B12 appeared only on the real phone and could not be reproduced in emulation. *(Added December 6.)*
 92. **When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.** Both iPhone findings now have checks that failed on the old layout and pass on the new. *(Added December 6.)*
+93. **Say who verified what, and how.** The B7 fix was checked in emulation and then seen on the iPhone; the B12 overdue-date layout was checked only in emulation so far. The record keeps the two apart. *(Added December 6.)*
 
 ---
 
