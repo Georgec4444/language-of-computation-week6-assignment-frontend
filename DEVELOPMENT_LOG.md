@@ -230,6 +230,7 @@ The interface files named in this log (everything under `src/components/`, `src/
 | `601f95b` | Dec 6, 2026 | `feature/backend-integration` | Manage library books through the backend: stage 3C | 5 files. Reviewed and approved by George before commit. |
 | `5db6b06` | Dec 6, 2026 | `main` | Merge pull request #16 (stage 3C recorded) | Merge commit |
 | `c319f11` | Dec 6, 2026 | `feature/backend-integration` | Final clean-up and regression: stage 4 of the integration plan | 12 files, 5 of them deleted. Committed with George's approval ("Create a detailed commit"). |
+| `007b9c0` | Dec 6, 2026 | `feature/backend-integration` | Fix two layout findings from the first iPhone 17 Pro test | 3 files. Findings B7 and B12; approved by George before it was made. |
 
 The Dashboard redesign was approved by George and committed on December 4. The documentation written on November 30 (ninth and tenth parts) and on December 4 is in a separate documentation pull request.
 
@@ -246,7 +247,7 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | `docs/backend-received` | `8548baf` | Merged into `main` on December 6 (pull request #9, `e570bdd`). Kept. |
 | `docs/backend-verified-on-windows` | `c7f8618` | Merged into `main` on December 6 (pull request #10, `2d3ac3d`). Kept. |
 | `docs/integration-plan` | `64fbe9b` | Merged into `main` on December 6 (pull request #11, `412a530`). Kept. |
-| `feature/backend-integration` | `c319f11` | Created December 6 from `main` for the integration. Six code commits, stages 0 to 4, each reviewed by George. **Not merged into `main`:** that is stage 5, after George's review and Asha's. |
+| `feature/backend-integration` | `007b9c0` | Created December 6 from `main` for the integration. Seven code commits: stages 0 to 4, each reviewed by George, and the two iPhone layout fixes. **Not merged into `main`:** waiting for Asha's review and George's final approval. |
 | `docs/integration-stage-1` | `95c0765` | Merged into `main` on December 6 (pull request #12, `07a3a24`). Kept. |
 | `docs/integration-stage-2` | `ec352fd` | Merged into `main` on December 6 (pull request #13, `490aef5`). Kept. |
 | `docs/integration-stage-3a` | `1a64988` | Merged into `main` on December 6 (pull request #14, `14b77b5`). Kept. |
@@ -280,7 +281,7 @@ Of the 1,646 lines in the first commit, 1,411 are `package-lock.json`, which npm
 | [#15](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/15) | Record integration stage 3B | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`c7115fd`), with George's approval, after verification. Documentation and evidence only. |
 | [#16](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/16) | Record integration stage 3C | Dec 6, 2026 | **Merged** into `main` on Dec 6, 2026 (`5db6b06`), with George's approval, after verification. Documentation and evidence only. |
 | [#17](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/17) | Record integration stage 4 and the final readiness report | Dec 6, 2026 | Open. Documentation only. Kept open until pull request #18 is merged, then merged right after it. |
-| [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) | Integrate the frontend with the library backend (stages 0 to 4) | Dec 6, 2026 | Open. **The code pull request:** six commits, 29 files, mergeable and clean. Waiting for Asha's review and George's final approval. |
+| [#18](https://github.com/Georgec4444/language-of-computation-week6-assignment-frontend/pull/18) | Integrate the frontend with the library backend (stages 0 to 4) | Dec 6, 2026 | Open. **The code pull request:** seven commits (the seventh, `007b9c0`, added after the first iPhone test), 29 files, mergeable. Waiting for Asha's review and George's final approval. |
 
 ---
 
@@ -3443,11 +3444,82 @@ George opened the application on a real **iPhone 17 Pro**, in Safari, through Ta
 
 - An emulator predicts; a real device decides. B7 was predicted on December 4 and confirmed on a real phone on December 6. B12 was never predicted, and appeared only on the real phone.
 
+#### Fourteenth part: the two iPhone layout fixes
+
+George approved both proposed corrections and asked for these steps:
+
+1. Make the two fixes.
+2. Run regression tests at desktop, portrait-phone, and landscape-phone sizes, with writes only in the test database.
+3. Commit them to `feature/backend-integration` and update pull request #18.
+4. Keep the iPhone link active for physical verification.
+
+Nothing was to be merged.
+
+**What was changed** (17:57 to 17:59)
+
+| Finding | Change | Files |
+|---|---|---|
+| **B7**, the "Returned" tab hidden upright | Below 560 pixels wide, the four Loans tabs are shown as **two rows of two**. Each tab has the same width and is at least 44 pixels tall. Nothing scrolls, sideways or otherwise. | `src/styles/components.css` |
+| **B12**, the "Actions" heading clipped sideways | The "days overdue" note now sits **on its own line under the due date** instead of beside it. The Due column, and so the table, needs less width. A hidden comma makes a screen reader pause between the date and the note. | `src/pages/LoansPage.jsx`, `src/styles/components.css` |
+
+**New checks, each first run against the old layout** (17:59 to 18:00: the code changes set aside with `git stash`, the checks run, the changes restored):
+
+| Check | On the old layout | On the fixed layout |
+|---|---|---|
+| B7: at 320, 375, 402, 440, and 560 pixels, all four tabs fully visible and nothing scrolling sideways | **Failed:** at 402 pixels "Returned" out of view; at 375 and 320, "Overdue" too; up to 186 pixels of tabs hidden | **Passed** |
+| B12: at four phone landscape sizes (874, 844, 932, 812 pixels wide), the Loans table fits its frame with at least 10% room to spare | **Failed:** 9.5% at 874, 6% at 844 | **Passed:** 14.7% at 874 (117 pixels; the table now needs 681, was 722) |
+
+The B7 observation ("is the Returned tab visible without swiping?") is now a check, so the observations went from 7 to 6.
+
+**Regression** (18:00 to 18:07)
+
+| Run | Database | Total | Passed | Failed | Observations | Console errors |
+|---|---|---|---|---|---|---|
+| Stage 4 (before the fixes) | presentation, read-only | 265 | 258 | 0 | 7 | 0 |
+| **Fixed, ordinary** | presentation, read-only | **266** | **260** | **0** | **6** | **0** |
+| **Fixed, production build** | presentation, read-only | **266** | **260** | **0** | **6** | **0** |
+| **Fixed, write run** | isolated test | **320** | **314** | **0** | **6** | **0** |
+
+No check that passed before fails now. The suite covers desktop widths up to 1920 pixels, phone widths from 320 to 560 upright, and phone sizes sideways. Lint and build pass.
+
+**Through the iPhone link** (18:06), the phone server picked up the fixed code without a restart:
+
+- **Upright:** at 375, 402, and 440 points, all four tabs show in full (160 pixels each at 402), with nothing hidden.
+- **Sideways:** at 874 points the table has 117 pixels to spare.
+- **Screenshots:** `142` (upright) and `143` (sideways).
+
+All three Tailscale services still answered (200).
+
+**Committed and pushed** as `007b9c0`. Pull request #18 now has seven commits and is still mergeable; its description has a new section on the fixes and the updated results, and a comment tells Asha what changed. Nothing was merged.
+
+**Records in the test database from this part:** loans 20 and 21 (returned), member 14 (added and removed), book 1,000,008 (lent once and returned, kept), book 1,000,009 (added and deleted). **The presentation database was unchanged.**
+
+**What remains for the iPhone:** verifying both fixes on the phone itself (Loans upright and sideways), and every interaction test not yet done. *The fixes are not marked as verified on the device until George has seen them.*
+
+**Decisions and reasoning**
+
+| Decision | Reasoning |
+|---|---|
+| Two rows of two, not smaller tabs on one row | At 402 points the four tabs need 433 pixels and have 328. Shrinking them by a quarter would make the text and the tap targets too small. |
+| 560 pixels as the switch | The tabs need about 433 pixels plus the panel's padding; at 560 and above they fit on one row with room to spare. The layout already changes at 560 for other reasons. |
+| The note under the date, not a different switch point for cards | The table stays a table in landscape, which suits a short, wide screen, and gains room without changing anything else. |
+| 10% as the required room to spare | The old layout had 9.5% and failed on the real phone. Requiring more than that guards against Safari's narrower view and wider text. |
+
+**AI mistakes and corrections in this part**
+
+| # | Mistake | Correction |
+|---|---|---|
+| 1 | **The new landscape check reused the name `land`**, already used by another check in the same section. The syntax check caught it before anything ran. | Renamed. |
+
+**Lessons from this part (also added to the running list)**
+
+- When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.
+
 #### Status at the end of this entry
 
 - **Backend:** received, cloned into the sister folder at `473c12f`, running on George's Windows computer through Docker Compose. 223 of 223 tests pass there. Left running.
 - **Collaborator invitations:** backend to George, pending George's acceptance. Frontend to `AshaAbdulkadir`, pending Asha's acceptance.
-- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, `c319f11`, six commits) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged. **Physical iPhone testing** is ready over Tailscale (tailnet only, test database), waiting for George.
+- **Frontend:** `main` at `5db6b06`. **Pull request #18** (the integration, now `007b9c0`, seven commits including the two iPhone fixes) is open, mergeable, and waiting for Asha's review and George's final approval. Pull request #17 (documentation) stays open until #18 is merged. The iPhone link stays active for George to verify the fixes.
 - **Docker and WSL 2:** installed by George on December 6 and verified: Docker 29.10.1, Docker Compose v5.8.1, WSL 3.0.5.
 - **Integration:** all stages of `INTEGRATION_PLAN.md` up to and including stage 4 done. Every operation the backend provides is available; the sample data and every temporary piece are gone. Stage 5 (the pull request, Asha's review, the merge, Canvas) waits for George. Test records in the presentation database: member 7 and loans 11 to 13 (stage 3A). Writes go only to the isolated test database on port 8001.
 - **Deadlines:** Module 6 on Wednesday, December 9, 11:59 PM. Module 8 on Thursday, December 10, 5:30 PM.
@@ -3479,6 +3551,7 @@ George opened the application on a real **iPhone 17 Pro**, in Safari, through Ta
 - Accept invitations before asking for reviews.
 - Read a shared configuration before adding to it, and compare it afterwards.
 - An emulator predicts; a real device decides.
+- When a real device finds a problem, write the check that would have found it, and see it fail on the old code.
 
 ---
 
@@ -3575,6 +3648,7 @@ George opened the application on a real **iPhone 17 Pro**, in Safari, through Ta
 89. **A review can be requested only from a collaborator. Accept invitations before asking for reviews.** GitHub refused to request Asha's review of pull request #18 because the frontend invitation was still pending. *(Added December 6.)*
 90. **Read a shared configuration before adding to it, and compare it afterwards.** The Tailscale entries for George's other services were saved before the iPhone entry was added, and checked unchanged after. *(Added December 6.)*
 91. **An emulator predicts; a real device decides.** B7 was predicted in emulation and confirmed on an iPhone 17 Pro; B12 appeared only on the real phone and could not be reproduced in emulation. *(Added December 6.)*
+92. **When a real device finds a problem, write the check that would have found it, and see it fail on the old code before trusting the fix.** Both iPhone findings now have checks that failed on the old layout and pass on the new. *(Added December 6.)*
 
 ---
 

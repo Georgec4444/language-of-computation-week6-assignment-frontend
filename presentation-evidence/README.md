@@ -49,6 +49,7 @@ In `screenshots/`. All were taken by script in Microsoft Edge on sample data. "P
 | `120` to `123-final-*-1920x940.png`, `124` to `127-final-*-phone.png` | **The final application**, after clean-up | **Before and after: the final set** |
 | `130-recovery-test-backend-stopped-1440.png`, `131-recovery-test-backend-back-1440.png` | A real outage of the test backend, and recovery without reloading | Error handling |
 | `140-emulated-iphone17pro-portrait-loans-tabs.png`, `141-emulated-iphone17pro-landscape-loans.png` | December 6: the Loans page in emulation at the iPhone 17 Pro's size, to measure the two findings from the real phone (B7 confirmed; B12 not reproduced) | Real-device findings |
+| `142-fixed-iphone17pro-portrait-loans-tabs.png`, `143-fixed-iphone17pro-landscape-loans.png` | The same two views after the fixes (`007b9c0`): four tabs in two rows; the table with room to spare sideways | Before and after, real-device findings |
 | `41-backend-unavailable-simulated-1440.png` | A simulated outage: "Backend unavailable", and the page still works | Error handling |
 | `42-backend-connected-375.png` | The indicator at phone size | Responsive design |
 

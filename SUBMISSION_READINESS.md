@@ -44,7 +44,7 @@
 | Merge the documentation pull request right after the code | George | Yes, for the README |
 | Collaborator invitations (R7) | George, Asha | **Yes** |
 | Submit both links in Canvas (R11) | George, Asha | **Yes** |
-| **iPhone 17 Pro, December 6:** B7 ("Returned" tab hidden upright) confirmed; new B12 ("Actions" heading clipped in landscape, not reproduced in emulation). Fixes proposed, waiting for George's approval. | George | No; the application works; both are visual |
+| **iPhone 17 Pro, December 6:** B7 ("Returned" tab hidden upright) confirmed and B12 ("Actions" heading clipped sideways) found; **both fixed** in pull request #18 (`007b9c0`, approved by George), with checks that failed on the old layout. Still to verify on the phone. | George | No |
 | Six open findings: four need a real phone (B7, B10, A10, B11), one a decision (A9), one a real Windows contrast theme (A11, fixed in emulation) | George | No |
 | Test records in the presentation database from stage 3A: member 7, loans 11 to 13 (all returned) | George to decide | No; they show in the member list and loan history |
 | Demonstration loans change status with the date (by the backend's design) | Team | No; rehearse on the day |

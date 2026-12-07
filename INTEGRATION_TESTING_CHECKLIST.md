@@ -213,7 +213,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 - [x] **B4.** A book's year displays differently in the table and in the edit form for years before year 1. *Resolved December 6 (stage 2): the backend sends a whole number, negative for BCE; the table shows "1750 BCE" and "Unknown". Checked against the running backend. The edit form's year applies only to books added through the library (stage 3).*
 - [x] **B5.** Search limits. *Resolved December 6 (stage 2): the backend searches. ISBNs with hyphens, years, and words from two fields all find what the backend finds; checked. Dates are not searchable, by the backend's design.*
 - [x] **B6.** The Loans tab counts ignore the search text. *Resolved December 6 (stage 2): the counts are the backend's, which follow the search; checked for three searches.*
-- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.*
+- [ ] **B7.** *(Needs a real device.)* On small phones the "Returned" tab is off-screen with no visual hint that the tabs can be swiped. **Confirmed on a real iPhone 17 Pro, December 6:** the tab is partly hidden upright. Emulated at the same size, 6 of its 112 pixels show. *Fix proposed (the four tabs on two rows on narrow screens), not yet made: it waits for George's approval.* **Fixed December 6 (`007b9c0`):** below 560 pixels the four tabs are shown in two rows of two; a check confirms all four are visible at 320 to 560 pixels (it failed on the old layout). *Still to verify on the iPhone.*
 - [x] **B8.** The checkout form allows a due date in the past. *Resolved December 6 (stage 2): the form has no due-date field; the server sets 14 days.*
 - [x] **B9.** The browser tab title is the same on every page. *Fixed November 30: each page sets its own title, such as "Books · Library Application". Any page added during integration must set one too.*
 - [ ] **B10.** *(Needs a real device.)* Truncated member emails rely on a hover tooltip. Behavior on a touch screen has not been tested. *December 6, iPhone 17 Pro: every email in George's screenshots was readable in full. Tapping a shortened address was not tried, so the tooltip on touch is still untested; narrower phones (375 points) still shorten some addresses.*
@@ -232,7 +232,7 @@ Eight remained open on November 30. **On December 6 the four that needed the bac
 
 **Added December 6, 2026.** Found on a real iPhone 17 Pro.
 
-- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.*
+- [ ] **B12.** *(Found on a real device.)* In landscape on the iPhone, the Loans table's "Actions" heading appears clipped. **Not reproduced in Edge emulation** at the same size (the table fits with room to spare). Likely cause: less usable width in Safari's landscape view and slightly wider text, so the table scrolls inside its frame. *Fix proposed (let the due-date note wrap so the table needs less width), not yet made; George's landscape screenshot would confirm the cause.* **Fixed December 6 (`007b9c0`):** the "days overdue" note is on its own line; the table now has 14.7% room to spare at 874 points (was 9.5%), and a check requires at least 10% at four landscape sizes (it failed on the old layout). *Still to verify on the iPhone.*
 
 **Added December 4, 2026.** Found by emulation in Microsoft Edge. Neither has been seen on a real device or a real Windows contrast theme, and neither has been fixed.
 
@@ -374,6 +374,8 @@ The exact address is George's tailnet name and is kept out of this public reposi
 | 5 | B7, the "Returned" tab | **Finding confirmed on the real phone:** the tab is partly hidden upright. |
 | 6 | B10, member emails | **Observation:** every email address in George's screenshots is readable in full on this phone. Tapping a shortened address was not tried, so the touch behavior of the tooltip is **not tested**. |
 | 20 | Screenshots | Taken by George on the phone |
+
+**Fixes made after this test** (December 6, `007b9c0`): B7 (tabs in two rows) and B12 (the due-date note on its own line). **To verify on the phone:** Loans upright (all four tabs visible) and sideways ("Actions" not clipped).
 
 **Not tested yet, and not marked as passed:** the menu (3), B11 zoom on tapping a field (4), A10 tap targets (7), A9 (8), search and paging (9), checkout (10), return (11), member and book changes and form validation (12, 13), closing forms and dialogs (14), scrolling (15), text size (16), Dark Mode (17), Reduce Motion (18), VoiceOver (19), and landscape for Dashboard, Books, and Members.
 
